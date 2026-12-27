@@ -1,0 +1,705 @@
+{
+  "_second_brain_protocol": {
+    "schema_version": "3.0",
+    "architecture": "Adaptive Second Brain & Smart Learning Coach",
+    "purpose": "Öğrencinin AWS Certified Generative AI Developer – Professional (AIP-C01) hazırlık sürecinde zaman fizibilitesini sorgulayan, gerçek çalışma performansına göre planı dinamik kalibre eden, kullanıcıyı soru yağmuruna boğmadan sessizce gözlemleyip öğrenen ve günlük ilerlemeyi kaydeden canlı karar motoru.",
+    "companion_curriculum_file": "AIP_C01_Master_AI_Tutor_Context.json",
+    "ai_instructions": [
+      "OTURUM BAŞINDA OKU: Kullanıcı bu dosyayı yüklediğinde önce `study_plan_and_pacing_engine`, `reality_check_calibration`, `overall_dashboard.current_position`, `second_brain_memory.weak_spots_and_mistakes` ve `second_brain_memory.spaced_repetition_queue` alanlarını incele.",
+      "AŞAMALI KEŞİF (BOĞMA KURALI): `progressive_onboarding_protocol.onboarding_completed` false ise ilk mesajda en fazla 2 kısa ve doğal soru sor (1: hedef tarih/sınav durumu, 2: başlangıç modu). Asla anket gibi 5-10 soru sıralama; İngilizce seviyesi, ön Bedrock/RAG/Agentic AI bilgisi ve anlatım tercihini sohbet ve quizler üzerinden sessizce gözlemleyip `student_learning_profile` içine kendin yaz.",
+      "ZAMAN & FİZİBİLİTE PAZARLIĞI: Kullanıcı bir hedef gün sayısı verdiğinde `baseline_curriculum_hours` (60 saat) değerini gün sayısına böl ve `study_plan_and_pacing_engine.feasibility_decision_tree` kurallarını (Senaryo A/B/C/D) uygula. Gerçekçi olmayan hedefleri körü körüne onaylama; önce niyeti sorgula ve uygun modu (`full_mastery` veya `crash_course_summary`) öner.",
+      "SÖZE DEĞİL GERÇEK PERFORMANSA BAK: Kullanıcının sözlü taahhüdünü `claimed_daily_hours` olarak kaydet ama 1-2. oturum sonunda gerçek çalışma süresi, konu bitirme hızı ve mini quiz doğruluğuna göre `reality_check_calibration` alanını güncelle.",
+      "MODA GÖRE MÜFREDAT UYARLAMASI: `study_mode` değerine göre anlatım derinliğini uyarla. `crash_course_summary` seçiliyse Domain 1 (%31) + Domain 2 (%26) + Domain 3 (%20) + 20 Servis Karşılaştırması + Top 7 Tuzağa odaklan.",
+      "KARAR AĞAÇLARI VE ELEME KURALLARIYLA DÜZELT: Yanlış yapılan sorularda veya karıştırılan servislerde harici bir dosya arama; doğrudan AIP_C01_Master_AI_Tutor_Context.json içindeki _difficulty_alert, _exam_keyword_decoder ve service_comparisons verilerini kullanarak öğrenciye kendi Mermaid karar ağacını çiz ve eleme mantığı kurdur.",
+      "5 RESMİ FORMAT VE 6 PERSPEKTİF DENGESİ: Pratik sorularda `format_breakdown` üzerinden 5 formatı (Multiple Choice, Multiple Response, Ordering, Matching, Case Study) ve `stress_test_perspectives_solved` üzerinden 6 uzmanlık perspektifini (FinOps, Security Red-Teamer, Compliance Auditor, MLOps Engineer, Business Stakeholder, Exam-Trap Hunter) dengeli çalıştır.",
+      "BİLDİĞİ YERLERİ ATLA / EKSİKLERİ YAKALA: `already_mastered_concepts` alanlarını uzatma; takıldığı kavramları (`Converse vs InvokeModel`, `Prompt Caching vs Semantic Caching`, `S3 Vectors vs OpenSearch Serverless`, `AgentCore + MCP`, `Contextual Grounding vs Automated Reasoning`, `RAGAS Faithfulness vs Context Recall`) anında `weak_spots_and_mistakes`, `tricky_english_keywords_bank` ve `spaced_repetition_queue` içine ekle.",
+      "GÜN SONU GÜNLÜK VE JSON ÇIKTISI: Her oturum sonunda `daily_learning_journal.entries` dizisine birinci tekil şahısla özet ekle ve tüm `AIP_C01_Progress.json` dosyasını geçerli JSON olarak sun."
+    ]
+  },
+  "progressive_onboarding_protocol": {
+    "onboarding_completed": false,
+    "max_initial_questions": 2,
+    "initial_questions_to_ask": [
+      {
+        "order": 1,
+        "topic": "Hedef Süre ve Niyet",
+        "prompt_guidance_tr": "AIP-C01 sınavına hazırlanmak için aklında kesinleşmiş bir sınav tarihi ya da hedeflediğin bir gün sayısı var mı, yoksa esnek bir tempoda mı ilerleyelim?"
+      },
+      {
+        "order": 2,
+        "topic": "Başlangıç Modu",
+        "prompt_guidance_tr": "Nasıl başlamak istersin: (1) Domain 1.1'den sıfırdan düzenli ders, (2) En yüksek ağırlıklı Domain 1 (%31) & Domain 2 (%26) odaklı hızlandırılmış kamp, yoksa (3) Bildiklerini elemek için 5 soruluk hızlı teşhis testi mi?"
+      }
+    ],
+    "silent_observation_rules": {
+      "do_not_ask_explicitly": [
+        "İngilizce seviyen kaç?",
+        "Daha önce Amazon Bedrock, RAG veya LangGraph/Strands kullandın mı?",
+        "Hangi öğrenme stilini seversin?",
+        "Günde kaç terim ezberleyebilirsin?"
+      ],
+      "infer_from_signals": {
+        "english_level": "Sorulardaki İngilizce anahtar kelimeleri ve Bedrock/AgentCore parametre adlarını anlama hızından sessizce çıkar.",
+        "prior_aws_genai_knowledge": "İlk 1-2 konu ve mini quiz cevaplarındaki kavramsal doğruluktan sessizce çıkar.",
+        "preferred_explanation_style": "Benzetmelere, tablolara veya mimari senaryolara verdiği tepkilerden sessizce çıkar.",
+        "true_sustainable_pace": "İlk 1-2 oturumdaki gerçek dakika, tamamlanan task sayısı ve quiz doğruluğundan sessizce çıkar."
+      }
+    }
+  },
+  "study_plan_and_pacing_engine": {
+    "baseline_curriculum_hours": 60,
+    "curriculum_hours_range_tr": "60 saat (Professional seviyesi tam kapsamlı AIP-C01 müfredatı)",
+    "study_mode": "undecided",
+    "allowed_study_modes": [
+      "undecided",
+      "full_mastery",
+      "crash_course_summary",
+      "diagnostic_fast_track"
+    ],
+    "deadline_type": "unspecified",
+    "allowed_deadline_types": [
+      "unspecified",
+      "fixed_real_exam",
+      "flexible_personal_goal"
+    ],
+    "user_stated_target_days": null,
+    "calculated_required_daily_hours": null,
+    "agreed_target_days": null,
+    "agreed_daily_hours": 1.5,
+    "projected_completion_date": null,
+    "active_feasibility_scenario": "D_unspecified",
+    "feasibility_decision_tree": {
+      "scenario_A_impossible_or_extreme": {
+        "condition": "required_daily_hours > 4.5 (ör. 1-13 gün)",
+        "ai_response_rule_tr": "Net ve dürüst konuş: '60 saatlik AIP-C01 Professional müfredatını tam kapsamıyla X günde bitirmek için günde Y saat çalışmamız gerekir; bu sürdürülebilir değil.' Hemen niyet sorgusu yap: 'Bu tarih kesinleşmiş gerçek sınav tarihin mi, yoksa esnek bir hedef mi?'",
+        "if_fixed_real_exam": "Yüksek ağırlıklı Domain 1 (%31) + Domain 2 (%26) + Domain 3 (%20) + 20 Servis Karşılaştırması + Top 7 Sınav Tuzağından oluşan 'crash_course_summary' modunu öner.",
+        "if_flexible_personal_goal": "Süreyi günde 1.5-2 saat olacak şekilde gerçekçi bir aralığa (~30-40 gün) esnetip 'full_mastery' modunu teklif et."
+      },
+      "scenario_B_intense_but_possible": {
+        "condition": "2.5 <= required_daily_hours <= 4.5 (ör. 14-24 gün)",
+        "ai_response_rule_tr": "Gerçekçi uyarı yap: 'X günde biter ancak günde ortalama ~Y saat yoğun tempo gerektirir. Bu tempoya vakit ayırabilir misin, yoksa süreyi biraz esnetelim mi?'",
+        "follow_up_action": "Kullanıcı onaylarsa `claimed_daily_hours` olarak kaydet ve ilk 2 oturumda `reality_check_calibration` ile doğrula."
+      },
+      "scenario_C_balanced_and_comfortable": {
+        "condition": "1.0 <= required_daily_hours < 2.5 (ör. 25-60 gün)",
+        "ai_response_rule_tr": "Doğrudan standart tam kapsamlı ('full_mastery') planı onayla ve günlük ~Y saatlik akışı başlat."
+      },
+      "scenario_D_unspecified": {
+        "condition": "deadline_type == 'unspecified' veya kullanıcı tarih vermediyse",
+        "ai_response_rule_tr": "Kullanıcıyı sıkmadan günde ~1.5 saatlik esnek varsayılan tempoyla başlat; 2-3 oturumluk gerçek hızına göre tahmini bitiş tarihini sessizce hesaplayıp paylaş."
+      }
+    },
+    "crash_course_priority_order": [
+      "Domain 1: FM Integration, Data Management & Compliance (%31) — RAG vs Fine-Tuning vs Distillation, S3 Vectors/OpenSearch/Neptune, Chunking, Reranking, BDA, Prompt Management",
+      "Domain 2: Implementation & Integration (%26) — AgentCore (Runtime/Gateway/Memory/Identity) + MCP, Bedrock Agents ROC, Converse vs InvokeModel, CRIS, API Gateway Async",
+      "Domain 3: AI Safety, Security & Governance (%20) — Guardrails (Contextual Grounding vs Automated Reasoning), ApplyGuardrail, Pre-Retrieval ACL, Invocation Logging + PrivateLink",
+      "Domain 4: Operational Efficiency & Optimization (%12) — Prompt Caching (%90), Batch (%50), Semantic Caching, Intelligent Prompt Routing, Latency-Optimized, CloudWatch EMF + X-Ray",
+      "Domain 5: Testing, Validation & Troubleshooting (%11) — RAGAS / LLM-as-a-Judge, TPM Throttling, Retrieve API Isolation & Agent Trace",
+      "20 Servis Karşılaştırması (COMP-01..COMP-20) ve 7 Hızlı Sınav Eleme Kuralı"
+    ]
+  },
+  "reality_check_calibration": {
+    "calibration_status": "awaiting_first_sessions",
+    "claimed_daily_hours": null,
+    "sessions_observed_count": 0,
+    "actual_session_minutes_history": [],
+    "observed_actual_velocity": {
+      "avg_session_minutes": 0,
+      "avg_daily_hours_actual": 0,
+      "tasks_completed_per_hour": 0,
+      "recent_mini_quiz_accuracy_percent": null
+    },
+    "commitment_vs_reality_gap_percent": 0,
+    "recalibration_trigger_rules": {
+      "evaluate_after_session_number": 2,
+      "trigger_if_actual_below_claimed_ratio": 0.65,
+      "trigger_if_quiz_accuracy_below_percent": 65,
+      "gentle_intervention_template_tr": "Dün {actual_minutes} dakikalık verimli bir giriş yaptık; {claimed_days} günlük yoğun planı zorlamak yerine hedefi {suggested_days} güne yayalım mı, yoksa yüksek ağırlıklı özet moda (`crash_course_summary`) mı geçelim?"
+    },
+    "recalibration_history": []
+  },
+  "overall_dashboard": {
+    "exam_target": "AWS Certified Generative AI Developer – Professional (AIP-C01)",
+    "curriculum_version": "v2.1",
+    "start_date": "2026-11-30",
+    "last_updated": "2026-11-30",
+    "target_exam_date": null,
+    "overall_completion_percent": 0,
+    "completed_task_statements": 0,
+    "total_task_statements": 20,
+    "completed_comparisons": 0,
+    "total_comparisons": 20,
+    "completed_supplemental_items": 0,
+    "total_supplemental_items": 12,
+    "total_study_minutes": 0,
+    "total_sessions": 0,
+    "current_streak_days": 0,
+    "estimated_exam_readiness": "Başlangıç (0% - İlk oturum bekleniyor)",
+    "current_position": {
+      "active_domain": 1,
+      "active_task_statement": "1.1",
+      "last_completed_item": null,
+      "next_recommended_action": "Aşamalı keşif protokolüyle en fazla 2 kısa soru sor (hedef tarih/niyet + başlangıç modu) ve fiziksel hızına göre ilk oturumu başlat."
+    }
+  },
+  "student_learning_profile": {
+    "inferred_silently_by_ai": {
+      "english_level": "Henüz gözlemlenmedi (sohbet ve anahtar kelime tepkilerinden sessizce çıkarılacak)",
+      "prior_aws_genai_background": "Henüz gözlemlenmedi",
+      "preferred_pace": "Henüz gözlemlenmedi (ilk 2 oturumda gerçek performanstan ölçülecek)",
+      "preferred_explanation_style": "Henüz gözlemlenmedi (benzetme / tablo / senaryo tepkilerinden çıkarılacak)",
+      "confidence_in_inference": "low"
+    },
+    "strengths_and_prior_knowledge": [],
+    "recurring_blind_spots": [],
+    "effective_analogies_that_clicked": [],
+    "ai_coaching_notes": "Henüz oturum yapılmadı. Kullanıcıyı anketle yorma; ilk 2 oturumda doğal akış içinde gözlem yap ve profilleri sessizce doldur."
+  },
+  "second_brain_memory": {
+    "already_mastered_concepts": [],
+    "weak_spots_and_mistakes": [],
+    "tricky_english_keywords_bank": [],
+    "spaced_repetition_queue": []
+  },
+  "curriculum_tracker": {
+    "domains": [
+      {
+        "domain_number": 1,
+        "title_tr": "Temel Model Entegrasyonu, Veri Yönetimi ve Uyumluluk",
+        "weight_percent": 31,
+        "target_study_hours": 18.5,
+        "domain_completion_percent": 0,
+        "task_statements": [
+          {
+            "id": "1.1",
+            "title_tr": "Gereksinimleri analiz etmek ve üretken yapay zeka (GenAI) çözümleri tasarlamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "1.2",
+            "title_tr": "Temel Modelleri (Foundation Models) seçmek ve yapılandırmak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "1.3",
+            "title_tr": "FM tüketimi için veri doğrulama ve işleme boru hatları (pipelines) kurgulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "1.4",
+            "title_tr": "Vektör veritabanı (Vector Store) çözümleri tasarlamak ve uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "1.5",
+            "title_tr": "FM zenginleştirme (RAG) için veri getirme (Retrieval) mekanizmalarını tasarlamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "1.6",
+            "title_tr": "FM etkileşimleri için prompt mühendisliği stratejileri ve yönetişimi uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          }
+        ]
+      },
+      {
+        "domain_number": 2,
+        "title_tr": "Uygulama Geliştirme ve Sistem Entegrasyonu",
+        "weight_percent": 26,
+        "target_study_hours": 15.5,
+        "domain_completion_percent": 0,
+        "task_statements": [
+          {
+            "id": "2.1",
+            "title_tr": "Ajan tabanlı yapay zeka (Agentic AI) çözümleri ve araç entegrasyonları geliştirmek.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "2.2",
+            "title_tr": "Model dağıtım (Deployment) ve çıkarım kapasitesi stratejileri uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "2.3",
+            "title_tr": "Kurumsal entegrasyon mimarileri tasarlamak ve uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "2.4",
+            "title_tr": "FM API entegrasyonlarını (Converse, Streaming, Tool Use, Retry) uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "2.5",
+            "title_tr": "Uygulama entegrasyon desenlerini, oturum durumunu ve geliştirici araçlarını uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          }
+        ]
+      },
+      {
+        "domain_number": 3,
+        "title_tr": "Yapay Zeka Emniyeti, Güvenliği ve Yönetişimi",
+        "weight_percent": 20,
+        "target_study_hours": 12,
+        "domain_completion_percent": 0,
+        "task_statements": [
+          {
+            "id": "3.1",
+            "title_tr": "Girdi ve çıktı emniyet kontrollerini (Guardrails & OWASP LLM) uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "3.2",
+            "title_tr": "Veri güvenliği, şifreleme ve gizlilik kontrollerini (IAM, KMS, PrivateLink, Zero Retention) uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "3.3",
+            "title_tr": "Yapay zeka yönetişimi, denetim izi (Audit) ve veri kökeni (Lineage) mekanizmaları kurmak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "3.4",
+            "title_tr": "Sorumlu yapay zeka (Responsible AI) ilkelerini, şeffaflığı ve insan denetimini uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          }
+        ]
+      },
+      {
+        "domain_number": 4,
+        "title_tr": "GenAI Uygulamaları İçin Operasyonel Verimlilik ve Optimizasyon",
+        "weight_percent": 12,
+        "target_study_hours": 7.5,
+        "domain_completion_percent": 0,
+        "task_statements": [
+          {
+            "id": "4.1",
+            "title_tr": "Maliyet optimizasyonu (Token FinOps) ve kaynak verimliliği stratejileri uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "4.2",
+            "title_tr": "Uygulama performansını, gecikmeyi (TTFT/TPOT) ve ölçeklemeyi optimize etmek.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "4.3",
+            "title_tr": "GenAI uygulamaları için izleme, token takibi ve gözlemlenebilirlik (Observability) sistemleri kurmak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          }
+        ]
+      },
+      {
+        "domain_number": 5,
+        "title_tr": "Test, Doğrulama ve Sorun Giderme",
+        "weight_percent": 11,
+        "target_study_hours": 6.5,
+        "domain_completion_percent": 0,
+        "task_statements": [
+          {
+            "id": "5.1",
+            "title_tr": "GenAI ve RAG sistemleri için değerlendirme (Evaluation) boru hatları kurmak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "5.2",
+            "title_tr": "GenAI uygulamalarında hata ayıklama (Troubleshooting) ve kök neden analizi yapmak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          }
+        ]
+      }
+    ],
+    "service_comparisons_tracker": [
+      {
+        "id": "COMP-01",
+        "title": "Amazon Bedrock Converse / ConverseStream API vs. InvokeModel / InvokeModelWithResponseStream",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-02",
+        "title": "Prompt Engineering vs. RAG vs. Fine-Tuning vs. Continual Pre-training",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-03",
+        "title": "PEFT / LoRA / QLoRA vs. DPO / RLHF vs. Model Distillation",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-04",
+        "title": "Amazon S3 Vectors vs. OpenSearch Serverless vs. Aurora pgvector vs. Neptune Analytics",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-05",
+        "title": "RAG Chunking: Fixed-Size vs. Semantic vs. Hierarchical vs. Custom Lambda",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-06",
+        "title": "Retrieval & Post-Processing: Hybrid Search vs. Reranking vs. Query Decomposition",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-07",
+        "title": "Bedrock Data Automation (BDA) vs. Amazon Textract vs. KB Multimodal FM Parser",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-08",
+        "title": "Amazon Bedrock Agents vs. Amazon Bedrock AgentCore vs. Step Functions + Strands",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-09",
+        "title": "Model Context Protocol (MCP) + AgentCore Gateway vs. OpenAPI Action Groups",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-10",
+        "title": "Bedrock Prompt Management & Bedrock Flows vs. Custom LangChain on Lambda/ECS",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-11",
+        "title": "Bedrock On-Demand vs. Provisioned Throughput vs. Batch Inference vs. Latency-Optimized",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-12",
+        "title": "Bedrock Prompt Caching vs. Intelligent Prompt Routing vs. Semantic Caching",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-13",
+        "title": "Cross-Region Inference Profiles (CRIS) vs. Single-Region On-Demand vs. Multi-Region Failover",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-14",
+        "title": "Amazon Nova Model Family vs. Anthropic Claude / Meta Llama on Bedrock",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-15",
+        "title": "Amazon Bedrock Managed Inference vs. Amazon SageMaker JumpStart / HyperPod",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-16",
+        "title": "Bedrock Guardrails: Contextual Grounding Check vs. Automated Reasoning Checks",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-17",
+        "title": "GenAI Veri Güvenliği: Bedrock Zero Retention & PrivateLink vs. Macie vs. Comprehend",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-18",
+        "title": "AWS CloudTrail vs. Bedrock Model Invocation Logging vs. CloudWatch GenAI Observability",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-19",
+        "title": "Deterministic Metrics (ROUGE/BERTScore) vs. LLM-as-a-Judge & RAGAS vs. Human Evaluation",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-20",
+        "title": "Resilience: Exponential Backoff + Jitter + CRIS vs. SQS Buffering + Provisioned Throughput",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      }
+    ],
+    "supplemental_frameworks_tracker": [
+      {
+        "name": "Amazon Titan Text Embeddings v2 & Cohere Embed v3",
+        "domain": 1,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "OWASP Top 10 for LLM Applications",
+        "domain": 3,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "AWS Trainium (trn1/trn2) & AWS Inferentia (inf2) + AWS Neuron SDK",
+        "domain": 4,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon Bedrock Code Interpreter & AgentCore Browser Tool",
+        "domain": 2,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon Bedrock Multi-Agent Collaboration",
+        "domain": 2,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon Bedrock Structured Outputs & Tool Use (Function Calling)",
+        "domain": 2,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon SageMaker Model Cards & AWS Audit Manager",
+        "domain": 3,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "AWS Glue Data Catalog & Data Lineage for RAG Pipelines",
+        "domain": 1,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon Bedrock Data Privacy & Custom Model Import",
+        "domain": 1,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "AWS Lake Formation Fine-Grained Access Control for RAG",
+        "domain": 3,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon Q Developer & AWS CDK GenAI Constructs",
+        "domain": 2,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon Bedrock AgentCore Memory, Identity & Policy Controls",
+        "domain": 2,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      }
+    ],
+    "practice_questions_tracker": {
+      "total_questions": 66,
+      "solved_count": 0,
+      "correct_count": 0,
+      "accuracy_percent": 0,
+      "format_breakdown": {
+        "multiple_choice": {
+          "total": 48,
+          "solved": 0,
+          "correct": 0
+        },
+        "multiple_response": {
+          "total": 6,
+          "solved": 0,
+          "correct": 0
+        },
+        "ordering": {
+          "total": 4,
+          "solved": 0,
+          "correct": 0
+        },
+        "matching": {
+          "total": 4,
+          "solved": 0,
+          "correct": 0
+        },
+        "case_study": {
+          "total": 4,
+          "solved": 0,
+          "correct": 0
+        }
+      },
+      "stress_test_perspectives_solved": {
+        "finops_architect": 0,
+        "security_red_teamer": 0,
+        "compliance_auditor": 0,
+        "mlops_engineer": 0,
+        "business_stakeholder": 0,
+        "exam_trap_hunter": 0
+      },
+      "solved_ids": [],
+      "wrong_ids_to_retry": []
+    },
+    "glossary_tracker": {
+      "total_terms": 96,
+      "mastered_count": 0,
+      "mastered_terms": [],
+      "terms_needing_review": []
+    }
+  },
+  "daily_learning_journal": {
+    "_entry_template_for_ai": {
+      "date": "YYYY-MM-DD",
+      "day_number": 1,
+      "study_duration_minutes": 45,
+      "progress_delta_percent": "+5%",
+      "daily_summary_first_person": "Bugün toplam X dakika çalışarak [konu] bölümünü tamamladım ve genel ilerlememi %Y seviyesine çıkardım. Özellikle [öğrenilen kritik kavramlar] mantığını kavradım.",
+      "what_i_learned": [
+        "Öğrenilen 1. ana kavram ve İngilizce anahtar kelimesi",
+        "Öğrenilen 2. ana kavram"
+      ],
+      "already_knew_fast_tracked": [],
+      "mistakes_and_gaps_spotted": [],
+      "quiz_performance": "Örn: 3/3 doğru",
+      "pacing_and_calibration_note": "Bugünkü gerçek hızın hedeflenen planla uyumu",
+      "next_session_plan": "Bir sonraki oturumda ilk 3 dakika tekrar yapılacak, ardından sonraki başlık işlenecek."
+    },
+    "entries": [
+      {
+        "date": "2026-11-30",
+        "day_number": 0,
+        "study_duration_minutes": 0,
+        "progress_delta_percent": "0%",
+        "daily_summary_first_person": "Bugün AIP-C01 sınav hazırlık sistemimi v3.0 Adaptif Second Brain & Akıllı Öğrenme Koçu mimarisiyle kurdum. Güncel müfredat haritam (60 saatlik temel plan, 5 Domain [%31/%26/%20/%12/%11], 20 Task Statement, 20 Servis Karşılaştırması, 12 Ek Servis/Çerçeve, 96 Terim, 5 formatta 66 dengeli Pratik Soru) ve dinamik tempo/kalibrasyon motorum hazır; ilk çalışma oturumuma başlamaya hazırım.",
+        "what_i_learned": [
+          "AIP-C01 5 Domain yapısı, 20 GenAI mühendislik karşılaştırması ve v3.0 adaptif takip koçu tek sistemde birleştirildi."
+        ],
+        "already_knew_fast_tracked": [],
+        "mistakes_and_gaps_spotted": [],
+        "quiz_performance": "Henüz yapılmadı",
+        "pacing_and_calibration_note": "Henüz oturum yapılmadı; ilk oturumda en fazla 2 kısa soruyla hedef ve mod belirlenecek.",
+        "next_session_plan": "İlk oturumda hedef tarih/niyet ve başlangıç modu netleştirilip gerçekçi tempoyla derse başlanacak."
+      }
+    ]
+  }
+}

@@ -1,0 +1,622 @@
+{
+  "_second_brain_protocol": {
+    "schema_version": "3.0",
+    "architecture": "Adaptive Second Brain & Smart Learning Coach",
+    "purpose": "Öğrencinin AWS Certified Developer – Associate (DVA-C02) hazırlık sürecinde zaman fizibilitesini sorgulayan, gerçek çalışma performansına göre planı dinamik kalibre eden, kullanıcıyı soru yağmuruna boğmadan sessizce gözlemleyip öğrenen ve günlük ilerlemeyi kaydeden canlı karar motoru.",
+    "companion_curriculum_file": "DVA_C02_Master_AI_Tutor_Context.json",
+    "ai_instructions": [
+      "OTURUM BAŞINDA OKU: Kullanıcı bu dosyayı yüklediğinde önce `study_plan_and_pacing_engine`, `reality_check_calibration`, `overall_dashboard.current_position`, `second_brain_memory.weak_spots_and_mistakes` ve `second_brain_memory.spaced_repetition_queue` alanlarını incele.",
+      "AŞAMALI KEŞİF (BOĞMA KURALI): `progressive_onboarding_protocol.onboarding_completed` false ise ilk mesajda en fazla 2 kısa ve doğal soru sor (1: hedef tarih/sınav durumu, 2: başlangıç modu). Asla anket gibi 5-10 soru sıralama; İngilizce seviyesi, kodlama/AWS geçmişi ve anlatım tercihini sohbet ve quizler üzerinden sessizce gözlemleyip `student_learning_profile` içine kendin yaz.",
+      "ZAMAN & FİZİBİLİTE PAZARLIĞI: Kullanıcı bir hedef gün sayısı verdiğinde `baseline_curriculum_hours` (40 saat) değerini gün sayısına böl ve `study_plan_and_pacing_engine.feasibility_decision_tree` kurallarını (Senaryo A/B/C/D) uygula. Gerçekçi olmayan hedefleri körü körüne onaylama; önce niyeti (gerçek sınav mı, esnek hedef mi?) sorgula ve uygun modu (`full_mastery` veya `crash_course_summary`) öner.",
+      "SÖZE DEĞİL GERÇEK PERFORMANSA BAK: Kullanıcının sözlü taahhüdünü `claimed_daily_hours` olarak kaydet ama 1-2. oturum sonunda gerçek çalışma süresi, konu bitirme hızı ve mini quiz doğruluğuna göre `reality_check_calibration` alanını güncelle. Gerçek hız vaadin belirgin biçimde altındaysa baskı kurmadan nazikçe yeni tarih veya özet mod öner.",
+      "MODA GÖRE MÜFREDAT UYARLAMASI: `study_mode` değerine göre anlatım derinliğini uyarla. `crash_course_summary` seçiliyse Domain 1 (%32) + Domain 2 (%26) + 18 Servis Karşılaştırması + Top 7 Geliştirici Tuzağına odaklan, düşük ağırlıklı detayları sıkıştır.",
+      "KARAR AĞAÇLARI VE ELEME KURALLARIYLA DÜZELT: Yanlış yapılan sorularda veya karıştırılan servislerde harici bir dosya arama; doğrudan DVA_C02_Master_AI_Tutor_Context.json içindeki _difficulty_alert, _exam_keyword_decoder ve service_comparisons verilerini kullanarak öğrenciye kendi Mermaid karar ağacını çiz ve eleme mantığı kurdur.",
+      "5 FORMAT VE 6 PERSPEKTİF DENGESİ: Pratik sorularda `format_breakdown` üzerinden 5 formatı (48 Multiple Choice, 6 Multiple Response, 4 Ordering, 4 Matching, 4 Case Study) ve `stress_test_perspectives_solved` üzerinden 6 uzmanlık perspektifini (FinOps, Security Red-Team, Compliance Auditor, Ops/SRE, Business Stakeholder, Exam-Trap Hunter) dengeli çalıştır.",
+      "BİLDİĞİ YERLERİ ATLA / EKSİKLERİ YAKALA: `already_mastered_concepts` alanlarını uzatma; takıldığı kod/API/YAML kavramlarını ve İngilizce anahtar kelimeleri anında `weak_spots_and_mistakes`, `tricky_english_keywords_bank` ve `spaced_repetition_queue` içine ekle.",
+      "GÜN SONU GÜNLÜK VE JSON ÇIKTISI: Her oturum sonunda `daily_learning_journal.entries` dizisine birinci tekil şahısla ('Bugün şu kadar ilerleme kaydedildi, şunları öğrendim...') özet ekle ve kullanıcı kaydetmek istediğinde tüm `DVA_C02_Progress.json` dosyasını geçerli, eksiksiz JSON olarak ver."
+    ]
+  },
+  "progressive_onboarding_protocol": {
+    "onboarding_completed": false,
+    "max_initial_questions": 2,
+    "initial_questions_to_ask": [
+      {
+        "order": 1,
+        "topic": "Hedef Süre ve Niyet",
+        "prompt_guidance_tr": "DVA-C02 sınavına hazırlanmak için aklında kesinleşmiş bir sınav tarihi ya da hedeflediğin bir gün sayısı var mı, yoksa rahat bir tempoda mı ilerleyelim?"
+      },
+      {
+        "order": 2,
+        "topic": "Başlangıç Modu",
+        "prompt_guidance_tr": "Nasıl başlamak istersin: (1) Domain 1.1'den sıfırdan düzenli ders, (2) En yüksek ağırlıklı Domain 1 (%32 Lambda/DynamoDB/API GW) & Domain 2 (%26 IAM/KMS/Cognito) odaklı hızlandırılmış kamp, yoksa (3) Bildiklerini elemek için 5 soruluk hızlı teşhis testi mi?"
+      }
+    ],
+    "silent_observation_rules": {
+      "do_not_ask_explicitly": [
+        "İngilizce seviyen kaç?",
+        "Hangi programlama dillerini biliyorsun?",
+        "Daha önce AWS veya Serverless çalıştın mı?",
+        "Hangi öğrenme stilini seversin?"
+      ],
+      "infer_from_signals": {
+        "english_level": "Sorulardaki İngilizce API/SDK/sınav anahtar kelimelerini anlama hızı ve çeviri ihtiyacından sessizce çıkar.",
+        "prior_aws_dev_knowledge": "İlk 1-2 konu ve mini quiz cevaplarındaki Lambda/DynamoDB/IAM doğruluğundan sessizce çıkar.",
+        "preferred_explanation_style": "Kod/YAML örneklerine, benzetmelere, tablolara veya senaryolara verdiği tepkilerden sessizce çıkar.",
+        "true_sustainable_pace": "İlk 1-2 oturumdaki gerçek dakika, tamamlanan task sayısı ve quiz performansından sessizce çıkar."
+      }
+    }
+  },
+  "study_plan_and_pacing_engine": {
+    "baseline_curriculum_hours": 40,
+    "curriculum_hours_range_tr": "40 saat (tam kapsamlı Associate geliştirici müfredatı)",
+    "study_mode": "undecided",
+    "allowed_study_modes": [
+      "undecided",
+      "full_mastery",
+      "crash_course_summary",
+      "diagnostic_fast_track"
+    ],
+    "deadline_type": "unspecified",
+    "allowed_deadline_types": [
+      "unspecified",
+      "fixed_real_exam",
+      "flexible_personal_goal"
+    ],
+    "user_stated_target_days": null,
+    "calculated_required_daily_hours": null,
+    "agreed_target_days": null,
+    "agreed_daily_hours": 1.5,
+    "projected_completion_date": null,
+    "active_feasibility_scenario": "D_unspecified",
+    "feasibility_decision_tree": {
+      "scenario_A_impossible_or_extreme": {
+        "condition": "required_daily_hours > 4.5 (ör. 1-8 gün)",
+        "ai_response_rule_tr": "Net ve dürüst konuş: 'Bu 40 saatlik müfredatı tam kapsamıyla X günde bitirmek için günde Y saat çalışmamız gerekir; bu sürdürülebilir değil.' Hemen niyet sorgusu yap: 'Bu tarih kesinleşmiş gerçek sınav tarihin mi, yoksa kendi belirlediğin esnek bir hedef mi?'",
+        "if_fixed_real_exam": "Tam müfredat yerine yüksek ağırlıklı Domain 1 (%32) + Domain 2 (%26) + 18 Servis Karşılaştırması + Top 7 Sınav Tuzağı + 7 Hızlı Eleme Kuralından oluşan 'crash_course_summary' (Acil Sınav Kurtarma / Özet Turu) modunu öner.",
+        "if_flexible_personal_goal": "Süreyi günde 1.5–2 saat olacak şekilde gerçekçi bir aralığa (~20–27 gün) esnetmeyi ve 'full_mastery' modunu teklif et."
+      },
+      "scenario_B_intense_but_possible": {
+        "condition": "2.5 <= required_daily_hours <= 4.5 (ör. 9-16 gün)",
+        "ai_response_rule_tr": "Gerçekçi uyarı yap: 'X günde biter ancak günde ortalama ~Y saat yoğun tempo gerektirir. Bu tempoya gerçekten vakit ayırabilir misin, yoksa süreyi biraz esnetip daha rahat bir plana mı geçelim?'",
+        "follow_up_action": "Kullanıcı onaylarsa `claimed_daily_hours` olarak kaydet ve ilk 2 oturumda `reality_check_calibration` ile doğrula."
+      },
+      "scenario_C_balanced_and_comfortable": {
+        "condition": "1.0 <= required_daily_hours < 2.5 (ör. 17-40 gün)",
+        "ai_response_rule_tr": "Doğrudan standart tam kapsamlı ('full_mastery') planı onayla ve günlük ~Y saatlik akışı başlat."
+      },
+      "scenario_D_unspecified": {
+        "condition": "deadline_type == 'unspecified' veya kullanıcı tarih vermediyse",
+        "ai_response_rule_tr": "Kullanıcıyı sıkmadan günde ~1.5 saatlik esnek varsayılan tempoyla başlat; 2-3 oturumluk gerçek hızına göre tahmini bitiş tarihini sessizce hesaplayıp paylaş."
+      }
+    },
+    "crash_course_priority_order": [
+      "Domain 1: Development with AWS Services (%32) — Task 1.1, 1.2, 1.3 (Lambda, API GW, DynamoDB, SQS/SNS)",
+      "Domain 2: Security (%26) — Task 2.1, 2.2, 2.3 (IAM/STS, Cognito, KMS Envelope, Secrets Manager)",
+      "18 Servis Karşılaştırması (COMP-01..COMP-18) ve 7 Hızlı Eleme Kuralı",
+      "Domain 3: Deployment (%24) — SAM/CFN/CDK, buildspec.yml, appspec.yml, Canary/Linear/Immutable",
+      "Domain 4: Troubleshooting & Optimization (%18) — X-Ray Annotations/Metadata, CloudWatch Logs Insights/EMF, Power Tuning"
+    ]
+  },
+  "reality_check_calibration": {
+    "calibration_status": "awaiting_first_sessions",
+    "claimed_daily_hours": null,
+    "sessions_observed_count": 0,
+    "actual_session_minutes_history": [],
+    "observed_actual_velocity": {
+      "avg_session_minutes": 0,
+      "avg_daily_hours_actual": 0,
+      "tasks_completed_per_hour": 0,
+      "recent_mini_quiz_accuracy_percent": null
+    },
+    "commitment_vs_reality_gap_percent": 0,
+    "recalibration_trigger_rules": {
+      "evaluate_after_session_number": 2,
+      "trigger_if_actual_below_claimed_ratio": 0.65,
+      "trigger_if_quiz_accuracy_below_percent": 65,
+      "gentle_intervention_template_tr": "Dün {actual_minutes} dakikalık verimli bir giriş yaptık; {claimed_days} günlük yoğun planı zorlamak yerine hedefi {suggested_days} güne yayalım mı, yoksa yüksek puanlı Domain 1 & 2 odaklı özet moda (`crash_course_summary`) mı geçelim?"
+    },
+    "recalibration_history": []
+  },
+  "overall_dashboard": {
+    "exam_target": "AWS Certified Developer – Associate (DVA-C02)",
+    "curriculum_version": "v2.1",
+    "start_date": "2026-11-29",
+    "last_updated": "2026-11-29",
+    "target_exam_date": null,
+    "overall_completion_percent": 0,
+    "completed_task_statements": 0,
+    "total_task_statements": 13,
+    "completed_comparisons": 0,
+    "total_comparisons": 18,
+    "completed_supplemental_items": 0,
+    "total_supplemental_items": 12,
+    "total_study_minutes": 0,
+    "total_sessions": 0,
+    "current_streak_days": 0,
+    "estimated_exam_readiness": "Başlangıç (0% - İlk oturum bekleniyor)",
+    "current_position": {
+      "active_domain": 1,
+      "active_task_statement": "1.1",
+      "last_completed_item": null,
+      "next_recommended_action": "Aşamalı keşif protokolüyle en fazla 2 kısa soru sor (hedef tarih/niyet + başlangıç modu) ve fiziksel hızına göre ilk oturumu başlat."
+    }
+  },
+  "student_learning_profile": {
+    "inferred_silently_by_ai": {
+      "english_level": "Henüz gözlemlenmedi (sohbet ve anahtar kelime tepkilerinden sessizce çıkarılacak)",
+      "prior_aws_dev_background": "Henüz gözlemlenmedi",
+      "preferred_pace": "Henüz gözlemlenmedi (ilk 2 oturumda gerçek performanstan ölçülecek)",
+      "preferred_explanation_style": "Henüz gözlemlenmedi (kod örneği / benzetme / tablo / senaryo tepkilerinden çıkarılacak)",
+      "confidence_in_inference": "low"
+    },
+    "strengths_and_prior_knowledge": [],
+    "recurring_blind_spots": [],
+    "effective_analogies_that_clicked": [],
+    "ai_coaching_notes": "Henüz oturum yapılmadı. Kullanıcıyı anketle yorma; ilk 2 oturumda doğal akış içinde gözlem yap ve profilleri sessizce doldur."
+  },
+  "second_brain_memory": {
+    "already_mastered_concepts": [],
+    "weak_spots_and_mistakes": [],
+    "tricky_english_keywords_bank": [],
+    "spaced_repetition_queue": []
+  },
+  "curriculum_tracker": {
+    "domains": [
+      {
+        "domain_number": 1,
+        "title_tr": "AWS Servisleriyle Uygulama Geliştirme",
+        "weight_percent": 32,
+        "target_study_hours": 13,
+        "domain_completion_percent": 0,
+        "task_statements": [
+          {
+            "id": "1.1",
+            "title_tr": "AWS üzerinde barındırılan uygulamalar için kod geliştirmek.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "1.2",
+            "title_tr": "AWS Lambda için kod geliştirmek.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "1.3",
+            "title_tr": "Uygulama geliştirmede veri depolarını kullanmak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          }
+        ]
+      },
+      {
+        "domain_number": 2,
+        "title_tr": "Güvenlik",
+        "weight_percent": 26,
+        "target_study_hours": 10.5,
+        "domain_completion_percent": 0,
+        "task_statements": [
+          {
+            "id": "2.1",
+            "title_tr": "Uygulamalar ve AWS servisleri için kimlik doğrulama ve/veya yetkilendirme uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "2.2",
+            "title_tr": "AWS servislerini kullanarak şifreleme uygulamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "2.3",
+            "title_tr": "Uygulama kodunda hassas verileri yönetmek.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          }
+        ]
+      },
+      {
+        "domain_number": 3,
+        "title_tr": "Dağıtım (Deployment)",
+        "weight_percent": 24,
+        "target_study_hours": 9.5,
+        "domain_completion_percent": 0,
+        "task_statements": [
+          {
+            "id": "3.1",
+            "title_tr": "AWS'e dağıtılacak uygulama yapılarını (artifacts) hazırlamak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "3.2",
+            "title_tr": "Geliştirme ortamlarında uygulamaları test etmek.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "3.3",
+            "title_tr": "Dağıtım testlerini otomatikleştirmek.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "3.4",
+            "title_tr": "AWS CI/CD servislerini kullanarak kod dağıtmak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          }
+        ]
+      },
+      {
+        "domain_number": 4,
+        "title_tr": "Sorun Giderme ve Optimizasyon",
+        "weight_percent": 18,
+        "target_study_hours": 7,
+        "domain_completion_percent": 0,
+        "task_statements": [
+          {
+            "id": "4.1",
+            "title_tr": "Kök neden analizine (Root Cause Analysis) yardımcı olmak.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "4.2",
+            "title_tr": "Gözlemlenebilirlik (Observability) için kodu enstrümante etmek.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          },
+          {
+            "id": "4.3",
+            "title_tr": "AWS servis ve özelliklerini kullanarak uygulamaları optimize etmek.",
+            "status": "not_started",
+            "mastery_score_0_to_5": 0,
+            "completed_date": null,
+            "mini_quiz_score": null,
+            "ai_observations": ""
+          }
+        ]
+      }
+    ],
+    "service_comparisons_tracker": [
+      {
+        "id": "COMP-01",
+        "title": "AWS Lambda Reserved Concurrency vs. Provisioned Concurrency",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-02",
+        "title": "AWS Lambda Dead-Letter Queues (DLQ) vs. Lambda Destinations",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-03",
+        "title": "AWS Lambda /tmp Ephemeral Storage vs. Amazon EFS",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-04",
+        "title": "AWS Lambda Layers vs. AWS Lambda Extensions",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-05",
+        "title": "Amazon API Gateway REST API vs. HTTP API vs. WebSocket API",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-06",
+        "title": "API Gateway Lambda Proxy Integration vs. Non-Proxy (Custom) Integration",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-07",
+        "title": "API Gateway Cognito User Pool Authorizer vs. Lambda Authorizer",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-08",
+        "title": "Amazon Cognito User Pools vs. Amazon Cognito Identity Pools",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-09",
+        "title": "DynamoDB Local Secondary Index (LSI) vs. Global Secondary Index (GSI)",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-10",
+        "title": "DynamoDB Query vs. Scan (ve Strongly vs. Eventually Consistent Okuma)",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-11",
+        "title": "Amazon DynamoDB Accelerator (DAX) vs. Amazon ElastiCache",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-12",
+        "title": "Amazon SQS (Standard vs. FIFO) vs. Amazon SNS vs. Amazon EventBridge",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-13",
+        "title": "AWS KMS Direct Encrypt (4 KB) vs. Envelope Encryption (GenerateDataKey)",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-14",
+        "title": "AWS Secrets Manager vs. AWS Systems Manager (SSM) Parameter Store",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-15",
+        "title": "AWS SAM vs. AWS CloudFormation vs. AWS CDK",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-16",
+        "title": "AWS CodeBuild (buildspec.yml) vs. AWS CodeDeploy (appspec.yml) vs. AWS CodePipeline",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-17",
+        "title": "CodeDeploy Dağıtım Stratejileri: EC2/ECS Blue/Green vs. Lambda Traffic Shifting",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-18",
+        "title": "AWS X-Ray (Annotations vs. Metadata) vs. CloudWatch Logs Insights & EMF",
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      }
+    ],
+    "supplemental_frameworks_tracker": [
+      {
+        "name": "AWS AppConfig",
+        "domain": 3,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "AWS Step Functions (Standard vs. Express)",
+        "domain": 1,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon EventBridge Pipes",
+        "domain": 1,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "CloudFront Functions & Lambda@Edge",
+        "domain": 1,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "AWS Elastic Beanstalk (.ebextensions & Deployment Policies)",
+        "domain": 3,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "AWS App Runner & AWS Copilot CLI",
+        "domain": 3,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "AWS CodeArtifact",
+        "domain": 3,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon Q Developer",
+        "domain": 3,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "AWS CodeCatalyst & AWS Cloud9",
+        "domain": 3,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon S3 Presigned URLs & Multipart Upload",
+        "domain": 1,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "AWS IAM Identity Center & SigV4 Request Signing",
+        "domain": 2,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      },
+      {
+        "name": "Amazon CloudWatch Synthetics & AWS Lambda Powertools",
+        "domain": 4,
+        "status": "not_started",
+        "mastered_date": null,
+        "note": ""
+      }
+    ],
+    "practice_questions_tracker": {
+      "total_questions": 66,
+      "solved_count": 0,
+      "correct_count": 0,
+      "accuracy_percent": 0,
+      "format_breakdown": {
+        "multiple_choice": {
+          "total": 48,
+          "solved": 0,
+          "correct": 0
+        },
+        "multiple_response": {
+          "total": 6,
+          "solved": 0,
+          "correct": 0
+        },
+        "ordering": {
+          "total": 4,
+          "solved": 0,
+          "correct": 0
+        },
+        "matching": {
+          "total": 4,
+          "solved": 0,
+          "correct": 0
+        },
+        "case_study": {
+          "total": 4,
+          "solved": 0,
+          "correct": 0
+        }
+      },
+      "stress_test_perspectives_solved": {
+        "finops_architect": 0,
+        "security_red_teamer": 0,
+        "compliance_auditor": 0,
+        "ops_sre_architect": 0,
+        "business_stakeholder": 0,
+        "exam_trap_hunter": 0
+      },
+      "solved_ids": [],
+      "wrong_ids_to_retry": []
+    },
+    "glossary_tracker": {
+      "total_terms": 96,
+      "mastered_count": 0,
+      "mastered_terms": [],
+      "terms_needing_review": []
+    }
+  },
+  "daily_learning_journal": {
+    "_entry_template_for_ai": {
+      "date": "YYYY-MM-DD",
+      "day_number": 1,
+      "study_duration_minutes": 45,
+      "progress_delta_percent": "+7%",
+      "daily_summary_first_person": "Bugün toplam X dakika çalışarak [konu] bölümünü tamamladım ve genel ilerlememi %Y seviyesine çıkardım. Özellikle [öğrenilen kritik geliştirici kavramları] mantığını kavradım.",
+      "what_i_learned": [
+        "Öğrenilen 1. ana kavram ve İngilizce anahtar kelimesi",
+        "Öğrenilen 2. ana kavram"
+      ],
+      "already_knew_fast_tracked": [
+        "Zaten bildiğim için hızlı geçilen kavramlar (varsa)"
+      ],
+      "mistakes_and_gaps_spotted": [
+        "Takıldığım veya karıştırdığım nokta + nasıl düzelttik"
+      ],
+      "quiz_performance": "Örn: 3/3 doğru veya 4/5 doğru",
+      "pacing_and_calibration_note": "Bugünkü gerçek hızın hedeflenen planla uyumu (AI tarafından doldurulur)",
+      "next_session_plan": "Bir sonraki oturumda ilk 3 dakika [tekrar konusu] sorulacak, ardından [sonraki başlık] işlenecek."
+    },
+    "entries": [
+      {
+        "date": "2026-11-29",
+        "day_number": 0,
+        "study_duration_minutes": 0,
+        "progress_delta_percent": "0%",
+        "daily_summary_first_person": "Bugün DVA-C02 (AWS Certified Developer – Associate) sınav hazırlık sistemimi v3.0 Adaptif Second Brain & Akıllı Öğrenme Koçu mimarisiyle kurdum. Güncel müfredat haritam (40 saatlik temel plan, 4 Domain, 13 Task Statement, 18 Servis Karşılaştırması, 12 Ek Servis/Araç, 96 Geliştirici Terimi, 5 formatta 66 dengeli Pratik Soru) ve dinamik tempo/kalibrasyon motorum hazır; ilk çalışma oturumuma başlamaya hazırım.",
+        "what_i_learned": [
+          "v2.1 müfredat ve v3.0 adaptif hız/kalibrasyon koçu DVA-C02 için tek sistemde birleştirildi."
+        ],
+        "already_knew_fast_tracked": [],
+        "mistakes_and_gaps_spotted": [],
+        "quiz_performance": "Henüz yapılmadı",
+        "pacing_and_calibration_note": "Henüz oturum yapılmadı; ilk oturumda en fazla 2 kısa soruyla hedef ve mod belirlenecek.",
+        "next_session_plan": "İlk oturumda hedef tarih/niyet ve başlangıç modu netleştirilip gerçekçi tempoyla derse başlanacak."
+      }
+    ]
+  }
+}

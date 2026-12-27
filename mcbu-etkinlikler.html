@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCBÜ Etkinlik &amp; Topluluk Rehberi — Taner Berk Bayırlı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --bg-elevated: rgba(255, 255, 255, 0.82);
+      --ink: #0e0e11;
+      --ink-soft: #43434a;
+      --ink-muted: #767680;
+      --border: rgba(14, 14, 17, 0.09);
+      --border-strong: rgba(14, 14, 17, 0.16);
+      --radius-card: 20px;
+      --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-tech: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-display);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .top-hairline {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #0f172a, #0052ff, #0284c7, #00b4d8, #00c9a7, #0f172a);
+      z-index: 40;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.1rem, 3.5vw, 2.5rem) 4rem;
+    }
+
+    /* Minimal Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-link {
+      font-family: var(--font-tech);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .back-link:hover {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .updated-pill {
+      font-family: var(--font-tech);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Header */
+    .page-head {
+      padding: clamp(2rem, 4.5vw, 3.25rem) 0 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .kicker {
+      font-family: var(--font-tech);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .page-title {
+      font-size: clamp(1.9rem, 4.5vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+    }
+
+    .page-sub {
+      max-width: 64ch;
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.45rem;
+    }
+
+    .stat-chip {
+      font-family: var(--font-tech);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink);
+    }
+
+    .stat-chip span {
+      color: var(--ink-muted);
+      font-weight: 500;
+      margin-left: 0.25rem;
+    }
+
+    /* Tabs & Controls */
+    .toolbar {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem;
+      margin-bottom: 1.25rem;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(246, 246, 243, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 0.35rem;
+      background: rgba(14, 14, 17, 0.05);
+      padding: 0.25rem;
+      border-radius: 999px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-tech);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .tab-btn.is-active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .search-box {
+      flex: 1 1 240px;
+      max-width: 360px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.56rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--ink);
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--ink-soft);
+      font-family: var(--font-tech);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .filter-pill.is-active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    /* Events Grid */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 780px) {
+      .events-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .event-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      padding: 1.35rem 1.4rem;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .event-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 14px 32px -22px rgba(14, 14, 17, 0.28);
+    }
+
+    .event-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-family: var(--font-tech);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(14, 14, 17, 0.06);
+      color: var(--ink);
+    }
+
+    .status-tag {
+      font-family: var(--font-tech);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .status-tag.is-soon {
+      color: #0052ff;
+    }
+
+    .countdown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      align-self: flex-start;
+      font-family: var(--font-tech);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      padding: 0.34rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(14, 14, 17, 0.035);
+      color: var(--ink);
+    }
+
+    .countdown-pill .cd-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #0052ff;
+      flex-shrink: 0;
+    }
+
+    .countdown-pill.is-live {
+      background: rgba(0, 168, 120, 0.1);
+      border-color: rgba(0, 168, 120, 0.3);
+      color: #046c4e;
+    }
+
+    .countdown-pill.is-live .cd-dot {
+      background: #059669;
+    }
+
+    .countdown-pill.is-open .cd-dot {
+      background: #0e0e11;
+      opacity: 0.45;
+    }
+
+    .countdown-pill.is-ended {
+      color: var(--ink-muted);
+      background: transparent;
+    }
+
+    .countdown-pill.is-ended .cd-dot {
+      background: var(--ink-muted);
+    }
+
+    .event-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .event-club {
+      font-family: var(--font-tech);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .event-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      padding-top: 0.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .event-details {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+    }
+
+    .event-actions {
+      margin-top: auto;
+      padding-top: 0.45rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn-link {
+      font-family: var(--font-tech);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-link:hover {
+      opacity: 0.84;
+    }
+
+    .btn-link-ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-link-ghost:hover {
+      border-color: var(--ink);
+      opacity: 1;
+    }
+
+    /* Accounts Directory */
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem;
+    }
+
+    @media (max-width: 900px) {
+      .accounts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .accounts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .account-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 1rem 1.1rem;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      text-decoration: none;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .account-card:hover {
+      transform: translateY(-2px);
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .account-handle {
+      font-family: var(--font-tech);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .account-name {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      line-height: 1.35;
+    }
+
+    .account-card:hover .account-name,
+    .account-card:hover .account-foot {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .account-foot {
+      margin-top: auto;
+      padding-top: 0.45rem;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-tech);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-card);
+    }
+
+    .page-footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-family: var(--font-tech);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    a, button {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 640px) {
+      .wrap {
+        padding: 1rem 0.95rem calc(3rem + env(safe-area-inset-bottom, 0px));
+      }
+      .topbar {
+        padding-bottom: 1.1rem;
+      }
+      .back-link {
+        min-height: 42px;
+      }
+      .toolbar {
+        top: 8px;
+        padding: 0.55rem;
+        border-radius: 16px;
+      }
+      .tabs {
+        width: 100%;
+      }
+      .tab-btn {
+        flex: 1;
+        min-height: 42px;
+        font-size: 0.82rem;
+        padding: 0.5rem 0.65rem;
+      }
+      .search-box {
+        flex: 1 1 100%;
+        max-width: none;
+      }
+      .search-input {
+        font-size: 1rem;
+        min-height: 44px;
+      }
+      .filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 0.2rem;
+        margin-inline: -0.2rem;
+        padding-inline: 0.2rem;
+      }
+      .filters::-webkit-scrollbar {
+        display: none;
+      }
+      .filter-pill {
+        flex: 0 0 auto;
+        min-height: 38px;
+        white-space: nowrap;
+      }
+      .event-card {
+        padding: 1.15rem 1.1rem;
+      }
+      .event-actions {
+        width: 100%;
+      }
+      .btn-link {
+        flex: 1 1 auto;
+        text-align: center;
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-hairline" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <a class="back-link" href="index.html">← Taner Berk Bayırlı</a>
+      <span class="updated-pill" id="updated-pill">Son güncelleme: —</span>
+    </header>
+
+    <section class="page-head">
+      <span class="kicker">Çalışmalarımdan Yararlanın · Açık Veri</span>
+      <h1 class="page-title">MCBÜ Etkinlik &amp; Topluluk Rehberi</h1>
+      <p class="page-sub">
+        Manisa Celal Bayar Üniversitesi öğrenci toplulukları, kulüpleri ve akademik birimlerinin güncel etkinlikleri, açık başvuruları ve son 90 günde aktif hesapları tek ekranda.
+      </p>
+      <div class="stats-row" id="stats-row"></div>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs" role="tablist" aria-label="Görünüm seçimi">
+        <button type="button" class="tab-btn is-active" id="tab-events" role="tab" aria-selected="true">Etkinlikler</button>
+        <button type="button" class="tab-btn" id="tab-accounts" role="tab" aria-selected="false">Aktif Topluluklar</button>
+      </div>
+      <div class="search-box">
+        <input type="search" id="search-input" class="search-input" placeholder="Etkinlik, topluluk veya konum ara..." aria-label="Ara" />
+      </div>
+    </div>
+
+    <div class="filters" id="filters"></div>
+
+    <main id="content-area"></main>
+
+    <footer class="page-footer">
+      <span>Taner Berk Bayırlı · Büyük veri analisti</span>
+      <span>Kaynak: MCBÜ Instagram toplulukları &amp; resmi duyurular</span>
+    </footer>
+  </div>
+
+  <script src="mcbu-data.js"></script>
+  <script>
+    (() => {
+      const data = window.MCBU_DATA;
+      if (!data) return;
+
+      const updatedPill = document.getElementById("updated-pill");
+      const statsRow = document.getElementById("stats-row");
+      const tabEvents = document.getElementById("tab-events");
+      const tabAccounts = document.getElementById("tab-accounts");
+      const searchInput = document.getElementById("search-input");
+      const filtersEl = document.getElementById("filters");
+      const contentEl = document.getElementById("content-area");
+
+      updatedPill.textContent = `Son güncelleme: ${data.updatedAt}`;
+      tabEvents.textContent = `Etkinlikler (${data.events.length})`;
+      tabAccounts.textContent = `Aktif Topluluklar (${data.accounts.length})`;
+
+      statsRow.innerHTML = `
+        <span class="stat-chip">${data.stats.events}<span>Yaklaşan Etkinlik &amp; Çağrı</span></span>
+        <span class="stat-chip">${data.stats.active}<span>Aktif Hesap</span></span>
+        <span class="stat-chip">${data.stats.total}<span>Taranan Profil</span></span>
+      `;
+
+      let activeTab = "events";
+      let activeFilter = "all";
+      let query = "";
+
+      const eventFilters = [
+        { key: "all", label: "Tümü" },
+        { key: "timed", label: "Tarihli Etkinlikler" },
+        { key: "open", label: "Açık Başvuru & Çekiliş" },
+        { key: "recurring", label: "Haftalık" }
+      ];
+
+      const accountCategories = ["Tümü", ...Array.from(new Set(data.accounts.map((a) => a.c)))];
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const d = Math.floor(totalSec / 86400);
+        const h = Math.floor((totalSec % 86400) / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const pad = (n) => String(n).padStart(2, "0");
+        if (d > 0) return `${d}g ${pad(h)}s ${pad(m)}d ${pad(s)}sn`;
+        return `${pad(h)}s ${pad(m)}d ${pad(s)}sn`;
+      }
+
+      function getNextWeeklyWindow(now) {
+        // Pazartesi (1) ve Perşembe (4), 15:00 - 19:00
+        for (let offset = 0; offset <= 7; offset++) {
+          const candidate = new Date(now);
+          candidate.setDate(now.getDate() + offset);
+          const day = candidate.getDay();
+          if (day === 1 || day === 4) {
+            const start = new Date(candidate);
+            start.setHours(15, 0, 0, 0);
+            const end = new Date(candidate);
+            end.setHours(19, 0, 0, 0);
+            if (now <= end) return { start, end };
+          }
+        }
+        return null;
+      }
+
+      function computeCountdown(ev, now) {
+        if (ev.kind === "recurring") {
+          const win = getNextWeeklyWindow(now);
+          if (!win) return { text: "Her hafta", cls: "is-open" };
+          if (now >= win.start && now <= win.end) {
+            return { text: `Devam ediyor · bitişe ${formatDuration(win.end - now)}`, cls: "is-live" };
+          }
+          return { text: `Sonraki buluşma · ${formatDuration(win.start - now)}`, cls: "" };
+        }
+
+        if (!ev.startIso) {
+          return { text: "Başvurular açık · Süresiz", cls: "is-open" };
+        }
+
+        const start = new Date(ev.startIso);
+        const end = ev.endIso ? new Date(ev.endIso) : start;
+
+        if (now > end) {
+          return { text: "Süresi doldu", cls: "is-ended" };
+        }
+        if (now >= start && now <= end && end > start) {
+          return { text: `Şu an devam ediyor · ${formatDuration(end - now)}`, cls: "is-live" };
+        }
+        const prefix = ev.kind === "open" ? "Son başvuru · " : "Başlamasına · ";
+        return { text: `${prefix}${formatDuration(start - now)}`, cls: "" };
+      }
+
+      function updateAllCountdowns() {
+        if (activeTab !== "events") return;
+        const now = new Date();
+        document.querySelectorAll("[data-cd-id]").forEach((el) => {
+          const ev = data.events.find((x) => x.id === el.dataset.cdId);
+          if (!ev) return;
+          const cd = computeCountdown(ev, now);
+          el.className = `countdown-pill ${cd.cls}`.trim();
+          const txt = el.querySelector(".cd-text");
+          if (txt) txt.textContent = cd.text;
+        });
+      }
+
+      function getRelativeLabel(ev) {
+        if (ev.kind === "recurring") return { text: "Her hafta", soon: false };
+        if (!ev.startIso) return { text: "Açık çağrı", soon: true };
+        const now = new Date();
+        const start = new Date(ev.startIso);
+        const end = ev.endIso ? new Date(ev.endIso) : start;
+        if (now >= start && now <= end) return { text: "Şu an devam ediyor", soon: true };
+        const diffDays = Math.ceil((start - now) / (1000 * 60 * 60 * 24));
+        if (diffDays < 0) return { text: "Tamamlandı", soon: false };
+        if (diffDays === 0) return { text: "Bugün", soon: true };
+        if (diffDays === 1) return { text: "Yarın", soon: true };
+        if (diffDays <= 7) return { text: `${diffDays} gün kaldı`, soon: true };
+        return { text: `${diffDays} gün sonra`, soon: false };
+      }
+
+      function renderFilters() {
+        const list = activeTab === "events"
+          ? eventFilters
+          : accountCategories.map((c) => ({ key: c === "Tümü" ? "all" : c, label: c }));
+
+        filtersEl.innerHTML = list.map((f) => `
+          <button type="button" class="filter-pill ${activeFilter === f.key ? "is-active" : ""}" data-filter="${escapeHtml(f.key)}">
+            ${escapeHtml(f.label)}
+          </button>
+        `).join("");
+
+        filtersEl.querySelectorAll(".filter-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeFilter = btn.dataset.filter;
+            renderFilters();
+            renderContent();
+          });
+        });
+      }
+
+      function renderEvents() {
+        const q = query.trim().toLowerCase();
+        const filtered = data.events.filter((ev) => {
+          if (activeFilter !== "all" && ev.kind !== activeFilter) return false;
+          if (!q) return true;
+          const hay = `${ev.title} ${ev.club} ${ev.location} ${ev.details} ${ev.dateText}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (!filtered.length) {
+          contentEl.innerHTML = `<div class="empty-state">Aramanıza uygun etkinlik bulunamadı.</div>`;
+          return;
+        }
+
+        const now = new Date();
+        contentEl.innerHTML = `<div class="events-grid">${filtered.map((ev) => {
+          const rel = getRelativeLabel(ev);
+          const cd = computeCountdown(ev, now);
+          const actionBtn = ev.actionUrl
+            ? `<a class="btn-link" href="${escapeHtml(ev.actionUrl)}" target="_blank" rel="noopener">${escapeHtml(ev.actionLabel || "Başvuru / Detay")} ↗</a>`
+            : "";
+          const postBtn = ev.postUrl
+            ? `<a class="btn-link ${ev.actionUrl ? "btn-link-ghost" : ""}" href="${escapeHtml(ev.postUrl)}" target="_blank" rel="noopener">Kaynağa Git ↗</a>`
+            : "";
+
+          return `
+            <article class="event-card">
+              <div class="event-top">
+                <span class="badge">${escapeHtml(ev.badge)}</span>
+                <span class="status-tag ${rel.soon ? "is-soon" : ""}">${escapeHtml(rel.text)}</span>
+              </div>
+              <h2 class="event-title">${escapeHtml(ev.title)}</h2>
+              <div class="event-club">${escapeHtml(ev.club)}</div>
+              <div class="countdown-pill ${cd.cls}" data-cd-id="${escapeHtml(ev.id)}">
+                <span class="cd-dot" aria-hidden="true"></span>
+                <span class="cd-text">${escapeHtml(cd.text)}</span>
+              </div>
+              <div class="event-meta">
+                <div><strong>Tarih:</strong> ${escapeHtml(ev.dateText)}</div>
+                <div><strong>Konum:</strong> ${escapeHtml(ev.location)}</div>
+              </div>
+              <p class="event-details">${escapeHtml(ev.details)}</p>
+              <div class="event-actions">${actionBtn}${postBtn}</div>
+            </article>
+          `;
+        }).join("")}</div>`;
+      }
+
+      function renderAccounts() {
+        const q = query.trim().toLowerCase();
+        const filtered = data.accounts.filter((acc) => {
+          if (activeFilter !== "all" && acc.c !== activeFilter) return false;
+          if (!q) return true;
+          return `${acc.u} ${acc.n} ${acc.c}`.toLowerCase().includes(q);
+        });
+
+        if (!filtered.length) {
+          contentEl.innerHTML = `<div class="empty-state">Aramanıza uygun topluluk bulunamadı.</div>`;
+          return;
+        }
+
+        contentEl.innerHTML = `<div class="accounts-grid">${filtered.map((acc) => `
+          <a class="account-card" href="https://www.instagram.com/${encodeURIComponent(acc.u)}/" target="_blank" rel="noopener">
+            <span class="account-handle">@${escapeHtml(acc.u)}</span>
+            <span class="account-name">${escapeHtml(acc.n)}</span>
+            <div class="account-foot">
+              <span>${escapeHtml(acc.c)}</span>
+              <span>Son: ${escapeHtml(acc.lp)}</span>
+            </div>
+          </a>
+        `).join("")}</div>`;
+      }
+
+      function renderContent() {
+        if (activeTab === "events") renderEvents();
+        else renderAccounts();
+      }
+
+      tabEvents.addEventListener("click", () => {
+        activeTab = "events";
+        activeFilter = "all";
+        tabEvents.classList.add("is-active");
+        tabEvents.setAttribute("aria-selected", "true");
+        tabAccounts.classList.remove("is-active");
+        tabAccounts.setAttribute("aria-selected", "false");
+        searchInput.placeholder = "Etkinlik, topluluk veya konum ara...";
+        renderFilters();
+        renderContent();
+      });
+
+      tabAccounts.addEventListener("click", () => {
+        activeTab = "accounts";
+        activeFilter = "all";
+        tabAccounts.classList.add("is-active");
+        tabAccounts.setAttribute("aria-selected", "true");
+        tabEvents.classList.remove("is-active");
+        tabEvents.setAttribute("aria-selected", "false");
+        searchInput.placeholder = "Kullanıcı adı veya topluluk ara...";
+        renderFilters();
+        renderContent();
+      });
+
+      searchInput.addEventListener("input", (e) => {
+        query = e.target.value;
+        renderContent();
+      });
+
+      renderFilters();
+      renderContent();
+      setInterval(updateAllCountdowns, 1000);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taner Berk Bayırlı — Büyük veri analisti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Arka plan: birbiriyle bağ kuran küçük siyah yuvarlak semboller -->
+  <canvas id="network-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle scroll progress hairline -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Özel veri analisti imleci -->
+  <div class="custom-cursor" id="custom-cursor" aria-hidden="true">
+    <div class="cursor-ring" id="cursor-ring">
+      <svg class="cursor-ticks" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" />
+        <line x1="32" y1="1" x2="32" y2="9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        <line x1="32" y1="55" x2="32" y2="63" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        <line x1="1" y1="32" x2="9" y2="32" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        <line x1="55" y1="32" x2="63" y2="32" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+      </svg>
+      <span class="cursor-label" id="cursor-label">İNCELE</span>
+    </div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-coords" id="cursor-coords">000 · 000</div>
+  </div>
+
+  <nav class="site-nav" id="site-nav" aria-label="Ana gezinme">
+    <a href="#projects" class="nav-link" data-target="projects"><span class="nav-num">01</span><span class="nav-text">Projeler</span></a>
+    <a href="#capabilities" class="nav-link" data-target="capabilities"><span class="nav-num">02</span><span class="nav-text">Yapabildiklerim</span></a>
+    <a href="#contact" class="nav-link" data-target="contact"><span class="nav-num">03</span><span class="nav-text">İletişim</span></a>
+    <a href="#resources" class="nav-link" data-target="resources"><span class="nav-num">04</span><span class="nav-text">Çalışmalarımdan Yararlanın</span></a>
+  </nav>
+
+  <main>
+    <!-- HERO: Sadece isim ve unvan -->
+    <section class="hero" id="hero" aria-label="Giriş">
+      <div class="hero-inner">
+        <h1 class="hero-name" id="hero-name" aria-label="Taner Berk Bayırlı">
+          <span class="hero-name-glow" aria-hidden="true">Taner Berk Bayırlı</span>
+          <span class="hero-name-text" id="hero-name-text">Taner Berk Bayırlı</span>
+        </h1>
+        <p class="hero-role">Büyük veri analisti</p>
+      </div>
+    </section>
+
+    <!-- PROJELER: Çift çift sağdan ve soldan gelen kartlar -->
+    <section class="projects" id="projects" aria-label="Projeler">
+      <div class="section-heading reveal-up">
+        <span class="section-kicker">Seçili Çalışmalar</span>
+        <h2 class="section-title">Projeler</h2>
+      </div>
+
+      <div class="projects-pairs">
+        <!-- Çift 1 -->
+        <div class="project-pair" data-pair="1">
+          <article class="project-card from-left" tabindex="0" role="button" aria-label="gym3d-studio detayını aç" data-project-title="gym3d-studio" data-project-desc="İnteraktif 3D insan anatomisi, 81 egzersiz animasyonu ve 50 DOI kaynaklı spor bilimi veri tabanı." data-project-tech="Three.js · Vite" data-project-url="https://github.com/tanerberkbayirli/gym3d-studio" data-project-index="01" data-project-image="assets/proje-1.jpg">
+            <div class="card-media">
+              <img src="assets/proje-1.jpg" alt="gym3d-studio görseli" loading="lazy" />
+              <div class="card-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="card-meta">
+              <div class="card-text"><span class="card-title">gym3d-studio</span><span class="card-desc">Three.js · Vite</span></div>
+              <span class="card-index">01</span>
+            </div>
+          </article>
+
+          <article class="project-card from-right" tabindex="0" role="button" aria-label="qwen-negotiation-lora detayını aç" data-project-title="qwen-negotiation-lora" data-project-desc="Qwen2.5 tabanlı müzakere koçu: veri seti, eğitim, birleştirme, GGUF ve Ollama hattı." data-project-tech="LoRA · QLoRA · Python" data-project-url="https://github.com/tanerberkbayirli/qwen-negotiation-lora" data-project-index="02" data-project-image="assets/proje-2.jpg">
+            <div class="card-media">
+              <img src="assets/proje-2.jpg" alt="qwen-negotiation-lora görseli" loading="lazy" />
+              <div class="card-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="card-meta">
+              <div class="card-text"><span class="card-title">qwen-negotiation-lora</span><span class="card-desc">LoRA · QLoRA · Python</span></div>
+              <span class="card-index">02</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Çift 2 -->
+        <div class="project-pair" data-pair="2">
+          <article class="project-card from-left" tabindex="0" role="button" aria-label="EasyScrape detayını aç" data-project-title="EasyScrape" data-project-desc="Link ya da .txt listesinden YouTube, Instagram, X, Reddit ve daha fazlasını indiren tek komutluk araç." data-project-tech="Python · CLI" data-project-url="https://github.com/tanerberkbayirli/EasyScrape" data-project-index="03" data-project-image="assets/proje-3.jpg">
+            <div class="card-media">
+              <img src="assets/proje-3.jpg" alt="EasyScrape görseli" loading="lazy" />
+              <div class="card-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="card-meta">
+              <div class="card-text"><span class="card-title">EasyScrape</span><span class="card-desc">Python · CLI</span></div>
+              <span class="card-index">03</span>
+            </div>
+          </article>
+
+          <article class="project-card from-right" tabindex="0" role="button" aria-label="necrobyte detayını aç" data-project-title="necrobyte" data-project-desc="Türkçe, Canvas tabanlı 2D zombi hayatta kalma oyunu: açık dünya, görevler, araçlar, tüccarlar." data-project-tech="JavaScript · Canvas" data-project-url="https://github.com/tanerberkbayirli/necrobyte" data-project-index="04" data-project-image="assets/proje-4.svg">
+            <div class="card-media">
+              <img src="assets/proje-4.svg" alt="necrobyte görseli" loading="lazy" />
+              <div class="card-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="card-meta">
+              <div class="card-text"><span class="card-title">necrobyte</span><span class="card-desc">JavaScript · Canvas</span></div>
+              <span class="card-index">04</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Çift 3 -->
+        <div class="project-pair" data-pair="3">
+          <article class="project-card from-left" tabindex="0" role="button" aria-label="sui-overflow-research detayını aç" data-project-title="sui-overflow-research" data-project-desc="Sui Overflow hackathonlarının (2024/2025/2026) karşılaştırmalı araştırma raporu: katılım trendleri, ödül yapıları ve kazanan projeler; tüm veriler resmî duyurularla doğrulandı." data-project-tech="Araştırma · Python" data-project-url="https://github.com/tanerberkbayirli/sui-overflow-research" data-project-index="05" data-project-image="assets/proje-5.svg">
+            <div class="card-media">
+              <img src="assets/proje-5.svg" alt="sui-overflow-research görseli" loading="lazy" />
+              <div class="card-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="card-meta">
+              <div class="card-text"><span class="card-title">sui-overflow-research</span><span class="card-desc">Araştırma · Python</span></div>
+              <span class="card-index">05</span>
+            </div>
+          </article>
+
+          <article class="project-card from-right" tabindex="0" role="button" aria-label="matematik-notlari detayını aç" data-project-title="matematik-notlari" data-project-desc="MCBÜ Büyük Veri Analistliği 1. sınıf matematik notları ve çıkmış sorular." data-project-tech="JavaScript · Eğitim" data-project-url="https://github.com/tanerberkbayirli/matematik-notlari" data-project-index="06" data-project-image="assets/proje-6.jpg">
+            <div class="card-media">
+              <img src="assets/proje-6.jpg" alt="matematik-notlari görseli" loading="lazy" />
+              <div class="card-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="card-meta">
+              <div class="card-text"><span class="card-title">matematik-notlari</span><span class="card-desc">JavaScript · Eğitim</span></div>
+              <span class="card-index">06</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- YETENEKLER: Rastgele ve hafif hızlı beliren yapabildiklerim alanı -->
+    <section class="capabilities" id="capabilities" aria-label="Yapabildiklerim">
+      <div class="capabilities-stage" id="capabilities-stage">
+        <div class="capabilities-bg-stream" id="capabilities-bg-stream" aria-hidden="true"></div>
+
+        <div class="capabilities-center">
+          <span class="section-kicker">Yetenek Akışı</span>
+          <div class="spotlight-wrap" aria-live="polite">
+            <span class="spotlight-word" id="spotlight-word">Fine-tuning için veri hazırlayabilir, sentetik veri üretip düzenleyebilirim.</span>
+          </div>
+          <div class="capabilities-controls">
+            <button type="button" class="control-pill" id="toggle-stream" aria-pressed="false">
+              <span class="control-dot" aria-hidden="true"></span>
+              <span id="toggle-label">Akışı Durdur</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- İLETİŞİM -->
+    <section class="contact" id="contact" aria-label="İletişim">
+      <div class="section-heading reveal-up">
+        <span class="section-kicker">Bağlantı Kur</span>
+        <h2 class="section-title">İletişim</h2>
+      </div>
+      <div class="contact-grid">
+        <a class="contact-card" href="tel:+905338183999">
+          <span class="contact-label">Telefon</span>
+          <span class="contact-value">0 533 818 39 99</span>
+        </a>
+        <a class="contact-card" href="mailto:tanerberkbayirli@gmail.com">
+          <span class="contact-label">E-posta</span>
+          <span class="contact-value">tanerberkbayirli@gmail.com</span>
+        </a>
+        <a class="contact-card" href="https://instagram.com/tanerberkb" target="_blank" rel="noopener">
+          <span class="contact-label">Instagram</span>
+          <span class="contact-value">@tanerberkb</span>
+        </a>
+        <a class="contact-card" href="https://www.linkedin.com/in/taner-berk-bay%C4%B1rl%C4%B1-196870336/" target="_blank" rel="noopener">
+          <span class="contact-label">LinkedIn</span>
+          <span class="contact-value">Taner Berk Bayırlı</span>
+        </a>
+        <a class="contact-card" href="https://github.com/tanerberkbayirli" target="_blank" rel="noopener">
+          <span class="contact-label">GitHub</span>
+          <span class="contact-value">tanerberkbayirli</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ÇALIŞMALARIMDAN YARARLANIN -->
+    <section class="resources" id="resources" aria-label="Çalışmalarımdan Yararlanın">
+      <div class="section-heading reveal-up">
+        <span class="section-kicker">Açık Araçlar &amp; Canlı Veriler</span>
+        <h2 class="section-title">Çalışmalarımdan Yararlanın</h2>
+      </div>
+
+      <div class="resources-grid">
+        <a class="resource-card" href="mcbu-etkinlikler.html" target="_blank" rel="noopener">
+          <div class="resource-top">
+            <span class="resource-kicker">MCBÜ · Canlı Takip</span>
+            <span class="resource-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3 class="resource-title">MCBÜ Etkinlik &amp; Topluluk Rehberi</h3>
+          <p class="resource-desc">
+            Manisa Celal Bayar Üniversitesi öğrenci kulüpleri, toplulukları ve birimlerinin güncel etkinlikleri, geri sayımları, açık başvuruları ve aktif hesap dizini.
+          </p>
+          <div class="resource-meta">
+            <span class="resource-pill">26 Yaklaşan Etkinlik</span>
+            <span class="resource-pill">120 Aktif Topluluk</span>
+            <span class="resource-pill">Güncelleme: 27 Ara 2026</span>
+          </div>
+          <span class="resource-cta">Yeni pencerede görüntüle →</span>
+        </a>
+
+        <a class="resource-card" href="aws-sertifika-paketi.html" target="_blank" rel="noopener">
+          <div class="resource-top">
+            <span class="resource-kicker">AWS · AI Çalışma Context'i</span>
+            <span class="resource-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3 class="resource-title">AWS Sertifikasyon AI Context Paketi</h3>
+          <p class="resource-desc">
+            ChatGPT, Claude veya Gemini'ye yükleyip 13 AWS sertifikasına Türkçe anlatım, İngilizce sınav terimleri ve adaptif ilerleme motoruyla (Second Brain) çalışabileceğin hazır JSON paketleri.
+          </p>
+          <div class="resource-meta">
+            <span class="resource-pill">13 AWS Sertifikası</span>
+            <span class="resource-pill">858 Pratik Soru</span>
+            <span class="resource-pill">1.249 EN-TR Terim</span>
+          </div>
+          <span class="resource-cta">Yeni pencerede incele &amp; indir →</span>
+        </a>
+
+        <a class="resource-card" href="easyscrape.html" target="_blank" rel="noopener">
+          <div class="resource-top">
+            <span class="resource-kicker">GitHub · Masaüstü &amp; CLI</span>
+            <span class="resource-arrow" aria-hidden="true">↗</span>
+          </div>
+          <h3 class="resource-title">EasyScrape — HD Video İndirici</h3>
+          <p class="resource-desc">
+            YouTube, X, TikTok, Instagram, Reddit ve 10 platformdan bağlantıyı otomatik tanıyan, 1080p/4K HD öncelikli doğrulanmış MP4 kaydeden açık kaynak Python aracı.
+          </p>
+          <div class="resource-meta">
+            <span class="resource-pill">10 Platform</span>
+            <span class="resource-pill">GUI + CLI</span>
+            <span class="resource-pill">MIT Açık Kaynak</span>
+          </div>
+          <span class="resource-cta">Yeni pencerede kurulumu gör →</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-brand">Taner Berk Bayırlı</span>
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span class="footer-role">Büyük veri analisti</span>
+    </div>
+  </footer>
+
+  <!-- Proje detay penceresi -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-panel detail-panel">
+      <button type="button" class="lightbox-close" aria-label="Kapat" data-close-lightbox>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+      </button>
+      <div class="detail-media">
+        <div class="lightbox-image-wrap"><img id="lightbox-img" src="" alt="" /></div>
+      </div>
+      <div class="detail-body">
+        <span class="detail-index" id="lightbox-index"></span>
+        <h3 id="lightbox-title"></h3>
+        <p class="detail-tagline" id="detail-tagline"></p>
+        <p class="lightbox-desc" id="lightbox-desc"></p>
+        <div class="detail-stats" id="detail-stats"></div>
+        <h4 class="detail-sub">Öne çıkanlar</h4>
+        <ul class="detail-list" id="detail-list"></ul>
+        <div class="detail-tags" id="detail-tags"></div>
+        <div class="detail-actions">
+          <a class="lightbox-link" id="lightbox-link" href="#" target="_blank" rel="noopener">GitHub'da incele →</a>
+          <a class="lightbox-link lightbox-link-ghost" id="lightbox-live" href="#" target="_blank" rel="noopener" hidden>Canlı siteyi aç ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,1092 @@
+window.MCBU_DATA = {
+  "updatedAt": "27 Aralık 2026",
+  "stats": {
+    "total": 197,
+    "active": 120,
+    "passive": 74,
+    "private": 3,
+    "events": 26
+  },
+  "events": [
+    {
+      "id": "xrlab-yangin-semineri",
+      "title": "Yangın Farkındalık Haftası & Temel Yangın Eğitimi Semineri",
+      "club": "@xrlab.mcbu · @yisisprojesi",
+      "kind": "timed",
+      "badge": "Seminer",
+      "dateText": "28 Aralık 2026, Pazartesi · 10:00 – 12:00",
+      "startIso": "2026-12-28T10:00:00+03:00",
+      "endIso": "2026-12-28T12:00:00+03:00",
+      "location": "Prof. Dr. Ümit Doğay Arınç Kültür Merkezi",
+      "details": "Manisa Büyükşehir Belediyesi İtfaiye Dairesi Başkanlığı eğitimiyle temel yangın farkındalığı semineri.",
+      "postUrl": "https://www.instagram.com/yisisprojesi/p/DhX7uaMuecq/",
+      "actionUrl": "https://manisamyo.mcbu.edu.tr/Duyuru/yangin-farkindalik-haftasi-yangin-farkindaligi-ve-temel-yangin-egitimi-semineri",
+      "actionLabel": "Resmi Duyuru"
+    },
+    {
+      "id": "manisamyo-buyuk-veri",
+      "title": "Büyük Veri Analizi Proje Sergisi",
+      "club": "@manisateknikbilimlermyo",
+      "kind": "timed",
+      "badge": "Sergi · Ücretsiz",
+      "dateText": "28 Aralık 2026, Pazartesi · 10:00 – 15:00",
+      "startIso": "2026-12-28T10:00:00+03:00",
+      "endIso": "2026-12-28T15:00:00+03:00",
+      "location": "Manisa Teknik Bilimler MYO, 2. Kat Ortak Alan",
+      "details": "İstatistik Bölümü Büyük Veri Analistliği Programı dönem sonu proje sergisi. Tüm öğrenci ve akademisyenlere açık.",
+      "postUrl": "https://www.instagram.com/manisateknikbilimlermyo/p/DhX17SRqDKS/"
+    },
+    {
+      "id": "yisis-resim-yarismasi",
+      "title": "Yangın Farkındalığı Resim Yarışması (GÖR. BİLDİR. KORU.)",
+      "club": "@yisisprojesi · @xrlab.mcbu",
+      "kind": "open",
+      "badge": "Yarışma · Son Teslim",
+      "dateText": "Son Teslim: 28 Aralık 2026, 12:00",
+      "startIso": "2026-12-28T12:00:00+03:00",
+      "endIso": "2026-12-28T12:00:00+03:00",
+      "location": "Çevrim içi (yisis.net)",
+      "details": "İlkokul, ortaokul ve lise öğrencilerine yönelik ücretsiz resim yarışması.",
+      "postUrl": "https://www.instagram.com/yisisprojesi/p/DhapKIwF08f/",
+      "actionUrl": "https://yisis.net",
+      "actionLabel": "Başvuru Sitesi"
+    },
+    {
+      "id": "mcbuiibf-mezun-bulusmasi",
+      "title": "“Geleceğinizi Birlikte Planlıyoruz” Mezun Buluşması",
+      "club": "@mcbu.iibf",
+      "kind": "timed",
+      "badge": "Kariyer Söyleşisi",
+      "dateText": "28 Aralık 2026, Pazartesi · 13:30",
+      "startIso": "2026-12-28T13:30:00+03:00",
+      "endIso": "2026-12-28T15:00:00+03:00",
+      "location": "MCBÜ İİBF – Amfi B2",
+      "details": "Konuk: Kıdemli Vergi Denetçisi Anıl Alparslan. Tüm öğrencilere açık, ücretsiz söyleşi.",
+      "postUrl": "https://www.instagram.com/mcbu.iibf/p/DhSYVYZOo9p/"
+    },
+    {
+      "id": "cbubkfk-haftalik",
+      "title": "KST Bilimkurgu ve Fantezi — Haftalık Dönem Buluşmaları",
+      "club": "@cbu_bkfk",
+      "kind": "recurring",
+      "badge": "Haftalık",
+      "dateText": "Her Pazartesi & Perşembe · 15:00 – 19:00",
+      "startIso": null,
+      "endIso": null,
+      "location": "MCBÜ İİBF B102",
+      "details": "Dönem boyu haftada iki gün kutu oyunları, bilimkurgu ve fantezi buluşmaları.",
+      "postUrl": "https://www.instagram.com/cbu_bkfk/p/DecT31WI9O1/"
+    },
+    {
+      "id": "mcbuidea-karaoke",
+      "title": "Karaoke İDEA Zamanı! (Karaoke Parti)",
+      "club": "@mcbu.idea",
+      "kind": "timed",
+      "badge": "Sosyal · Parti",
+      "dateText": "28 Aralık 2026, Pazartesi · 16:30 – 18:00",
+      "startIso": "2026-12-28T16:30:00+03:00",
+      "endIso": "2026-12-28T18:00:00+03:00",
+      "location": "Genç Ofis",
+      "details": "Yıl sonu karaoke buluşması. Katılım için kulüp WhatsApp grubuna girip formu doldurmak gerekiyor.",
+      "postUrl": "https://www.instagram.com/mcbu.idea/p/DhYZxeMtCOI/",
+      "actionUrl": "https://forms.gle/9zEtTM7qs7cm74MKA",
+      "actionLabel": "Başvuru Formu"
+    },
+    {
+      "id": "manisamyo-yazilim-sergisi",
+      "title": "Dönem Sonu Yazılım Sergisi (AİGAİ VR CITY & YİSİS Stantları)",
+      "club": "@manisateknikbilimlermyo · @xrlab.mcbu · @aigaivrprojesi · @yisisprojesi",
+      "kind": "timed",
+      "badge": "Sergi · VR Deneyimi",
+      "dateText": "29 Aralık 2026, Salı · 13:00 – 15:30 (Ziyaret: 11:00+)",
+      "startIso": "2026-12-29T13:00:00+03:00",
+      "endIso": "2026-12-29T15:30:00+03:00",
+      "location": "Manisa Teknik Bilimler MYO, 1. Kat Fuaye Alanı",
+      "details": "Bilgisayar Teknolojileri Bölümü son sınıf yazılım projeleri, AİGAİ VR CITY deneyimi ve YİSİS tanıtımı. Herkese açık, ücretsiz.",
+      "postUrl": "https://www.instagram.com/manisateknikbilimlermyo/p/DhYDlrtqckd/",
+      "actionUrl": "https://xrlab.mcbu.edu.tr/2026YazilimSergisi",
+      "actionLabel": "Sergi Sayfası"
+    },
+    {
+      "id": "cbufizik-langirt",
+      "title": "Langırt Turnuvası",
+      "club": "@cbufizikveuzayklb",
+      "kind": "timed",
+      "badge": "Turnuva · 5 TL",
+      "dateText": "29 – 30 Aralık 2026, Salı–Çarşamba · 12:50 – 13:15",
+      "startIso": "2026-12-29T12:50:00+03:00",
+      "endIso": "2026-12-30T13:15:00+03:00",
+      "location": "Mühendislik D Blok Kantini",
+      "details": "2 kişilik takımlar, 5 TL katılım ücreti, fır fır hareketi yasak, kazanan takıma sürpriz ödül.",
+      "postUrl": "https://www.instagram.com/cbufizikveuzayklb/p/DhGUQ_Dz57y/",
+      "actionUrl": "https://docs.google.com/forms/d/e/1FAIpQLScQI5uAqtkuNzxBis8QXJVuihb4pY15xic7ZwLvxu2E-nFVHA/viewform?usp=dialog",
+      "actionLabel": "Kayıt Formu"
+    },
+    {
+      "id": "cburockmetal-jam",
+      "title": "SALI | JAM SESSION",
+      "club": "@cburockmetal",
+      "kind": "timed",
+      "badge": "Müzik · Jam Session",
+      "dateText": "29 Aralık 2026, Salı · 16:00",
+      "startIso": "2026-12-29T16:00:00+03:00",
+      "endIso": "2026-12-29T19:00:00+03:00",
+      "location": "Öğrenci Merkezi Tiyatro Odası En Üst Kat",
+      "details": "Sınırlı kontenjan; katılmak isteyenlerin kulüp WhatsApp grubundaki ankete katılması gerekiyor.",
+      "postUrl": "https://www.instagram.com/cburockmetal/p/Dhc_TiITZoj/"
+    },
+    {
+      "id": "cbuyeniler-cigkofte",
+      "title": "Geleneksel Çiğ Köfte Gecesi",
+      "club": "@cbuyeniler · @tugvamanisauni",
+      "kind": "timed",
+      "badge": "Buluşma",
+      "dateText": "29 Aralık 2026, Salı · 18:00",
+      "startIso": "2026-12-29T18:00:00+03:00",
+      "endIso": "2026-12-29T20:30:00+03:00",
+      "location": "Uncubozköy İrfan Meclisi",
+      "details": "Final öncesi buluşma (Hanımlara yöneliktir), sınırlı kontenjan; katılım için kulüple iletişime geçiniz.",
+      "postUrl": "https://www.instagram.com/cbuyeniler/p/DhVpHM6t3XH/"
+    },
+    {
+      "id": "optimum-yilbasi",
+      "title": "Optimum & Kültür Sanat Yılbaşı Etkinliği",
+      "club": "@optimumkulup · @cbukultursanat · @cbukstmuzik",
+      "kind": "timed",
+      "badge": "Canlı Müzik",
+      "dateText": "29 Aralık 2026, Salı · 19:30",
+      "startIso": "2026-12-29T19:30:00+03:00",
+      "endIso": "2026-12-29T23:00:00+03:00",
+      "location": "Brew Mood Coffee",
+      "details": "20:00 Argo Ekibi canlı müzik, tombala ve sürprizler. Rezervasyon: 0553 920 50 51.",
+      "postUrl": "https://www.instagram.com/optimumkulup/p/DhVI2ofoMx8/"
+    },
+    {
+      "id": "gsf-buselik-fasli",
+      "title": "Müzik Bölümü Dönem Sonu Konseri: Buselik Faslı",
+      "club": "MCBÜ GSF Müzik Bölümü",
+      "kind": "timed",
+      "badge": "Konser · Resmi",
+      "dateText": "30 Aralık 2026, Çarşamba · 13:30 – 14:30",
+      "startIso": "2026-12-30T13:30:00+03:00",
+      "endIso": "2026-12-30T14:30:00+03:00",
+      "location": "MCBÜ Sinema Salonu",
+      "details": "Şef: Öğr. Gör. Dr. Murat Birer yönetiminde GSF Müzik Bölümü dönem sonu konseri.",
+      "postUrl": "https://www.mcbu.edu.tr/Etkinlik/buselik-fasli"
+    },
+    {
+      "id": "kst-o-ses",
+      "title": "O Ses Kültür Sanat",
+      "club": "@cbukultursanat · @cbukstmuzik",
+      "kind": "timed",
+      "badge": "Yarışma",
+      "dateText": "30 Aralık 2026, Çarşamba · 17:00",
+      "startIso": "2026-12-30T17:00:00+03:00",
+      "endIso": "2026-12-30T20:00:00+03:00",
+      "location": "Öğrenci Merkezi en üst kattaki tiyatro odası",
+      "details": "Eğlence amaçlı şarkı yarışması, sınırlı kontenjan. Seyirci veya yarışmacı olmak için @cbukultursanat hesabına DM ile başvuru.",
+      "postUrl": "https://www.instagram.com/cbukultursanat/reel/DhNedFayfC9/"
+    },
+    {
+      "id": "cburockmetal-quiz",
+      "title": "Heavy Metal Gecesi / Heavy Metal Quiz Night",
+      "club": "@cburockmetal · @cosmonotcoffee",
+      "kind": "timed",
+      "badge": "Quiz Night · Ücretsiz",
+      "dateText": "30 Aralık 2026, Çarşamba · 20:00",
+      "startIso": "2026-12-30T20:00:00+03:00",
+      "endIso": "2026-12-30T23:00:00+03:00",
+      "location": "Cosmonot Coffee",
+      "details": "Giriş ücretsiz, birinciye sürpriz hediyeler (Instagram hikâye duyurusu).",
+      "postUrl": "https://www.instagram.com/stories/cburockmetal/"
+    },
+    {
+      "id": "psikoloji-sweatshirt",
+      "title": "CBÜ Psikoloji Sweatshirt Siparişleri",
+      "club": "@psikolojikulubucbu",
+      "kind": "open",
+      "badge": "Son Sipariş",
+      "dateText": "Son Tarih: 30 Aralık 2026, Çarşamba",
+      "startIso": "2026-12-30T23:59:00+03:00",
+      "endIso": "2026-12-30T23:59:00+03:00",
+      "location": "Online / Kulüp İletişimi",
+      "details": "Siyah/Gri Hoodie (900 TL) ve Siyah/Gri Sweat (875 TL) siparişleri.",
+      "postUrl": "https://www.instagram.com/psikolojikulubucbu/p/DhTEnFHxX53/"
+    },
+    {
+      "id": "esbk-tisort",
+      "title": "“Sen Tasarla” Resmi Kulüp Tişörtü Tasarım Yarışması",
+      "club": "@mcbuesbk26",
+      "kind": "open",
+      "badge": "Tasarım Yarışması",
+      "dateText": "Son Teslim: 31 Aralık 2026",
+      "startIso": "2026-12-31T23:59:00+03:00",
+      "endIso": "2026-12-31T23:59:00+03:00",
+      "location": "Online (Google Form)",
+      "details": "Beyaz tişört üzerine kulüp logosu zorunlu (pembe, mavi, beyaz). Kazanana kendi tasarımı kulüp tişörtü hediye.",
+      "postUrl": "https://www.instagram.com/mcbuesbk26/reel/DhaLRzso4Pr/",
+      "actionUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeFF8oV3n90_jflPMlvTRA9DR2nfGHRErou5EKMs6T3zx3l1w/viewform?usp=header",
+      "actionLabel": "Tasarım Gönder"
+    },
+    {
+      "id": "ugitek-yilbasi-cekilis",
+      "title": "2027 Yılbaşı Çekilişi (Cey Kırtasiye & Cey Cep)",
+      "club": "@mcbu_ugitek",
+      "kind": "open",
+      "badge": "Çekiliş",
+      "dateText": "Son Katılım: 31 Aralık 2026, 23:59",
+      "startIso": "2026-12-31T23:59:00+03:00",
+      "endIso": "2026-12-31T23:59:00+03:00",
+      "location": "Online (Instagram)",
+      "details": "1. Powerbank, 2. Ajanda, 3. Kablolu Kulaklık. Sonuçlar 4 Ocak 2027'de @mcbu_ugitek hikâyesinde.",
+      "postUrl": "https://www.instagram.com/mcbu_ugitek/p/DhXs8cbNQNK/"
+    },
+    {
+      "id": "cbuyeniler-galata",
+      "title": "Filistin İçin Galata Köprüsü Buluşması",
+      "club": "@cbuyeniler · @tugvamanisauni",
+      "kind": "timed",
+      "badge": "Buluşma",
+      "dateText": "1 Ocak 2027, Cuma · 08:30",
+      "startIso": "2027-01-01T08:30:00+03:00",
+      "endIso": "2027-01-01T12:00:00+03:00",
+      "location": "Galata Köprüsü (İstanbul)",
+      "details": "“Herkes Susaa Biz Susmayız!” temalı yürüyüş ve buluşma duyurusu.",
+      "postUrl": "https://www.instagram.com/cbuyeniler/p/DhVAEyGNnRo/"
+    },
+    {
+      "id": "teknofest-mavi-vatan",
+      "title": "TEKNOFEST MAVİ VATAN 2027 Başvuruları",
+      "club": "@mcbuproje · @mcbu1992 · @mcbuteknofest · @pagit2023",
+      "kind": "open",
+      "badge": "Yarışma · Ödüllü",
+      "dateText": "Son Başvuru: 10 Ocak 2027 (Yarışma: 1–4 Temmuz 2027)",
+      "startIso": "2027-01-10T23:59:00+03:00",
+      "endIso": "2027-01-10T23:59:00+03:00",
+      "location": "Online / İzmir Tersanesi Komutanlığı",
+      "details": "Birincilik ödülleri: İnsansız Deniz Aracı (350.000 TL), İnsansız Su Altı Sistemleri (400.000 TL), Su Altı Roket (600.000 TL).",
+      "postUrl": "https://www.instagram.com/pagit2023/reel/Dhc74j6xUJh/",
+      "actionUrl": "https://teknofest.org/tr/yarismalar",
+      "actionLabel": "Başvuru Sayfası"
+    },
+    {
+      "id": "mcbugama-seminer",
+      "title": "Yüksek Lisans Semineri: PMMA Dental Kompozit Malzemeler",
+      "club": "@mcbugama",
+      "kind": "timed",
+      "badge": "Seminer",
+      "dateText": "13 Ocak 2027, Çarşamba · 13:30",
+      "startIso": "2027-01-13T13:30:00+03:00",
+      "endIso": "2027-01-13T14:30:00+03:00",
+      "location": "Metalurji ve Malzeme Müh. Bölüm Toplantı Odası",
+      "details": "Konuşmacı: Oğuzhan Yapar (Danışman: Prof. Dr. Mücahit Sütçü). Tüm öğrenci ve akademisyenlere açık.",
+      "postUrl": "https://www.instagram.com/mcbugama/p/Dgz7RBwiP35/"
+    },
+    {
+      "id": "mcbuika-mcbukaf",
+      "title": "MCBÜKAF’27 — MCBÜ Kariyer Fuarı",
+      "club": "@mcbu_ika",
+      "kind": "timed",
+      "badge": "Kariyer Fuarı",
+      "dateText": "4 – 5 Mayıs 2027",
+      "startIso": "2027-05-04T09:00:00+03:00",
+      "endIso": "2027-05-05T17:00:00+03:00",
+      "location": "Prof. Dr. Ümit Doğay Arınç Kültür Merkezi Bahçesi",
+      "details": "“Gelecek Burada Başlıyor” temasıyla üniversite geneli yıllık kariyer fuarı.",
+      "postUrl": "https://www.instagram.com/mcbu_ika/p/DhSfTN7gN7k/"
+    },
+    {
+      "id": "iibf-anket",
+      "title": "İİBF Memnuniyet Anketi",
+      "club": "@siyasibilimlerkulubu · @cbuyenilikcisospol",
+      "kind": "open",
+      "badge": "Açık Anket",
+      "dateText": "Katılım Açık",
+      "startIso": null,
+      "endIso": null,
+      "location": "Online (Google Forms)",
+      "details": "İktisadi ve İdari Bilimler Fakültesi öğrenci memnuniyet anketi.",
+      "postUrl": "https://www.instagram.com/stories/siyasibilimlerkulubu/4059811412172606258/",
+      "actionUrl": "https://docs.google.com/forms/d/10RwS-PKdNJy6t9Q7wY3sBQx-6GJV2dh6lmn2IZMXfJo/viewform?edit_requested=true",
+      "actionLabel": "Ankete Katıl"
+    },
+    {
+      "id": "meal-bap-3350",
+      "title": "Görsel Uyaran Seti Geliştirme (BAP ID: 3350) Gönüllü Katılımı",
+      "club": "@memotionative_lab",
+      "kind": "open",
+      "badge": "Açık Araştırma",
+      "dateText": "Katılım Açık",
+      "startIso": null,
+      "endIso": null,
+      "location": "Online (Google Forms)",
+      "details": "MCBÜ_MEAL (Dr. Öğr. Üyesi Sinem Söylemez Menteşe) tarafından yürütülen akademik değerlendirme çalışması.",
+      "postUrl": "https://www.instagram.com/memotionative_lab/p/DgcVftuoDcj/",
+      "actionUrl": "https://forms.gle/VthJGhFAHnHnHy6M7",
+      "actionLabel": "Katılım Formu"
+    },
+    {
+      "id": "yisis-beta-test",
+      "title": "YİSİS Beta Test Kullanıcısı Katılım Çağrısı",
+      "club": "@yisisprojesi · @xrlab.mcbu",
+      "kind": "open",
+      "badge": "Beta Test",
+      "dateText": "Başvurular Açık",
+      "startIso": null,
+      "endIso": null,
+      "location": "Online (xrlab.mcbu.edu.tr/yisis)",
+      "details": "Yangın İhbar Sistemi (YİSİS) uygulaması için açık beta test kullanıcısı çağrısı.",
+      "postUrl": "https://www.instagram.com/yisisprojesi/reel/DhLY8vmhSiJ/",
+      "actionUrl": "https://xrlab.mcbu.edu.tr/yisis",
+      "actionLabel": "Proje Sayfası"
+    },
+    {
+      "id": "ugitek-realoffice",
+      "title": "Real Office Günlük Ofis Kullanımı Çekilişi",
+      "club": "@mcbu_ugitek",
+      "kind": "open",
+      "badge": "Çekiliş",
+      "dateText": "Başvurular Açık",
+      "startIso": null,
+      "endIso": null,
+      "location": "Online (Instagram · Real Office Manisa)",
+      "details": "5 kişiye 1 günlük ücretsiz ofis kullanımı çekilişi.",
+      "postUrl": "https://www.instagram.com/mcbu_ugitek/p/DhF8xhbtAPe/"
+    },
+    {
+      "id": "halkdanslari-unilig",
+      "title": "ÜNİLİG Halk Oyunları Yarışması Kadrosu Dansçı Başvurusu",
+      "club": "@cbu.halkdanslari",
+      "kind": "open",
+      "badge": "Açık Başvuru",
+      "dateText": "Başvurular Açık",
+      "startIso": null,
+      "endIso": null,
+      "location": "MCBÜ (Kampüs içi provalar)",
+      "details": "25 yaş ve altı MCBÜ öğrencileri için; başvuru @cbu.halkdanslari hesabına Instagram DM üzerinden.",
+      "postUrl": "https://www.instagram.com/cbu.halkdanslari/p/Dg9z_3Poja_/"
+    }
+  ],
+  "accounts": [
+    {
+      "u": "mcbu1992",
+      "n": "Manisa Celal Bayar Üniversitesi",
+      "c": "Resmi Birim",
+      "lp": "2026-12-27"
+    },
+    {
+      "u": "mcbuteknofest",
+      "n": "MCBÜ Teknofest",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "ieeecsmcbu",
+      "n": "IEEE MCBU Computer Society",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-07"
+    },
+    {
+      "u": "mcbubilisim",
+      "n": "MCBÜ Bilişim Topluluğu",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-22"
+    },
+    {
+      "u": "ieeemcbusb",
+      "n": "IEEE MCBÜ Öğrenci Kolu",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-23"
+    },
+    {
+      "u": "verimcbu",
+      "n": "Veri Topluluğu",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-26"
+    },
+    {
+      "u": "xrlab.mcbu",
+      "n": "MCBU XRLab",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-27"
+    },
+    {
+      "u": "mcbu_tume",
+      "n": "MCBU Tarım Teknolojileri Kümelenmesi Topluluğu",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-10"
+    },
+    {
+      "u": "mcbu_ugitek",
+      "n": "Uluslararası Girişimcilik ve Teknoloji Topluluğu",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "mcbuinsaatkulubu",
+      "n": "MCBÜ İnşaat Kulübü",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-11-23"
+    },
+    {
+      "u": "mcbuelektrikmuhendisleri",
+      "n": "MCBÜ Elektrik Mühendisleri Kulübü",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "mcbubiyomuhendislik",
+      "n": "MCBÜ Biyomühendislik",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-23"
+    },
+    {
+      "u": "mcbukim",
+      "n": "MCBÜ Kimya Kulübü",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-15"
+    },
+    {
+      "u": "pagit2023",
+      "n": "Proje Ar-Ge ve İnovasyon Topluluğu",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-27"
+    },
+    {
+      "u": "cbuhemsirelikveinovasyon",
+      "n": "MCBÜ Hemşirelik ve İnovasyon Kulübü",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-26"
+    },
+    {
+      "u": "mcbugonullugidacilarkulubu",
+      "n": "MCBÜ Gönüllü Gıdacılar Kulübü",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-21"
+    },
+    {
+      "u": "mcbutipcevsos",
+      "n": "ÇEVSOS",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-27"
+    },
+    {
+      "u": "mcbugama",
+      "n": "GAMA Kulüp",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-11"
+    },
+    {
+      "u": "optimumkulup",
+      "n": "Optimum Kulüp",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "mcbu_isletmekulubu",
+      "n": "MCBÜ İşletme Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "mcbu.iek",
+      "n": "MCBÜ İşletme ve Ekonomi Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "ekonomiveyonetim",
+      "n": "Ekonomi ve Yönetim Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-11-08"
+    },
+    {
+      "u": "salihliiibfmaliyekulubu",
+      "n": "MCBÜ Salihli İİBF Maliye Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-20"
+    },
+    {
+      "u": "geyatmcbu",
+      "n": "MCBÜ Genç Yatırımcılar Topluluğu",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "borsayatirimtoplulugu",
+      "n": "Borsa & Yatırım Topluluğu",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-23"
+    },
+    {
+      "u": "cbuutf",
+      "n": "MCBÜ UTF Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "cbuirc",
+      "n": "CBÜ Uluslararası İlişkiler Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "siyasibilimlerkulubu",
+      "n": "Siyasi Bilimler Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "cbuyenilikcisospol",
+      "n": "Yenilikçi Sosyal Politikacılar Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-17"
+    },
+    {
+      "u": "mcbusosyolojikulubu",
+      "n": "MCBÜ Sosyoloji",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-22"
+    },
+    {
+      "u": "mcbufelsefekulubu",
+      "n": "MCBÜ Felsefe Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-22"
+    },
+    {
+      "u": "mcbu.mt",
+      "n": "MCBÜ Mütercim Tercümanlık",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-10-25"
+    },
+    {
+      "u": "mcbuikek",
+      "n": "MCBÜ İngiliz Kültürü ve Edebiyatı Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-10-19"
+    },
+    {
+      "u": "cbusanattarihikulubu",
+      "n": "MCBÜ Sanat Tarihi Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-11-25"
+    },
+    {
+      "u": "mcbu.idea",
+      "n": "MCBÜ İDEA Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "cbukultursanat",
+      "n": "CBÜ Kültür Sanat Topluluğu",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "cbu.tiyatrokulubu",
+      "n": "MCBÜ Tiyatro Kulübü",
+      "c": "Kültür & Spor",
+      "lp": "2026-10-05"
+    },
+    {
+      "u": "cbu.halkdanslari",
+      "n": "CBÜ Halk Dansları",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-15"
+    },
+    {
+      "u": "mcbugastronomitopluluk",
+      "n": "MCBÜ Gastronomi Topluluğu",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-07"
+    },
+    {
+      "u": "mcbusporyoneticileri",
+      "n": "MCBÜ Spor Yöneticileri Kulübü",
+      "c": "Kültür & Spor",
+      "lp": "2026-11-01"
+    },
+    {
+      "u": "rekreasyon.gonulluleri",
+      "n": "Rekreasyon Gönüllüleri",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-23"
+    },
+    {
+      "u": "cbuadt",
+      "n": "MCBÜ Atatürkçü Düşünce Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "mcbugenctema",
+      "n": "MCBÜ Genç TEMA",
+      "c": "Gönüllülük",
+      "lp": "2026-12-18"
+    },
+    {
+      "u": "mcbuhayvandostlari",
+      "n": "MCBÜ Hayvan Dostları Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "mcbuadem",
+      "n": "MCBÜ ADEM Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-11-27"
+    },
+    {
+      "u": "mcbumanat",
+      "n": "MANAT Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-09-30"
+    },
+    {
+      "u": "mcbugorevbende",
+      "n": "MCBÜ Görev Bende Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-12-26"
+    },
+    {
+      "u": "engelsizmcbu",
+      "n": "EngelsizMCBÜ",
+      "c": "Gönüllülük",
+      "lp": "2026-12-04"
+    },
+    {
+      "u": "sosyaliz.mcbu",
+      "n": "Sosyal İz Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-12-22"
+    },
+    {
+      "u": "cbuyeniler",
+      "n": "MCBÜ Yeniler Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "mcbuturkuaz",
+      "n": "MCBÜ Turkuaz Kulübü",
+      "c": "Gönüllülük",
+      "lp": "2026-10-28"
+    },
+    {
+      "u": "ieeemcbuaess",
+      "n": "IEEE MCBU AESS",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-23"
+    },
+    {
+      "u": "cevsos.sempozyum",
+      "n": "ÇEVSOS Bir Çift Göz Sempozyumu",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-27"
+    },
+    {
+      "u": "celalbayar.tob",
+      "n": "Celal Bayar TÖB (TurkMSIC MCBÜ)",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "emsamanisa",
+      "n": "EMSA Manisa",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "cbutiplatindanslari",
+      "n": "CBÜ Tıp Latin Dansları",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "ieeemcbucs",
+      "n": "IEEE MCBU Computer Society",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-23"
+    },
+    {
+      "u": "ieeemcbucomsoc",
+      "n": "IEEE MCBU ComSoc",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-03"
+    },
+    {
+      "u": "ieeemcbuwie",
+      "n": "IEEE MCBU Women in Engineering",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-07"
+    },
+    {
+      "u": "ieeemcbuea",
+      "n": "IEEE MCBU EA",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-15"
+    },
+    {
+      "u": "ieeemcbuembs",
+      "n": "IEEE MCBU EMBS",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-23"
+    },
+    {
+      "u": "mcbumakinemuhendisligi",
+      "n": "MCBÜ Makine Mühendisliği",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-11-12"
+    },
+    {
+      "u": "mcbuproje",
+      "n": "MCBÜ Proje Koordinasyon",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "turgutreis.mcbuida",
+      "n": "Turgut Reis İDA",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-11-25"
+    },
+    {
+      "u": "cbu_bat",
+      "n": "CBÜBAT",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-11-09"
+    },
+    {
+      "u": "manisagencyyd",
+      "n": "MCBÜ Genç Yeryüzü Doktorları",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-23"
+    },
+    {
+      "u": "leyladansonra.cbu",
+      "n": "Leyla'dan Sonra CBÜ",
+      "c": "Gönüllülük",
+      "lp": "2026-12-27"
+    },
+    {
+      "u": "mcbu_tipegitimi",
+      "n": "MCBÜ Tıp Eğitimi",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "mcbu.tipfakultesi",
+      "n": "MCBÜ Tıp Fakültesi",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "emsamanisasempozyum",
+      "n": "EMSA Manisa Acil Tıp Sempozyumu",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "psikolojikulubucbu",
+      "n": "Psikoloji Kulübü Ψ",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "cbuebelikkulubu",
+      "n": "CBÜ Ebelik Kulübü",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-09"
+    },
+    {
+      "u": "mcbumaliyekulubu",
+      "n": "Maliye Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-18"
+    },
+    {
+      "u": "mcbuotget",
+      "n": "Oyun Tasarımı ve Geliştiricileri Topluluğu",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-11"
+    },
+    {
+      "u": "cbu_bkfk",
+      "n": "MCBÜ KST Bilimkurgu ve Fantezi Kulübü",
+      "c": "Kültür & Spor",
+      "lp": "2026-11-23"
+    },
+    {
+      "u": "mcbuesbk26",
+      "n": "MCBÜ Eğitim ve Spor Bilimleri Kulübü",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-26"
+    },
+    {
+      "u": "matzekulubu",
+      "n": "Matematik ve Zeka Oyunları Kulübü",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-26"
+    },
+    {
+      "u": "cbukstresim",
+      "n": "CBÜ KST Resim Kolu",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-21"
+    },
+    {
+      "u": "mcbubiyoloji",
+      "n": "Biyoloji Kulübü",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-27"
+    },
+    {
+      "u": "cbukstmuzik",
+      "n": "KST Müzik Topluluğu",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "mcbu.savsistek",
+      "n": "MCBÜ Savunma Sistemleri ve Teknolojileri",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "mcburotek",
+      "n": "MCBÜ ROTEK",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-11"
+    },
+    {
+      "u": "cbu_fot",
+      "n": "CBÜ KST Fotoğraf Kolu",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "cburockmetal",
+      "n": "CBÜ KST Rock Metal Kolu",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-27"
+    },
+    {
+      "u": "mcbu.kagit",
+      "n": "MCBÜ Kariyer ve Girişimcilik Topluluğu",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-11-09"
+    },
+    {
+      "u": "cbuksthiphop",
+      "n": "CBÜ KST Hip Hop Dans Kolu",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "mcbuerdemligencler",
+      "n": "MCBÜ Erdemli Gençler Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-12-22"
+    },
+    {
+      "u": "mcbutiptarihimuzesi",
+      "n": "MCBÜ Tıp Tarihi Müzesi",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-11-30"
+    },
+    {
+      "u": "cbutipfutbolturnuvasi",
+      "n": "CBÜ Tıp Futbol Turnuvası",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "krizalit_toplulugu",
+      "n": "CBÜ Krizalit Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-11-17"
+    },
+    {
+      "u": "cbufizikveuzayklb",
+      "n": "MCBÜ Fizik ve Uzay Bilimleri Kulübü",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-18"
+    },
+    {
+      "u": "medshock_fc_cbu",
+      "n": "Medshock FC",
+      "c": "Kültür & Spor",
+      "lp": "2026-11-16"
+    },
+    {
+      "u": "ombudsmanmcbu",
+      "n": "CBÜ Ombudsmanlık Topluluğu",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-09"
+    },
+    {
+      "u": "mcbusurdurulebilirgelecek",
+      "n": "MCBÜ Sürdürülebilir Gelecek Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-12-19"
+    },
+    {
+      "u": "mcbuinternational",
+      "n": "MCBU International Office",
+      "c": "Resmi Birim",
+      "lp": "2026-12-18"
+    },
+    {
+      "u": "mcbupsikoloji",
+      "n": "MCBÜ Psikoloji Bölümü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-26"
+    },
+    {
+      "u": "cbupediatri",
+      "n": "CBÜ Çocuk Sağlığı ve Hastalıkları",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-10"
+    },
+    {
+      "u": "cbukbb",
+      "n": "MCBÜTF KBB AD",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "mahal_cbu",
+      "n": "Manisa Algı ve Halüsinasyon Laboratuvarı",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-10-05"
+    },
+    {
+      "u": "yisisprojesi",
+      "n": "YİSİS — Yangın İhbar Sistemi Projesi",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-27"
+    },
+    {
+      "u": "aigaivrprojesi",
+      "n": "Aigai VR | Antik Kent Sanal Gerçeklik",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-27"
+    },
+    {
+      "u": "manisateknikbilimlermyo",
+      "n": "Manisa Teknik Bilimler MYO",
+      "c": "Resmi Birim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "teatalkwithcbu",
+      "n": "CBÜ tea/coffee talk",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "diplomasisimulasyonu_mcbu",
+      "n": "MCBÜ Diplomasi Simülasyonu",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-10-29"
+    },
+    {
+      "u": "iktisatkulubu",
+      "n": "MCBÜ İİBF İktisat Kulübü",
+      "c": "İşletme & Sosyal",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "cbucoachclub",
+      "n": "Dinamik Antrenörler Kulübü",
+      "c": "Kültür & Spor",
+      "lp": "2026-10-15"
+    },
+    {
+      "u": "mcbusporbilimleri",
+      "n": "MCBÜ Spor Bilimleri Fakültesi",
+      "c": "Resmi Birim",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "bes_mcbu",
+      "n": "MCBÜ SBF Beden Eğitimi ve Spor Bölümü",
+      "c": "Resmi Birim",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "mcbusosyalhizmet",
+      "n": "MCBÜ Sosyal Hizmet Bölümü",
+      "c": "Resmi Birim",
+      "lp": "2026-12-15"
+    },
+    {
+      "u": "mcbu.iibf",
+      "n": "MCBÜ İİBF",
+      "c": "Resmi Birim",
+      "lp": "2026-12-26"
+    },
+    {
+      "u": "mcbu_ika",
+      "n": "İKA Ofisi (İstihdam ve Kariyer Koordinatörlüğü)",
+      "c": "Resmi Birim",
+      "lp": "2026-12-23"
+    },
+    {
+      "u": "mcbusem",
+      "n": "MCBÜ Sürekli Eğitim Merkezi",
+      "c": "Resmi Birim",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "mcbudefam",
+      "n": "MCBÜ DEFAM",
+      "c": "Resmi Birim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "ozdeger2026",
+      "n": "Özdeğer — TÜBİTAK 4008 Projesi",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-11-27"
+    },
+    {
+      "u": "mcbulosev",
+      "n": "LÖSEV | MCBÜ Fayda Topluluğu",
+      "c": "Gönüllülük",
+      "lp": "2026-12-19"
+    },
+    {
+      "u": "mcbu.matematik",
+      "n": "MCBÜ Matematik Bölümü",
+      "c": "Resmi Birim",
+      "lp": "2026-11-25"
+    },
+    {
+      "u": "mcbu_biyolojibolumu",
+      "n": "MCBÜ Biyoloji Bölümü",
+      "c": "Resmi Birim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "mcbuisletme",
+      "n": "MCBÜ İşletme Bölümü",
+      "c": "Resmi Birim",
+      "lp": "2026-12-24"
+    },
+    {
+      "u": "memotionative_lab",
+      "n": "MCBÜ_MEAL (Bellek, Duygu ve Öğrenme Lab.)",
+      "c": "Mühendislik & Bilim",
+      "lp": "2026-12-25"
+    },
+    {
+      "u": "mcbu.ec",
+      "n": "MCBU Erasmus Community",
+      "c": "Kültür & Spor",
+      "lp": "2026-12-04"
+    }
+  ]
+};
