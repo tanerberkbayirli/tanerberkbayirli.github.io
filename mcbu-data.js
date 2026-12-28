@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "28 Aralık 2026 · 23:49",
+  "updatedAt": "29 Aralık 2026 · 01:19",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 30
+    "events": 31
   },
   "events": [
     {
@@ -421,6 +421,19 @@ window.MCBU_DATA = {
       "postUrl": "https://www.instagram.com/ieeemcbusb/p/DhgNtEDxG7y/",
       "actionUrl": "https://boomerang.careers/etkinlik/unilever/beyond-sales-2027",
       "actionLabel": "Başvuru ve Koşullar"
+    },
+    {
+      "id": "celalbayar-tob-doktorluk-kanada",
+      "title": "Dünyada Doktorluk: Kanada",
+      "club": "@celalbayar.tob",
+      "kind": "timed",
+      "badge": "Çevrim içi söyleşi",
+      "dateText": "3 Ocak 2027, Pazar · 19:00",
+      "startIso": "2027-01-03T19:00:00+03:00",
+      "endIso": "2027-01-03T19:00:00+03:00",
+      "location": "Çevrim içi (Google Meet)",
+      "details": "Dr. Ertan İskender ile Kanada'da doktorluk, sınavlar, çalışma koşulları ve günlük yaşam. Tıp Öğrencileri Birliği gönüllülerine duyurulmuştur. WhatsApp grup bağlantısı kulübün hikâyesinde paylaşılmıştır; bitiş saati duyurulmamıştır.",
+      "postUrl": "https://www.instagram.com/celalbayar.tob/p/DhgFaxNogFL/"
     }
   ],
   "accounts": [
