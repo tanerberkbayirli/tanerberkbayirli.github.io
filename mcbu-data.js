@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "28 Aralık 2026 · 19:21",
+  "updatedAt": "28 Aralık 2026 · 22:14",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 28
+    "events": 30
   },
   "events": [
     {
@@ -391,6 +391,36 @@ window.MCBU_DATA = {
       "location": "MCBÜ (Kampüs içi provalar)",
       "details": "25 yaş ve altı MCBÜ öğrencileri için; başvuru @cbu.halkdanslari hesabına Instagram DM üzerinden.",
       "postUrl": "https://www.instagram.com/cbu.halkdanslari/p/Dg9z_3Poja_/"
+    },
+    {
+      "id": "ieee-ingilizce-firsatim-7",
+      "title": "Hayırlı Sabancı Desteğiyle İngilizce Fırsatım Programı — 7. Dönem",
+      "club": "@ieeemcbusb · Esas Sosyal",
+      "kind": "open",
+      "badge": "Ücretsiz Eğitim · Başvuru",
+      "dateText": "Son Başvuru: 3 Ocak 2027",
+      "startIso": "2027-01-03T23:59:00+03:00",
+      "endIso": "2027-01-03T23:59:00+03:00",
+      "location": "Çevrim içi",
+      "details": "12 ay boyunca haftada iki gün canlı İngilizce dersleri, üç kur, sertifika ve kariyer eğitimleri; 500 kişilik kontenjan. Devlet üniversitesinde okuyan, 2028'de mezun olması beklenen T.C. vatandaşı ön lisans 1. sınıf, lisans 3. sınıf ve uygun diğer sınıf öğrencileri; en az 2,50/4,00 ortalama, en fazla üç başarısız ders ve düzenli katılım şartı. Diğer koşullar başvuru sayfasında. Son başvuru saati belirtilmemiş.",
+      "postUrl": "https://www.instagram.com/ieeemcbusb/p/DhgNuuyRxsJ/",
+      "actionUrl": "https://boomerang.careers/ilan/esas-sosyal/hayirli-sabanci-destegiyle-ingilizce-firsatim-programi-7-donem",
+      "actionLabel": "Başvuru ve Koşullar"
+    },
+    {
+      "id": "ieee-unilever-beyond-sales-2027",
+      "title": "Unilever Beyond Sales 2027",
+      "club": "@ieeemcbusb · Unilever",
+      "kind": "open",
+      "badge": "Yarışma · Açık Başvuru",
+      "dateText": "Son Başvuru: 13 Ocak 2027 (Final: 2 Nisan 2027)",
+      "startIso": "2027-01-13T23:59:00+03:00",
+      "endIso": "2027-01-13T23:59:00+03:00",
+      "location": "Online başvuru / Unilever Türkiye Genel Merkezi, İstanbul",
+      "details": "Satış simülasyonu ve iş senaryolarına dayalı ücretsiz takım yarışması. 3–4 kişilik ekipler; üniversitelerin 3. ve 4. sınıf öğrencileri, yeni mezunlar ve yüksek lisans öğrencileri. Final 2 Nisan 2027, 09.00. Son başvuru saati belirtilmemiş.",
+      "postUrl": "https://www.instagram.com/ieeemcbusb/p/DhgNtEDxG7y/",
+      "actionUrl": "https://boomerang.careers/etkinlik/unilever/beyond-sales-2027",
+      "actionLabel": "Başvuru ve Koşullar"
     }
   ],
   "accounts": [
