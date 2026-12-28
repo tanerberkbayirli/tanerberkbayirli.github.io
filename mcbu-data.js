@@ -225,7 +225,7 @@ window.MCBU_DATA = {
       "location": "Online (Google Form)",
       "details": "Beyaz tişört üzerine kulüp logosu zorunlu (pembe, mavi, beyaz). Kazanana kendi tasarımı kulüp tişörtü hediye.",
       "postUrl": "https://www.instagram.com/mcbuesbk26/reel/DhaLRzso4Pr/",
-      "actionUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeFF8oV3n90_jflPMlvTRA9DR2nfGHRErou5EKMs6T3zx3l1w/viewform?usp=header",
+      "actionUrl": "https://docs.google.com/forms/d/e/1FAIpQLSc1Z0D349WzruQZ0gAr46ZOJk0pzR9fTjwO55Q0nKWCT0SP_Q/viewform",
       "actionLabel": "Tasarım Gönder"
     },
     {
