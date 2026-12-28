@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "28 Aralık 2026 · 17:50",
+  "updatedAt": "28 Aralık 2026 · 19:21",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 26
+    "events": 28
   },
   "events": [
     {
@@ -281,6 +281,32 @@ window.MCBU_DATA = {
       "location": "Metalurji ve Malzeme Müh. Bölüm Toplantı Odası",
       "details": "Konuşmacı: Oğuzhan Yapar (Danışman: Prof. Dr. Mücahit Sütçü). Tüm öğrenci ve akademisyenlere açık.",
       "postUrl": "https://www.instagram.com/mcbugama/p/Dgz7RBwiP35/"
+    },
+    {
+      "id": "mcbuika-sanipak-yetenek-atolyesi",
+      "title": "Sanipak Yetenek Atölyesi — Uzun Dönem Staj Başvurusu",
+      "club": "@mcbu_ika",
+      "kind": "open",
+      "badge": "Staj · Açık Başvuru",
+      "dateText": "Son Başvuru: 11 Ocak 2027",
+      "startIso": "2027-01-11T23:59:00+03:00",
+      "endIso": "2027-01-11T23:59:00+03:00",
+      "location": "Sanipak Manisa Üretim Tesisi",
+      "details": "Elektrik-Elektronik veya Makine bölümü 2. sınıf öğrencilerine yönelik mentorluk, mesleki eğitim ve uzun dönem staj fırsatı. Başvuru için duyuru afişinde belirtilen kurumsal e-posta adresine ulaşılabilir. Son başvuru saati belirtilmemiş.",
+      "postUrl": "https://www.instagram.com/mcbu_ika/p/DhQLCCugbGo/"
+    },
+    {
+      "id": "wcssr-2027-spor-bilimleri-kongresi",
+      "title": "3. Dünya Spor Bilimleri Araştırmaları Kongresi (WCSSR 2027)",
+      "club": "@mcbusporbilimleri",
+      "kind": "timed",
+      "badge": "Uluslararası Kongre",
+      "dateText": "7 – 9 Nisan 2027 · Özet gönderim son tarihi: 15 Mart 2027",
+      "startIso": "2027-04-07T00:00:00+03:00",
+      "endIso": "2027-04-09T23:59:00+03:00",
+      "location": "Süleyman Demirel Kültür Merkezi, Manisa",
+      "details": "MCBÜ Spor Bilimleri Fakültesinin ev sahipliğinde yapay zekâ, yenilik ve sürdürülebilirlik temalı bilimsel kongre; davetli konuşmacılar, bilimsel oturumlar, sözlü ve poster sunumları. Günlük saatler duyurulmamıştır.",
+      "postUrl": "https://www.instagram.com/mcbusporbilimleri/p/DfpWKXQMEYw/"
     },
     {
       "id": "mcbuika-mcbukaf",
