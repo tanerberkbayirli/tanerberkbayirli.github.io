@@ -1,5 +1,5 @@
 window.MCBU_DATA = {
-  "updatedAt": "27 Aralık 2026",
+  "updatedAt": "28 Aralık 2026 · 14:19",
   "stats": {
     "total": 197,
     "active": 120,
