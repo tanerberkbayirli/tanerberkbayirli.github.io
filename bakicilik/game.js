@@ -1,0 +1,1047 @@
+/* Bakıcılık • Deniz Bahçesi. Artwork, motion and play. Requires Three r169 and BakicilikState. */
+(() => {
+'use strict';
+const TAU = Math.PI * 2, {sin,cos,max,min,abs,hypot} = Math;
+const clamp = (x,a,b)=>max(a,min(x,b));
+const dist = (a,b)=>hypot(a.x-b.x,a.z-b.z);
+const lerp = (a,b,k)=>a+(b-a)*k;
+const turn = (a,b,k)=>a+Math.atan2(sin(b-a),cos(b-a))*k;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const colors = {cream:0xfff3d7, brown:0x925339, dark:0x3b2632, gold:0xffae29, coral:0xff574c, aqua:0x079b9d, mint:0x70d9ae,leaf:0x4eb449};
+const {cream,brown,dark,gold,coral,aqua,mint,leaf}=colors;
+const ages=['Yavru','Genç','Yetişkin'];
+const days=a=>max(0,Math.floor((Date.now()-new Date(a.createdAt).getTime())/86400000));
+const growth=a=>window.BakicilikState.computeAgeStage(a,Date.now());
+const age=a=>growth(a).stageIndex;
+function world(canvas) {
+  const T=window.Bakicilik3D;
+  const v=(...p)=>new T.Vector3(...p);
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
+  const scene=new T.Scene(), camera=new T.OrthographicCamera(-8,8,5,-5,.1,90);
+  scene.background=new T.Color(0x7edee1);
+  const sun=new T.DirectionalLight(0xffeed0,2.08);
+  sun.position.set(-6,12,6); sun.castShadow=true;
+  Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:.5,far:32});
+  sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.025;sun.shadow.bias=-.00026;sun.shadow.radius=3;
+  scene.add(sun,new T.HemisphereLight(0xfff9ff,0xdbeaff,1.97));
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
+  let seed=6371;
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  const geo=new Map(), mats=new Map(),maps=new Set();
+  const geometry=(id,make)=>{if(!geo.has(id))geo.set(id,make());return geo.get(id)};
+  function paint(color,flat=false) {
+    if(color?.isMaterial)return color;
+    let key=color+'_'+flat;
+    if(!mats.has(key)) mats.set(key,flat?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.81}));
+    return mats.get(key);
+  }
+  function softTexture(id,stops) {
+    const c=document.createElement('canvas');c.width=c.height=128;
+    const ctx=c.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64);
+    stops.forEach(([t,color])=>grad.addColorStop(t,color));
+    ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
+    const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;maps.add(map);
+    const mat=new T.MeshBasicMaterial({map,transparent:id==='shadow',depthWrite:id!=='shadow'});
+    mats.set(id,mat);return mat;
+  }
+  const ao=softTexture('shadow',[[0,'#36264266'],[.55,'#40304a33'],[1,'#331b4300']]);
+  const ocean=softTexture('sea',[[0,'#60e4d1'],[.21,'#68dfdb'],[.26,'#54cdd8'],[.36,'#46bcdc'],[.52,'#4dafdd'],[1,'#90dcf0']]);
+  function put(p,o,x,y,z) {p.add(o);o.position.set(x,y,z);return o}
+  const group=(p,x=0,y=0,z=0)=>put(p,new T.Group(),x,y,z);
+  function mesh(p,g,c,x,y,z,w=1,h=1,d=1) {
+    let m=put(p,new T.Mesh(g,paint(c)),x,y,z);
+    m.scale.set(w,h,d);m.castShadow=m.receiveShadow=!m.material.isMeshBasicMaterial;
+    return m;
+  }
+  function shade(p,x,z,w,d,y=.015) {
+    let m=mesh(p,geometry('plane',()=>new T.PlaneGeometry()),ao,x,y,z,w,d,1);
+    m.rotation.x=-Math.PI/2;return m;
+  }
+  function egg(p,c,x,y,z,w,h=w,d=w,detail=16) {
+    return mesh(p,geometry('e'+detail,()=>new T.SphereGeometry(1,detail,Math.ceil(detail*.67))),c,x,y,z,w,h,d)
+  }
+  function box(p,c,x,y,z,w,h,d,round=false) {
+    return mesh(p,geometry(round?'rounded':'box',()=>round?new T.RoundedBoxGeometry(1,1,1,2,.16):new T.BoxGeometry()),c,x,y,z,w,h,d)
+  }
+  function cyl(p,c,x,y,z,r,h,b=r,s=24) {
+    const a=b/r;
+    return mesh(p,geometry('c'+s+'-'+a,()=>new T.CylinderGeometry(1,a,1,s)),c,x,y,z,r,h,r)
+  }
+  function ring(p,c,x,y,z,r,b,flat=true) {
+    const t=mesh(p,geometry('t'+b/r,()=>new T.TorusGeometry(1,b/r,8,48)),c,x,y,z,r,r,r);
+    if(flat)t.rotation.x=-Math.PI/2;return t
+  }
+  function curve(p,c,r,points) {
+    const g=geometry(JSON.stringify([r,points]),()=>new T.TubeGeometry(new T.CatmullRomCurve3(points.map(q=>v(...q))),12,r,6,false));
+    return mesh(p,g,c,0,0,0)
+  }
+  // Batch rigid pieces by geometry and surface. Animated joints stay independent.
+  function batch(root) {
+    root.updateWorldMatrix(true,true);
+    const inv=root.matrixWorld.clone().invert(), lists=new Map();
+    root.traverse(m=>{if(m.isMesh&&!m.material.transparent){
+      const k=[m.geometry.id,m.material.id,m.castShadow,m.receiveShadow].join('-');
+      if(!lists.has(k))lists.set(k,[]);lists.get(k).push(m)
+    }});
+    for(const list of lists.values()){
+      if(list.length<2)continue;
+      const m=list[0], pack=new T.InstancedMesh(m.geometry,m.material,list.length);
+      list.forEach((child,i)=>{pack.setMatrixAt(i,new T.Matrix4().multiplyMatrices(inv,child.matrixWorld));child.removeFromParent()});
+      pack.castShadow=m.castShadow;pack.receiveShadow=m.receiveShadow;root.add(pack)
+    }
+  }
+  function remove(o) {
+    if(!o)return;
+    o.removeFromParent();o.traverse(m=>{if(m.isInstancedMesh)m.dispose()})
+  }
+  const land=group(scene), foam=paint(0xe2fff7,true), light=paint(0xfffbe1,true);
+  let sea=mesh(land,geometry('plane',()=>new T.PlaneGeometry()),ocean,0,-.86,0,72,72,1);
+  sea.rotation.x=-Math.PI/2;
+  const disc=(p,c,x,y,z,r,h,b=r)=>cyl(p,c,x,y,z,r,h,b,96);
+  disc(land,0xffd28b,0,-.58,0,8.43,.8,8.93);
+  disc(land,0x8cc854,0,-.22,0,8.1,.32,8.22);
+  disc(land,0x9cd975,0,-.055,0,7.98,.11,8.1);
+  ring(land,0xffda98,0,-.34,0,8.26,.23);
+  const waves=[],glints=[],clouds=[],buoys=[],lilies=[];
+  for(let i=0;i<3;i++)waves.push(ring(scene,foam,0,-.86,0,8.8+i*.4,.037));
+  for(let i=0;i<235;i++){
+    const a=rand()*TAU,r=9.4+rand()*10;
+    egg(land,paint(i%4?0x94e2e8:0xbffff6,true),r*cos(a),-.85,r*sin(a),.08+rand()*.36,.01,.034,8)
+  }
+  function sparkle(x,y,z) {
+    let node=group(scene,x,y,z);
+    egg(node,light,0,0,0,.025,.14,.025,8);
+    egg(node,light,0,0,0,.105,.023,.022,8);
+    glints.push(node)
+  }
+  for(let i=0;i<30;i++){
+    let a=rand()*TAU,r=9.1+rand()*6; sparkle(r*cos(a),-.71,r*sin(a))
+  }
+  for (let i=0;i<8;i++) {
+    const a=i*TAU/8+.28,b=group(scene,10.5*cos(a),-.8,10.5*sin(a));
+    cyl(b,coral,0,.18,0,.26,.36,.32);cyl(b,cream,0,.18,0,.292,.124,.31);
+    egg(b,coral,0,.35,0,.264,.21,.264);
+    ring(b,gold,0,.58,0,.078,.026,false); ring(b,foam,0,.013,0,.55,.018);buoys.push(b)
+  }
+  function ball(p,x,y,z,r){
+    const node=group(p,x,y,z);
+    for(let i=0;i<6;i++){
+      const sector=geometry('stripe'+i,()=>new T.SphereGeometry(1,9,20,i*TAU/6,TAU/6));
+      mesh(node,sector,[coral,cream,aqua,cream,gold,cream][i],0,0,0,r,r,r)
+    }
+    egg(node,cream,0,r*.96,0,r*.21,r*.07,r*.21);node.rotation.z=.74;return node
+  }
+  function pool(p,x,z,r,main=false) {
+    let k=group(p,x,0,z);
+    shade(k,0,0,2.7*r,2.7*r);
+    disc(k,0x54a59b,0,.065,0,r+.15,.12,r+.18);
+    disc(k,0x42d2dd,0,.145,0,r,.06);
+    if(main){
+      const prevSeed=seed;
+      const size=512, image=document.createElement('canvas');image.width=image.height=size;
+      const ctx=image.getContext('2d'), water=ctx.createRadialGradient(256,256,0,256,256,254);
+      ['#248ed9','#31ace9','#4ecfea','#75e6de'].forEach((color,i)=>water.addColorStop([0,.55,.85,1][i],color));
+      ctx.fillStyle=water;ctx.fillRect(0,0,size,size);
+      ctx.lineCap='round';
+      for(let j=0;j<71;j++){
+        let x=rand()*size,y=rand()*size;
+        ctx.strokeStyle='rgba(255,255,255,'+(.06+rand()*.26)+')';ctx.lineWidth=1.5+rand()*3;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+13,y-6,x+18,y+4,x+31,y);ctx.stroke()
+      }
+      seed=prevSeed;
+      const surface=new T.CanvasTexture(image); surface.colorSpace=T.SRGBColorSpace;maps.add(surface);
+      const mat=new T.MeshBasicMaterial({map:surface});mats.set('pool',mat);
+      mesh(k,geometry('water',()=>new T.CircleGeometry(r,96)),mat,0,.186,0).rotation.x=-Math.PI/2;
+    }
+    if(!main)disc(k,0x2ca9e5,0,.177,0,r*.82,.009);
+    if(!main)disc(k,0x268bd2,0,.183,0,r*.62,.005);
+    ring(k,0x85efe1,0,.17,0,r-.11,.056);
+    const count=main?29:14;
+    for(let i=0;i<count;i++) {
+      const a=i*TAU/count;
+      let stone=egg(k,[0xffedc8,0xffdfb7,0xfff1d9,0xffe1b8][i%4],cos(a)*r,.14,sin(a)*r,.21,.145+(i%3)*.027,r*3.53/count);
+      stone.rotation.y=-a;
+      if(i%3===0)egg(k,foam,.85*r*cos(a),.191,.85*r*sin(a),.12,.008,.028,8);
+    }
+    if(!main)return;
+    for(let i=0;i<6;i++){
+      const a=3+i*.97; sparkle(x+.66*r*cos(a),.27,z+.66*r*sin(a))
+    }
+    for(const [xx,zz] of [[-1.8,.2],[1.45,-1.34],[-1.42,.64]]){
+      const pad=group(scene,x+xx,.2,z+zz);
+      cyl(pad,0x57ca64,0,0,0,.26,.047);
+      if(zz<.5){
+        for(let i=0;i<5;i++)egg(pad,0xff93bb,.105*cos(i*TAU/5),.056,.105*sin(i*TAU/5),.096,.067,.096,10);
+        egg(pad,gold,0,.107,0,.068)
+      }
+      batch(pad);lilies.push(pad)
+    }
+  }
+  pool(land,-.42,-.42,2.63,true);
+  function tree(p,x,z,s,kind=0) {
+    const q=group(p,x,0,z);q.scale.setScalar(s);
+    shade(q,0,0,2.6,2.3);
+    cyl(q,brown,0,.77,0,.16,1.54,.23,10);
+    cyl(q,brown,-.21,1.01,0,.089,.69,.13,10).rotation.z=.93;
+    if(kind===1) {
+      for(let i=0;i<3;i++) cyl(q,[0x207f69,0x32a675,0x6bc75d][i],0,1.48+i*.59,0,.095,1.19,1.04-i*.19,13)
+    } else {
+      const c=kind===2?[0xff909e,0xffafac,0xffc6ad]:[0x45ab52,0x68c448,0x94d94f];
+      egg(q,c[0],0,1.9,0,1.03,1,.97);
+      egg(q,c[1],-.52,2.16,.06,.81,.85,.82);
+      egg(q,c[1],.55,2.13,.07,.76,.78,.86);
+      egg(q,c[2],-.04,2.67,0,.85,.85,.86);
+      for(let i=0;i<7;i++){
+        const a=i*2.4;
+        egg(q,kind===2?cream:i%2?0xff7944:gold,cos(a)*1.01,1.77+(i%3)*.38,sin(a)*.91,.139,.173,.139,10)
+      }
+    }
+  }
+  for(let a of [[-6.6,-1.5,1.04,2],[-6,-3.9,.98,1],[-2,-6.5,.94,1],[-.6,-6.89,1.14],[1,-6.54,.95,1],[5,-4.8,.93,2],[6.7,-2.5,1.19],[6.75,-.8,.76,1],[-6.36,2.42,.77],[5.93,3.32,.74,1]])tree(land,...a);
+  function bush(x,z,s) {
+    const q=group(land,x,0,z);q.scale.setScalar(s);
+    shade(q,0,0,2.2,1.6);
+    for(let i=0;i<3;i++)egg(q,[0x248c65,0x44b458,0x84ce4b][i],(i-1)*.44,i===1?.38:.19,0,.52,i===1?.64:.49,.52,12);
+    for(let i=0;i<6;i++)egg(q,i%2?0xffef91:0xff9078,(rand()-.5)*1.42,.52+rand()*.25,.39,.074,.078,.074,8)
+  }
+  for(const pair of [[-6,-2,1.22],[-5.5,3.2,.87],[6.6,-2,1.17],[4.8,-4.2,.9],[1,-5.45,1.21],[-1,-5.9,.77],[-3.4,-1.52,.73],[5.83,3.63,.79],[2.6,5.76,.75],[-3.3,5.75,1],[-4.55,5.18,.78]])bush(...pair);
+  function flower(x,z,i) {
+    const q=group(land,x,0,z); q.rotation.y=rand()*TAU;
+    const c=[0xfffbda,0xff6376,0xffbf13,0xfffdea,0xd689fa][i%5];
+    cyl(q,leaf,0,.133,0,.023,.27,.032,6);
+    for(let j=0;j<5;j++)egg(q,c,.079*cos(j*TAU/5),.278,.079*sin(j*TAU/5),.073,.056,.073,7);
+    egg(q,gold,0,.327,0,.059,.044,.059,7)
+  }
+  for(let i=0;i<280;i++){
+    const a=rand()*TAU,r=3.37+rand()*4.46,x=-.25+r*cos(a),z=-.19+r*sin(a);
+    if(hypot(x,z)>7.83 || (abs(x)<1.25&&z>0) || (z<0&&x<-2&&x>-5.6) || (x>3.3&&z>-.91&&z<1.9))continue;
+    if(i%4===0)flower(x,z,i);
+    else if(i%3===0){
+      for(let j=-1;j<=1;j++)egg(land,i%2?leaf:0x71be42,x+j*.07,.085,z,.043,.102+rand()*.053,.039,6).rotation.z=-j*.62;
+    } else egg(land,i%2?0x9ad357:0xc9e77a,x,.002,z,.087+rand()*.13,.009,.07,7)
+  }
+  function path(p,x,z,rot=0) {
+    let o=group(p,x,.028,z);o.rotation.y=rot;
+    box(o,0xeeb976,0,0,0,1.12,.09,.61,true);
+    box(o,0xffdf9f,0,.037,0,1.12,.09,.61,true)
+  }
+  for(let i=0;i<7;i++)path(land,.36*sin(i*.87),3.18+.69*i,.19*cos(i*.87));
+  for(let i=0;i<6;i++)path(land,-3.94+.18*sin(i),-1.44+i*.72,.11*sin(i));
+  for(let i=0;i<6;i++)path(land,3.94+i*.71,.74+.17*cos(i),1.5);
+  function fence(x,z,angle,n,flags=false) {
+    const f=group(land,x,0,z); f.rotation.y=angle;
+    for(let i=0;i<=n;i++){
+      box(f,cream,i, .41,0,.172,.82,.18,true);
+      cyl(f,0xffce88,i,.84,0,.042,.17,.145,4).rotation.y=.785;
+    }
+    for(let y of [.27,.62])box(f,0xffdfaf,n*.5,y,-.048,n,.145,.11);
+    if(flags){
+      for(let u of [0,n]){
+        cyl(f,brown,u,1.24,0,.063,2.48);egg(f,gold,u,2.51,0,.118)
+      }
+      curve(f,brown,.023,[[0,2.42,0],[n/2,1.84,0],[n,2.42,0]]);
+      for(let i=0;i<8;i++){
+        const u=(i+.5)/8;
+        let flag=cyl(f,[coral,gold,aqua,0xff8fab][i%4],u*n,1.65+2.32*(u-.5)**2,0,.265,.42,.007,3);
+        flag.scale.z*=.12;flag.rotation.y=Math.PI/6
+      }
+    }
+  }
+  fence(-6.95,.71,.65,3);fence(.37,-4.84,-.29,4,true);fence(1.5,6.65,.48,3);fence(-4.15,5.82,-.47,3);
+  // Boathouse, complete with scalloped roof, porthole and a life ring.
+  const home=group(land,-4.05,0,-3.45);home.rotation.y=.35;
+  shade(home,0,0,5,4.25);
+  box(home,0xe79a62,0,.19,0,3.33,.33,2.87,true);
+  box(home,0xffdfaa,0,1.22,0,3.02,2.13,2.52,true);
+  for(let i=-5;i<=5;i++)box(home,0xffedc3,i*.266,1.26,1.253,.251,1.97,.081,true);
+  for(const side of [-1,1]){
+    box(home,cream,side*1.43,1.23,1.25,.2,2.12,.2,true);
+    let wing=group(home,0,3.42,0);wing.rotation.z=-side*.64;
+    box(wing,0x193c75,side*1.13,0,0,2.42,.21,3.17,true);
+    for(let i=-5;i<=5;i++)
+      box(wing,i%2?0x2a79c9:0x459be2,side*1.13,.117,i*.288,2.45,.28,.302,true);
+    box(wing,cream,side*1.13,.027,1.624,2.48,.21,.16,true)
+  }
+  for(let i=0;i<11;i++)box(home,0xffdfac,0,2.2+i*.1,.14,2.93-i*.265,.118,2.31);
+  box(home,coral,0,3.6,0,.32,.24,3.53,true);
+  box(home,cream,.96,3.11,-.54,.45,1.2,.49,true);
+  box(home,coral,.96,3.74,-.54,.6,.22,.62,true);
+  for(let i=0;i<3;i++)clouds.push(egg(scene,paint(0xfff8f1,true),-3.28,4+i*.39,-4.29,.175));
+  egg(home,aqua,0,2.56,1.341,.345,.345,.041);
+  ring(home,cream,0,2.56,1.378,.334,.07,false);
+  for(let i=0;i<2;i++)box(home,cream,0,2.56,1.39,.058,.64,.05).rotation.z=i*1.57;
+  box(home,0xb76639,-.32,1.014,1.341,1.05,1.76,.15,true);
+  box(home,0x2278ac,-.32,1.017,1.412,.891,1.6,.14,true);
+  egg(home,gold,-.06,1.034,1.522,.085);
+  box(home,cream,.788,1.34,1.37,.813,.86,.14,true);
+  box(home,0x49899a,.788,1.34,1.453,.66,.68,.03);
+  for(let i=0;i<2;i++)box(home,cream,.788,1.34,1.49,.07,.71,.05).rotation.z=i*1.57;
+  box(home,0xd57650,.788,.91,1.5,.96,.25,.36,true);
+  for(let i=0;i<5;i++)egg(home,[coral,leaf,gold,leaf,coral][i],.42+i*.19,1.07,1.61,.107,.138,.113,10);
+  box(home,0xdf975c,-.34,.18,1.771,1.4,.26,.58,true);
+  ring(home,coral,-1.19,1.18,1.48,.274,.092,false);
+  for(let i=0;i<4;i++)box(home,cream,-1.19+.27*cos(i*1.57),1.18+.27*sin(i*1.57),1.48,.183,.13,.19,true).rotation.z=i*1.57;
+  // Timber jetty, parasol and striped picnic rug.
+  for(let i=0;i<7;i++){
+    const x=7.95+.46*i;
+    box(land,i%2?0xd78348:0xe89e5e,x,.022,.72,.444,.19,2.13,true);
+    if(i%3===0)for(let z of [-.245,1.685]){
+      cyl(land,brown,x,-.23,z,.139,1.37);
+      cyl(land,0xffcf85,x,.483,z,.158,.11)
+    }
+  }
+  const umbrella=group(land,4.16,0,-2.18);
+  shade(umbrella,0,0,3.65,3.3);
+  cyl(umbrella,cream,0,1,0,.056,2.2);
+  egg(umbrella,gold,0,2.41,0,.135);
+  for(let i=0;i<10;i++){
+    let wedge=geometry('sun'+i,()=>new T.SphereGeometry(1,7,8,i*TAU/10,TAU/10,0,1.29));
+    mesh(umbrella,wedge,i%2?cream:coral,wedge,0,1.66,0,1.37,.71,1.37)
+  }
+  box(umbrella,cream,0,.04,.5,2.13,.07,1.74,true);
+  for(let i=-3;i<=3;i++)box(umbrella,0xff9790,i*.287,.082,.5,.127,.012,1.66);
+  box(umbrella,0xe5a455,.477,.341,.78,.71,.48,.52,true);
+  box(umbrella,brown,.477,.546,.78,.76,.09,.575,true);
+  ring(umbrella,brown,.477,.574,.78,.232,.036,false);
+  ball(land,-3.09,.372,1.96,.372);shade(land,-3.09,1.96,1.1,1);
+  batch(land);
+
+  // Each animal has its own skeleton of hinged primitive groups.
+  function model(animal) {
+    const cat=animal.species==='cat',stage=age(animal),size=[1,1.13,1.24][stage];
+    const actor=group(scene),body=group(actor),head=group(body,0,(cat?1.04: .795)+stage*.12,.32);
+    const eyes=[],paws=[],flukes=[],fur=cat?0xffa44b:[0xfffcf6,0xddebf7,0xb0cae2][stage];
+    const white=0xfffdf7, ink=0x23213b, inner=0xff958a;
+    body.scale.setScalar(size);
+    const face=group(head);face.scale.setScalar([1,.93,.864][stage]*(cat?.91:1));
+    egg(face,fur,0,0,0,.745,.659,.65,32);
+    for(let side of [-1,1]){
+      const x=side*.306;
+      const eye=group(face,x,.026,.591);
+      egg(eye,ink,0,0,0,.101,.123,.065,20);
+      egg(eye,paint(0xffffff,true),-.029,.045,.054,.034);
+      egg(eye,paint(0xaddbff,true),.032,-.041,.057,.016);
+      eyes.push(eye);
+      egg(face,inner,side*.446,-.114,.503,.106,.054,.029).rotation.y=side*.72;
+      egg(face,white,side*.107,-.139,.636,.18,.151,.102);
+      curve(face,ink,.014,[[0,-.119,.74],[side*.069,-.176,.745],[side*.123,-.159,.738]]);
+      for(let i=0;i<2;i++)curve(face,cat?brown:0x7a879b,.009,[[side*.21,-.141-i*.045,.688],[side*.395,-.137-i*.06,.672],[side*.575,-.114-i*.104,.61]]);
+      if(cat){
+        let ear=group(face,side*.473,.446,0);ear.rotation.z=-side*.44;
+        cyl(ear,fur,0,.043,0,.046,.525,.301,12).scale.z*=.7;
+        cyl(ear,inner,0,.026,.082,.013,.334,.208,12).scale.z*=.54
+      } else {
+        for(let j=0;j<3;j++)egg(face,0x9ca4ae,side*(.142+.045*j),-.114+.019*(j%2),.73-.011*j,.012)
+      }
+    }
+    egg(face,cat?0x81414d:ink,0,-.073,.739,.089,.059,.049);
+    if(cat)for(let i=-1;i<=1;i++)egg(face,0xc36730,i*.139,.49,.421,.045,.133,.025).rotation.x=-.82;
+    else for(let i=-1;i<=1;i++)egg(face,fur,i*.074,.625,.072,.057,.119+.038*(i===0),.079).rotation.z=-.57+i*.28;
+    const accessory=animal.accessory;
+    if(accessory==='bow'){
+      const bow=group(face,-.45,.464,.305);bow.rotation.z=.4;
+      for(let i of [-1,1])egg(bow,coral,.137*i,0,0,.14,.131,.078);
+      egg(bow,gold,0,0,.061,.086)
+    } else if(accessory==='hat'){
+      const hat=group(face,.111,.586,0);hat.rotation.z=-.19;
+      cyl(hat,0x2674cf,0,.04,0,.48,.093);cyl(hat,0x68bff4,0,.171,0,.303,.227,.352);
+      cyl(hat,cream,0,.119,0,.355,.069);egg(hat,gold,0,.306,0,.054)
+    }
+    if(accessory==='scarf'){
+      ring(body,0x166bd6,0,head.position.y-.433,.15,.525,.113);
+      box(body,0x4099ff,.364,head.position.y-.59,.525,.2,.42,.1,true).rotation.z=.49
+    }
+    const tail=group(body,0,cat?.53:.268,-.548-stage*.17);
+    if(cat) {
+      egg(body,fur,0,.548+stage*.073,-.124,.457,.496+stage*.073,.636+stage*.177);
+      egg(body,cream,0,.439+stage*.073,.295,.315,.327,.182);
+      curve(tail,fur,.106,[[0,0,0],[.297,.208,-.46],[.491,.727,-.657],[.369,1,-.563]]);
+      egg(tail,cream,.37,1,-.56,.114,.163,.118);
+      for(let side of [-1,1]) for(let j of [-1,1]){
+        let leg=group(body,.237*side,.421+stage*.067,j*(.297+stage*.108)-.136);
+        egg(leg,fur,0,-.156,0,.15,.233+stage*.067,.145);
+        egg(leg,cream,0,-.309-stage*.067,.051,.151,.115,.18);
+        paws.push(leg)
+      }
+    } else {
+      egg(body,fur,0,.408+stage*.069,-.219,.61,.471+stage*.064,.793+stage*.235,24).rotation.x=-stage*.117;
+      egg(body,white,0,.328,.23,.477,.331,.414);
+      egg(tail,fur,0,0,-.253,.366,.21,.408+stage*.17);
+      for(let side of [-1,1]) {
+        const fin=group(body,.417*side,.32,.117);
+        egg(fin,fur,.253*side,-.103,.071,.411,.148,.193).rotation.z=-side*.254;
+        paws.push(fin);
+        const fluke=egg(tail,fur,.184*side,-.029,-.65-stage*.225,.178,.111,.394);
+        fluke.rotation.y=-side*.49;fluke.rotation.x=.17;flukes.push(fluke);
+        for(let i=0;i<stage*3;i++)egg(body,0x879cb9,side*.414,.675+stage*.057,-.247-i*.112,.059,.038,.072)
+      }
+    }
+    const shadow=shade(actor,0,-.091,2.03,2.34,.023);
+    const ripple=ring(actor,foam,0,.19,0,.79,.02);
+    const label=group(actor,0,size*(cat?2.52:2.12)+stage*.14,0);
+    return {actor,cat,stage,size,body,head,tail,eyes,paws,flukes,shadow,ripple,label}
+  }
+  const walker=group(scene,1.515,0,2.27),coat=group(walker),legs=[],arms=[];
+  shade(walker,0,0,1.2,.92);
+  const blue=0x2869b6,skin=0xffbf8e;
+  cyl(coat,0xffbd32,0,.66,0,.221,.534,.325);
+  ring(coat,0xff9a3c,0,.868,0,.268,.068);
+  egg(coat,skin,0,1.218,0,.391,.368,.368);
+  egg(coat,0x603438,0,1.269,-.072,.414,.402,.374);
+  for(let i of [-1,1]){
+    egg(coat,dark,.142*i,1.222,.341,.039,.061,.028);
+    egg(coat,0xf89376,.219*i,1.144,.301,.056,.031,.027);
+    egg(coat,skin,.379*i,1.216,0,.067,.074,.057);
+    const leg=group(walker,i*.139,.478,0);
+    cyl(leg,blue,0,-.141,0,.112,.31);
+    egg(leg,0x173f72,0,-.353,.047,.121,.129,.181);legs.push(leg);
+    const arm=group(coat,i*.245,.8,0);
+    egg(arm,0xffaa23,i*.077,-.113,0,.107,.196,.124).rotation.z=i*.314;
+    egg(arm,skin,i*.127,-.276,.031,.083,.101,.093);arms.push(arm);
+    box(coat,blue,i*.17,.692,-.176,.074,.367,.215,true)
+  }
+  curve(coat,brown,.014,[[-.055,1.139,.36],[0,1.12,.36],[.055,1.139,.36]]);
+  cyl(coat,0xffda89,0,1.46,0,.56,.093);
+  egg(coat,0xffda89,0,1.509,0,.39,.262,.39);
+  cyl(coat,blue,0,1.548,0,.37,.077,.399);
+  box(coat,blue,0,.643,-.289,.464,.497,.269,true);
+  box(coat,0x67b5e6,0,.577,-.424,.373,.252,.09,true);
+  egg(coat,cream,0,.601,-.477,.042);
+  walker.rotation.y=-1.986;
+  const cursor=ring(scene,light,0,.124,0,.284,.034);
+  cursor.visible=false;
+  const toy=ball(scene,0,0,0,.29),fish=group(scene),spray=group(scene);
+  egg(fish,0x50b9f4,0,0,0,.315,.16,.112);
+  cyl(fish,0x1472be,.271,0,0,.041,.233,.151,3).rotation.z=-1.57;
+  egg(fish,dark,-.165,.038,.108,.033);
+  for(let i=0;i<11;i++){
+    const q=group(spray);egg(q,i%2?0x94edff:0xbfeafa,0,0,0,.062+i*.009);
+    egg(q,light,.033,.053,.067,.026)
+  }
+  toy.visible=fish.visible=spray.visible=false;
+  // Hearts and sleepy letters float beside the face in camera space.
+  const hearts=[],snores=[];
+  for(let i=0;i<3;i++) {
+    const heart=group(scene),sleep=group(scene);
+    for(let s of [-1,1])egg(heart,paint(0xff5d85,true),s*.049,.014,0,.068,.104,.05).rotation.z=-s*.67;
+    for(let s of [-1,1])box(sleep,light,0,s*.076,0,.154,.035,.029);
+    box(sleep,light,0,0,0,.2,.035,.029).rotation.z=.79;
+    hearts.push(heart);snores.push(sleep)
+  }
+  const people=new Map(),furniture=new Map(),center={x:-.42,z:-.42};
+  const obstacles=[[-4.05,-3.45,1.99],[4.16,-2.18,1.08],[-6.6,-1.5,.66],[-6,-3.9,.65],[-2,-6.5,.68],[-.6,-6.89,.66],[1,-6.54,.62],[5,-4.8,.78],[6.7,-2.5,.61],[6.75,-.8,.65],[-6.36,2.42,.69],[5.93,3.32,.68]];
+  let selected, zoom=.846,yaw=.195,pitch=.562, aim=v(0,.55,.48),goal=aim.clone(),time=0,walk=0;
+  let route=[],keys=new Set(),activity=null,preview=null,cameraMode='home',intro=true;
+  const yawHome=.195;
+  const radius=type=>({pool:1.31,tree:.78,toy:.46,path:.51}[type]||.6);
+  function blocked(p,r=.29,except) {
+    return hypot(p.x,p.z)>7.96-r||dist(p,center)<2.83+r||
+      obstacles.some(([x,z,s])=>dist(p,{x,z})<s+r)||
+      [...furniture.values()].some(o=>o.data.id!==except&&o.data.type!=='path'&&dist(p,o.data)<radius(o.data.type)+r)
+  }
+  function decorate(d) {
+    const q=group(scene,d.x,0,d.z);q.rotation.y=d.rotation||0;
+    if(d.type==='tree')tree(q,0,0,.789,2);
+    if(d.type==='pool')pool(q,0,0,1.08);
+    if(d.type==='path')path(q,0,0);
+    if(d.type==='toy'){ball(q,0,.378,0,.378);shade(q,0,0,1.08,1.1)}
+    batch(q);return q
+  }
+  function sync(state,id) {
+    selected=id;
+    state.animals.forEach((a,i)=>{
+      let pet=people.get(a.id),signature=[a.species,age(a),a.accessory].join();
+      if(!pet||pet.signature!==signature) {
+        const old=pet?.actor.position;
+        remove(pet?.actor);
+        pet={...model(a),id:a.id,signature,offset:i*2.161,slot:i};
+        if(old)pet.actor.position.copy(old);
+        else if(pet.cat)pet.actor.position.set(2.96,0,1.58);
+        else pet.actor.position.set(i===0?-.397:i===2?-1.88:1.02,.196,i===0?1.137:-.98);
+        if(pet.cat&&blocked(pet.actor.position,.4)){const spot=nearest(pet.actor.position);if(spot)pet.actor.position.set(spot.x,0,spot.z)}
+        people.set(a.id,pet)
+      }
+      pet.tempo=1+(Array.from(a.personality||'').reduce((s,c)=>s+c.charCodeAt(0),0)%5-2)*.079
+    });
+    for(let [key,value] of furniture) {
+      const d=state.decorations.find(f=>f.id===key);
+      if(!d||JSON.stringify(d)!==value.sig){remove(value.object);furniture.delete(key)}
+    }
+    for(let d of state.decorations)if(!furniture.has(d.id))
+      furniture.set(d.id,{object:decorate(d),sig:JSON.stringify(d),data:d});
+    if(blocked(walker.position)) {
+      const safe=nearest(walker.position);if(safe)walker.position.set(safe.x,0,safe.z)
+    }
+  }
+  function nearest(p) {
+    if(!blocked(p))return p;
+    for(let r=.25;r<8;r+=.25)for(let i=0;i<24;i++){
+      const q={x:p.x+r*cos(i*TAU/24),z:p.z+r*sin(i*TAU/24)};
+      if(!blocked(q))return q
+    }
+  }
+  function clear(a,b){
+    const n=Math.ceil(dist(a,b)/.124);
+    for(let i=1;i<=n;i++)if(blocked({x:lerp(a.x,b.x,i/n),z:lerp(a.z,b.z,i/n)}))return false;
+    return true
+  }
+  function walkTo(goalPoint) {
+    const start=walker.position,end=nearest(goalPoint);
+    if(!end)return;
+    // Breadth-first navigation over the lawn, then remove redundant turns.
+    const queue=[{x:start.x,z:start.z}], seen=new Set();
+    for(let i=0;i<queue.length;i++) {
+      const p=queue[i];
+      if(clear(p,end)) {
+        route=[end];
+        let q=p;
+        while(q.prev){if(!clear(q.prev,route[0]))route.unshift(q);q=q.prev}
+        cursor.position.set(end.x,.138,end.z);cursor.visible=true;
+        return
+      }
+      for(let dx of [-.4,0,.4])for(let dz of [-.4,0,.4]){
+        const x=p.x+dx,z=p.z+dz,k=Math.round(x*10)*1000+Math.round(z*10);
+        if(seen.has(k))continue;seen.add(k);
+        if(!blocked({x,z}))queue.push({x,z,prev:p})
+      }
+    }
+  }
+  function approach(id) {
+    const pet=people.get(id),p=pet.actor.position;
+    let a=Math.atan2(p.x-center.x,p.z-center.z);
+    walkTo(pet.cat?{x:p.x+1.5*cos(yaw)+.31*sin(yaw),z:p.z+.31*cos(yaw)-1.5*sin(yaw)}:{x:center.x+3.36*sin(a+.82),z:center.z+3.36*cos(a+.82)})
+  }
+  function focus(id,close=true) {
+    activity=null;
+    selected=id;intro=false;cameraMode='pet';if(close)zoom=max(zoom,1.44);
+    approach(id)
+  }
+  function act(id,type) {
+    focus(id,false);activity={id,type,start:time};
+  }
+  function resize() {
+    let w=canvas.clientWidth||1,h=canvas.clientHeight||1;
+    renderer.setPixelRatio(min(devicePixelRatio||1,1.75,Math.sqrt(2400000/(w*h))));
+    renderer.setSize(w,h,false);updateCamera(1)
+  }
+  function updateCamera(k) {
+    const w=canvas.clientWidth||1,h=canvas.clientHeight||1;
+    const span=cameraMode==='design'?max(17.45,16.45*w/h)*.62/zoom:max(7.76,min(19.2,10.9*w/h))/zoom;
+    camera.left=-span/2;camera.right=span/2;camera.top=span*h/(2*w);camera.bottom=-camera.top;
+    const pet=people.get(selected)?.actor;
+    if(cameraMode==='pet'&&pet)goal.set(pet.position.x,.39,pet.position.z);
+    else if(cameraMode==='walk')goal.set(walker.position.x*.87,.36,walker.position.z*.87);
+    else if(cameraMode==='design')goal.set(0,.24,0);
+    else goal.set(-.18,.835,w<h?.26:.27);
+    aim.lerp(goal,k);
+    const target=aim.clone();
+    if(intro&&w>h&&h<=540)target.add(v(cos(yaw),0,-sin(yaw)).multiplyScalar(span*.207));target.y-=min(.61,camera.top*.102);
+    camera.position.copy(target).add(v(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)).multiplyScalar(32));
+    camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+  }
+  function project(obj) {
+    let p=obj.getWorldPosition(v()).project(camera);
+    return {x:(p.x+1)*canvas.clientWidth/2,y:(1-p.y)*canvas.clientHeight/2}
+  }
+  function pick(x,y) {
+    const ray=new T.Raycaster();ray.setFromCamera({x:x/canvas.clientWidth*2-1,y:1-y/canvas.clientHeight*2},camera);
+    const point=ray.ray.intersectPlane(new T.Plane(v(0,1,0),0),v());
+    let selectedPet,closest=Infinity;
+    for(let pet of people.values()){
+      const hit=ray.intersectObject(pet.body,true)[0];
+      if(hit&&hit.distance<closest){selectedPet=pet.id;closest=hit.distance}
+      else if(!selectedPet){const pos=project(pet.head);if(hypot(pos.x-x,pos.y-y)<32)selectedPet=pet.id}
+    }
+    return {point,id:selectedPet}
+  }
+  function move(p){
+    if(!p||hypot(p.x,p.z)>9.2)return false;
+    cameraMode='walk';intro=false;walkTo(p);return true
+  }
+  function place(d) {
+    remove(preview);preview=null;
+    for(const item of furniture.values())item.object.visible=item.data.id!==d?.id;
+    if(!d){cameraMode='home';zoom=.846;pitch=.562;updateCamera(1);return}
+    cameraMode='design';pitch=.94;zoom=.62;updateCamera(1);
+    const r=radius(d.type),ok=!blocked(d,r,d.id)&&![...furniture.values()].some(o=>o.data.id!==d.id&&dist(d,o.data)<.49+r*.53)
+      && ![...people.values()].some(p=>p.cat&&dist(p.actor.position,d)<r+.5);
+    preview=decorate(d);ring(preview,paint(ok?0xffffff:0xe11a42,true),0,.167,0,r+.165,.068);
+    return ok
+  }
+  function control(kind,x=0,y=0) {
+    if(kind==='intro'){cameraMode='pet';zoom=canvas.clientWidth<canvas.clientHeight?1.59:1.87;updateCamera(1)}
+    if(kind==='home'){intro=false;cameraMode='home';yaw=yawHome;pitch=.562;zoom=.846;keys.clear();route=[];cursor.visible=false}
+    if(kind==='orbit'){yaw-=x;pitch=clamp(pitch+y,.313,1.29)}
+    if(kind==='zoom')zoom=clamp(zoom*x,.45,2.4);
+    if(kind==='down'){keys.add(x);cameraMode='walk';route=[];cursor.visible=false}
+    if(kind==='up')keys.delete(x);
+    if(kind==='blur')keys.clear()
+  }
+
+  function frame(dt) {
+    const still=reduced.matches;
+    time+=dt;
+    const t=still?.68:time, k=still?1:1-Math.exp(-dt*6);
+    if(activity&&time-activity.start>2.36)activity=null;
+    const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
+    let dx=pressed('d','arrowright')-pressed('a','arrowleft'),dz=pressed('s','arrowdown')-pressed('w','arrowup');
+    let x=cos(yaw)*dx+sin(yaw)*dz,z=-sin(yaw)*dx+cos(yaw)*dz;
+    const p=walker.position;
+    if(route.length){
+      x=route[0].x-p.x;z=route[0].z-p.z;
+      if(hypot(x,z)<.083){route.shift();if(!route.length)cursor.visible=false}
+    }
+    const len=hypot(x,z),step=min(3.9*dt,len);
+    if(len>.018){
+      const next={x:p.x+x*step/len,z:p.z+z*step/len};
+      if(!blocked(next))p.set(next.x,0,next.z);
+      else if(!blocked({x:next.x,z:p.z}))p.x=next.x;
+      else if(!blocked({x:p.x,z:next.z}))p.z=next.z;
+      else {route=[];cursor.visible=false}
+      walker.rotation.y=turn(walker.rotation.y,Math.atan2(x,z),k*1.4);
+      walk+=dt*12
+    }else if(people.has(selected)){
+      const a=people.get(selected).actor.position;
+      walker.rotation.y=turn(walker.rotation.y,Math.atan2(a.x-p.x,a.z-p.z),k)
+    }
+    legs.forEach((leg,i)=>{
+      const s=i===0?1:-1;
+      leg.rotation.x=lerp(leg.rotation.x,len>.01?s*sin(walk)*.66:0,k);
+      arms[i].rotation.x=activity?-1.11-.26*sin(t*7):-leg.rotation.x*.74
+    });
+    coat.position.y=.018*sin(t*3)+(len>.01?.051*abs(sin(walk)):0);
+    cursor.scale.setScalar(.28+.055*sin(t*5));
+    waves.forEach((o,i)=>{o.scale.setScalar((8.89+i*.35+.105*sin(t*1.76+i))/ (8.8+i*.4));o.position.y=-.85+.026*cos(t*1.76+i)});
+    glints.forEach((g,i)=>{g.scale.setScalar(max(.001,sin(t*2.27+i*3.72))**3);g.rotation.y=yaw});
+    buoys.forEach((b,i)=>{b.position.y=-.8+.07*sin(t*2+i);b.rotation.z=.132*cos(t*2+i)});
+    lilies.forEach((l,i)=>{l.position.y=.212+.015*sin(t*2+i);l.rotation.y=.28*sin(t+i)});
+    clouds.forEach((c,i)=>{const u=(i/3+t*.23)%1;c.position.y=3.84+u*1.54;c.position.x=-3.31+.94*u*u;c.scale.setScalar(.25*sin(u*Math.PI))});
+    toy.visible=fish.visible=spray.visible=false;
+    let current;
+    for(const q of [...hearts,...snores])q.visible=false;
+    for(let pet of people.values()){
+      const {actor,body,head,cat,stage,tempo,eyes,tail,paws,shadow,ripple}=pet;
+      const active=pet.id===selected,action=activity?.id===pet.id?activity.type:'';
+      const cycle=t*tempo+pet.offset, progress=action?(time-activity.start)/2.36:0;
+      const arc=still?0:sin(progress*Math.PI),hop=still?.45:abs(sin(progress*Math.PI*3));
+      const playing=action==='play',sleep=action==='rest',wash=action==='wash',feed=action==='feed';
+      let moving=false,angle=yaw,base=.214,fit=1;
+      if(cat){
+        const u=(cycle*.61) % TAU,fast=u<2.43&&(!active||cameraMode==='home')&&!action&&!preview;
+        if(fast&&!still) {
+          const xx=2.75+1.12*cos(cycle*.89),zz=2.28+1.04*sin(cycle*.89);
+          const q={x:lerp(actor.position.x,xx,k*.48),z:lerp(actor.position.z,zz,k*.48)};
+          if(!blocked(q,.4)){
+            angle=Math.atan2(q.x-actor.position.x,q.z-actor.position.z);actor.position.x=q.x;actor.position.z=q.z;moving=true
+          }
+        }
+        base=0;tail.rotation.z=.35*sin(cycle*2.5);
+        tail.rotation.x=.22*cos(cycle*2.3)+(playing?.38:0);
+        paws.forEach((leg,i)=>leg.rotation.x=moving?.6*sin(cycle*11+i%2*Math.PI+(i>1?Math.PI:0)):playing&&i%2?-.93*hop:0);
+      } else {
+        const u=t*(.39-stage*.025)+({0:0,2:4.18,3:2.09}[pet.slot]??pet.offset);
+        const swimming=!action&&!still&&!preview&&(!active||cameraMode==='home')&&time>6;
+        if(swimming){
+          const r=1.54;
+          const xx=center.x+r*sin(u),zz=center.z+r*cos(u);
+          if(![...people.values()].some(other=>other!==pet&&!other.cat&&dist({x:xx,z:zz},other.actor.position)<1.5)){
+            angle=Math.atan2(xx-actor.position.x,zz-actor.position.z);
+            actor.position.x=lerp(actor.position.x,xx,k*.164);actor.position.z=lerp(actor.position.z,zz,k*.164);moving=true
+          }
+        }
+        if(active)angle=yaw+.165*sin(cycle*1.23);
+        tail.rotation.y=lerp(tail.rotation.y,active?-1.24:.38*sin(cycle*2),k);
+        base=.198+.036*sin(cycle*2.56);fit=moving?-.111:0;
+        tail.rotation.x=.043+.132*sin(cycle*(3.41-stage*.22))+stage*.067;
+        paws.forEach((fin,i)=>{fin.rotation.z=(i?1:-1)*(.27*sin(cycle*(moving?5:2))+(playing?.85*hop:0));fin.rotation.y=.37*cos(cycle*4)});
+      }
+      if(active)current=pet;
+      actor.position.y=base;actor.rotation.y=turn(actor.rotation.y,angle,k*.7);
+      shadow.position.y=cat?.022:.019;
+      ripple.visible=!cat;ripple.scale.setScalar(.759+((cycle*.58)%1)*.315);ripple.position.y=.015;
+      body.position.y=(still?0:playing?hop*(cat?.82:.41):moving&&cat?.078*abs(sin(cycle*10)):.019*sin(cycle*2.9))+(sleep?-.133*arc:fit);
+      body.rotation.x=(sleep?.295*arc:playing&&cat?-.28*hop:0)+(moving&&!cat?.134+stage*.042:0);
+      body.rotation.z=wash?sin(cycle*16)*.132:0;
+      head.rotation.z=.081*sin(cycle*1.79)+(sleep?.488*arc:action==='pet'?.315*arc:0);
+      head.rotation.x=-.166-.048*cos(cycle*2)+(feed?.268*hop:playing?-.345*hop:0)-.19*(pitch-.562);
+      head.rotation.y=(cat?.218:.112)*sin(cycle*1.31);
+      eyes.forEach(eye=>eye.scale.y=!still&&(cycle%4.79<.144||sleep||wash||action==='pet')?.113:1);
+      if(action==='pet'||sleep){
+        const h=head.getWorldPosition(v());
+        (sleep?snores:hearts).forEach((q,i)=>{
+          const u=clamp(progress*1.44-.19*i,0,1);
+          q.visible=true;
+          q.scale.setScalar(still?.86:1.29*sin(Math.PI*u));
+          const r=.77+(still?.13*i:.15*sin(u*TAU+i));
+          q.position.set(h.x+r*cos(yaw),h.y+.22+(still?.3*i:u*1.12),h.z-r*sin(yaw));
+          q.rotation.y=yaw;q.rotation.x=-pitch
+        })
+      }
+      if(playing||feed||wash) {
+        const item=playing?toy:feed?fish:spray;
+        item.visible=true;item.scale.setScalar(still?1:min(1,arc*6));
+        const h=head.getWorldPosition(v());
+        if(wash){
+          item.position.copy(h);spray.children.forEach((q,i)=>q.position.set(.71*cos(i*2.39),((progress*2.51+i/11)%1)*1.64-.74,.728*sin(i*2.39)))
+        } else {
+          const f=playing&&cat?.71:.85;
+          item.position.set(h.x+sin(yaw)*f+cos(yaw)*(playing?.53*cos(progress*TAU*2):.13),h.y+(playing?(cat?.12:.43)+hop*.92:.02+hop*.14),h.z+cos(yaw)*f);
+          item.rotation.y=yaw;item.rotation.z=playing?progress*TAU*3:.15
+        }
+      }
+    }
+    updateCamera(k);renderer.render(scene,camera);
+    return current?project(current.label):null
+  }
+  function dispose() {
+    remove(scene);geo.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());maps.forEach(m=>m.dispose());
+    sun.shadow.dispose();renderer.dispose()
+  }
+  return {sync,frame,dispose,pick,move,focus,act,control,resize,place}
+}
+
+const pictograms={
+  feed:'<path d="M5 15C10 5 22 6 26 15C22 25 10 25 5 15Z" fill="#67ccff"/><path d="M24 15L30 9V22Z" fill="#41a2ee"/><path d="M15 8L19 4L22 10M15 23L19 27L22 21" fill="#3291d7"/><circle cx="11.5" cy="14" r="1.1" fill="currentColor"/><path d="M16 11Q19 15 16 19"/>',
+  wash:'<circle cx="13" cy="19" r="9" fill="#83dcff"/><circle cx="24" cy="10" r="5.5" fill="#cff7ff"/><circle cx="24" cy="24" r="3.8" fill="#5fbcff"/><path d="M8 18Q8 15 11 14M23 8L22 9" stroke="white" stroke-width="2.6"/><path d="M9 3V8M6.5 5.5H11.5"/>',
+  play:'<circle cx="16" cy="16" r="12.7" fill="#fff9e7"/><path d="M7 7Q19 4 19 16Q14 26 5 22Q0 14 7 7" fill="#ff856b"/><path d="M19 16Q21 8 27 10Q31 19 25 25Q21 24 19 16" fill="#65baff"/><path d="M19 16Q20 24 17 29Q11 29 7 25Q13 26 19 16" fill="#ffc645"/><circle cx="18" cy="15" r="3" fill="white"/>',
+  rest:'<path d="M15 4C12 14 17 21 28 19A12.7 12.7 0 1 1 15 4Z" fill="#ffcf54"/><path d="M20 7H27L20 14H27"/>',
+  pet:'<path d="M16 27C-9 12 10-2 16 10C23-2 41 12 16 27Z" fill="#ff8292"/><path d="M7 13Q7 10 10 10" stroke="white"/>',
+  coins:'<circle cx="16" cy="16" r="13" fill="#ffc443" stroke="#c37605"/><path d="M16 6L19 12L26 13L21 18L22 25L16 22L10 25L11 18L6 13L13 12Z" fill="#fff7b6" stroke="#e99b12"/>',
+  tasks:'<rect x="5" y="6" width="22" height="23" rx="4" fill="#a2ddff"/><rect x="8" y="9" width="16" height="17" rx="2" fill="#fffdf2" stroke="none"/><rect x="11" y="3" width="10" height="7" rx="2" fill="#ffc453"/><path d="M11 18L15 21L22 14" stroke="#097c74" stroke-width="3"/>',
+  shop:'<path d="M6 13H26V28H6Z" fill="#fff1c3"/><path d="M13 28V19H19V28" fill="#66a8fb"/><path d="M4 11L7 5H25L28 11V14Q24 18 20 14Q16 18 12 14Q8 18 4 14Z" fill="#ff8271"/><path d="M12 12L13 6H19L20 12V14Q16 18 12 14Z" fill="#fff9dc"/>',
+  friends:'<path d="M5 18Q3 6 6 4L12 9Q16 7 20 9L26 4Q29 6 27 18C32 31 0 31 5 18Z" fill="#ffbc70"/><path d="M11 16V17M21 16V17M14 20Q16 23 18 20"/>',
+  seal:'<ellipse cx="16" cy="17" rx="13" ry="11" fill="#ffffff"/><path d="M10 16V17M22 16V17M14 21Q16 23 18 21M5 20L9 19M27 20L23 19M15 19H17"/>',
+  home:'<path d="M5 15V28H27V15" fill="#fff0d3"/><path d="M2 15L16 3L30 15Z" fill="#6daef4"/><path d="M12 28V18H20V28" fill="#2688d5"/>',
+  close:'<path d="M9 9L23 23M9 23L23 9"/>', help:'<path d="M10 11A6 6 0 1 1 19 16Q16 17 16 20M16 25V26" stroke-width="3"/>',
+  camera:'<path d="M4 10H10L12 6H20L22 10H28V26H4Z" fill="#c9efff"/><circle cx="16" cy="17" r="5.5" fill="#fff"/>',
+  plus:'<path d="M8 16H24M16 8V24"/>', minus:'<path d="M8 16H24"/>',
+  turn:'<path d="M8 8C18 0 30 10 27 20Q25 28 16 28Q5 28 4 17M3 4V12H11"/>',
+  tree:'<path d="M16 18V29" stroke="#b87946" stroke-width="4"/><path d="M10 23C0 23 2 10 8 11C8 0 24 0 24 11C32 10 32 25 19 23Z" fill="#7ed786"/>',
+  pool:'<ellipse cx="16" cy="17" rx="14" ry="9" fill="#5ed8ff"/><path d="M8 18Q12 15 16 18Q20 21 24 18" stroke="white"/>',
+  path:'<rect x="4" y="18" rx="4" width="17" height="9" fill="#f8cb89"/><rect x="11" y="6" width="17" rx="4" height="9" fill="#ffe5ae"/>',
+  bow:'<path d="M16 16Q-1-4 5 25Q8 29 16 16Q32 36 27 8Q24 4 16 16" fill="#ff7a84"/><circle cx="16" cy="16" r="4" fill="#ffd06e"/>',
+  hat:'<path d="M6 21L10 8Q16 4 22 8L26 21" fill="#73ceff"/><rect x="2" y="19" width="28" height="6" rx="3" fill="#2e93e3"/>',
+  scarf:'<path d="M6 7L25 9V17H18L23 26L15 28L11 17H6Z" fill="#63beff"/>',
+  check:'<path d="M6 16L13 23L26 9" stroke-width="3"/>'
+};
+function icon(key){return '<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+pictograms[key==='toy'?'play':key]+'</svg>'}
+const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function button(action,label,key,cls='',attrs='') {
+  const [text,title=text]=label.split('|');
+  return '<button type="button" data-do="'+action+'" class="'+cls+'" aria-label="'+escapeText(title)+'" title="'+escapeText(title)+'" '+attrs+'>'+(key?icon(key):'')+(text?'<span>'+escapeText(text)+'</span>':'')+'</button>'
+}
+
+const careTitles={feed:'Besle',wash:'Yıka',play:'Top oyna',pet:'Sev',rest:'Dinlendir'};
+const needs={hunger:'Tokluk',happiness:'Neşe',cleanliness:'Temizlik',energy:'Enerji'};
+const goods={tree:['Çiçekli ağaç',12],pool:['Süs havuzu',24],toy:['Plaj topu',6],path:['Taş yol',3],bow:['Mercan fiyonk',9],hat:['Denizci şapkası',14],scarf:['Mavi atkı',10]};
+const plans=['tree','pool','toy','path'],wear=['bow','hat','scarf'];
+const species=a=>a.species==='seal'?'fok':'kedi';
+const speciesIcon=a=>a.species==='seal'?'seal':'friends';
+const animalIntro=a=>ages[age(a)]+' '+species(a);
+function mission(state) {
+  const p=state.tasks.progress;
+  const first=[['feed',p.feeds,'Balık ver'],['wash',p.cleans,'Köpüklerle yıka'],['play',p.plays,'Top oyna']];
+  const cat=state.animals.some(a=>a.species==='cat'), seals=state.animals.filter(a=>a.species==='seal').length;
+  const target=seals*10;
+  if(!cat)return {species:'cat',title:'Minik bir kedi',steps:first,ready:first.every(s=>s[1]>0),hint:first.find(s=>!s[1])?.[0]};
+  if(seals<3)return {species:'seal',title:'Kıyıda yeni bir fok',steps:[['pet',p.totalCareActions>=target,'Toplam '+target+' bakım yap ('+min(p.totalCareActions,target)+'/'+target+')']],ready:p.totalCareActions>=target};
+  return {title:'Birlikte büyüyoruz',steps:[],ready:false}
+}
+let teardown=()=>{},renameFarm=()=>{};
+function mount(holder,{code,name,owner=false,cloud=false}){
+  teardown();
+  const api=window.BakicilikState;
+  const abort=new AbortController(),signal=abort.signal;
+  const on=(el,key,fn,opts={})=>el.addEventListener(key,fn,{...opts,signal});
+  let view,state,selected,raf,timer,last=0,playing=false,busy=false,placing=null,showTutorial=false;
+  const root=document.createElement('dialog');
+  root.className='bk';root.setAttribute('aria-label','Bakıcılık · '+name);
+  const openButton=document.createElement('button');
+  openButton.className='bk-entry';openButton.textContent='Adaya dön';
+  holder.replaceChildren(openButton,root);
+  renameFarm=next=>{name=next;if(get('.bk-top b'))get('.bk-top b').textContent=next;root.setAttribute('aria-label','Bakıcılık · '+next)};
+  const close=()=>{playing=false;cancelAnimationFrame(raf);view?.control('blur');root.close();document.documentElement.classList.remove('bk-active')};
+  teardown=()=>{if(signal.aborted)return;abort.abort();clearTimeout(timer);close();view?.dispose();holder.replaceChildren()};
+  const get=s=>root.querySelector(s);
+  function failure(message) {
+    playing=false;cancelAnimationFrame(raf);view?.dispose();view=null;
+    root.innerHTML='<div class="bk-fail"><h2>Adaya ulaşamadık</h2><p>'+escapeText(message)+'</p>'+button('retry','Yeniden dene','turn','primary')+button('exit','Çiftlik kartına dön','home')+'</div>';
+    openButton.textContent='Adayı aç';
+  }
+  function notify(msg,duration=3300) {
+    const box=get('.bk-toast');if(!box)return;
+    clearTimeout(timer);box.textContent=msg;box.hidden=false;
+    timer=setTimeout(()=>box.hidden=true,duration)
+  }
+  const active=()=>state.animals.find(a=>a.id===selected);
+  function drawHUD(){
+    const a=active(),quest=mission(state);
+    const stats=Object.entries(needs).map(([key,label])=>'<div><span>'+label+' <b>'+Math.round(a.needs[key])+'</b></span><meter min="0" max="100" aria-label="'+label+'" value="'+a.needs[key]+'"></meter></div>').join('');
+    get('.bk-balance').innerHTML=icon('coins')+'<strong>'+state.coins+'</strong><span class="sr"> yıldız</span>';
+    get('.bk-side').innerHTML=(owner&&quest.species?button('tasks',quest.ready?'Sahiplen':'Görevler','tasks',quest.ready?'ready':''):'')+button('list','Dostlar','friends')+(owner?button('shop','Dükkân','shop'):'');
+    get('.bk-tag').textContent=a.name;
+    const profile='<button class="bk-profile" data-do="profile" aria-label="Dost kartı">'+icon(speciesIcon(a))+'<span><b>'+escapeText(a.name)+'</b><small>'+animalIntro(a)+' ›</small></span></button>';
+    get('.bk-dock').innerHTML='<div class="bk-summary">'+profile+'<div class="bk-stats">'+stats+'</div></div>'+
+      (owner?'<div class="bk-care">'+Object.entries(careTitles).map(([key,label])=>button('care-'+key,label,key,quest.hint===key?'suggest':'')).join('')+'</div>':'<div class="bk-visitor">Misafirsin · Adayı gezebilir, dostlarla tanışabilirsin.</div>');
+    view.sync(state,a.id)
+  }
+  function panel(title,body,kind=''){
+    get('.bk-toast').hidden=true;
+    const overlay=get('.bk-overlay');
+    overlay.className='bk-overlay '+kind;
+    overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="bk-heading">'+(kind==='welcome'?button('exit','|Çiftlik kartına dön','home','bk-exit'):button('close','|Kapat','close','bk-x'))+'<h2 id="bk-heading">'+escapeText(title)+'</h2>'+body+'</section>';
+    overlay.hidden=false;get('.bk-deck').inert=true;view.control('blur');
+    const h=get('#bk-heading');h.tabIndex=-1;h.focus({preventScroll:true})
+  }
+  function dismiss() {
+    get('.bk-overlay').hidden=true;get('.bk-overlay').replaceChildren();get('.bk-deck').inert=false;
+    get('canvas').focus({preventScroll:true})
+  }
+  function nameForm(type='rename'){
+    const intro=type==='welcome',adding=type==='cat'||type==='seal';
+    const title=intro?'Minik fokun seni bekliyor':adding?(type==='cat'?'Bir pati sesi duydun!':'Kıyıda bir yavru var!'):'Yeni adı ne olsun?';
+    const explanation=intro?'Ona bir isim ver. İlk balığını birlikte yedirelim.':adding?(type==='cat'?'Sepete saklanan yavru kedi, topunu görünce yanına sokuldu. Ona bir yuva ver.':'Kıyıya gelen minik foku ailene kat.'):'Adını daha sonra da değiştirebilirsin.';
+    const value=adding?(type==='cat'?'Tarçın':state.animals.length===2?'Köpük':'Misket'):active().name;
+    panel(title,'<p>'+explanation+'</p><form data-kind="'+type+'"><label for="bk-name">Dostunun adı</label><div class="bk-input"><input id="bk-name" value="'+escapeText(value)+'" maxlength="18" required autocomplete="off" spellcheck="false"><button class="primary">'+(intro?'Tanışalım':adding?'Sahiplen':'Kaydet')+'</button></div></form>',intro?'welcome':'')
+  }
+  function choose(id) {
+    selected=id;dismiss();drawHUD();view.focus(id)
+  }
+  function tasks() {
+    const q=mission(state);
+    const steps=q.steps.map(([iconKey,done,label])=>button('care-'+iconKey,label,done?'check':iconKey,done?'done':'')).join('');
+    panel(q.title,'<p>'+(q.ready?'Bir dostun daha adaya gelmek istiyor.':q.species==='cat'?'Fokuna bakarken bir yavru kedinin güvenini kazan.':'Dostlarına baktıkça yeni foklara da yuva açabilirsin.')+'</p><div class="bk-stack">'+steps+'</div>'+(q.ready?button('adopt',q.species==='cat'?'Yavru kediyi sahiplen':'Foku sahiplen',q.species==='cat'?'friends':'seal','primary'):''))
+  }
+  function profile() {
+    const a=active(),stage=age(a);
+    const type=({curious:'Meraklı',playful:'Oyuncu',gentle:'Nazik',calm:'Sakin',shy:'Utangaç',friendly:'Cana yakın',cheerful:'Neşeli',sleepy:'Uykucu',brave:'Cesur',energetic:'Enerjik',affectionate:'Sevecen'})[a.personality]||a.personality;
+    panel(a.name,'<p>'+animalIntro(a)+' · '+escapeText(type)+' · '+(days(a)+1)+'. gün</p><div class="bk-facts"><b>Güven '+a.trust+'/100</b><b>'+a.careXp+' bakım puanı</b></div><p>'+(stage===2?'Artık yetişkin. Birlikte oynayıp güveninizi artırabilirsiniz.':ages[stage+1]+' evresine ilerleme %'+Math.floor(growth(a).progressToNext*100)+'. Bakım puanlarına her gün 15 büyüme puanı eklenir. Sen yokken de dostun güvende.')+'</p><div class="bk-stack">'+button('focus','Yanına git','pet')+(owner?button('rename','Adını değiştir',speciesIcon(a))+button('wear','Aksesuarlar','hat'):'')+'</div>')
+  }
+  function list(){
+    panel('Ada dostları','<p>Yanına gitmek istediğin dostunu seç.</p><div class="bk-stack">'+state.animals.map((a,i)=>button('pick-'+i,a.name+' · '+animalIntro(a),speciesIcon(a),selected===a.id?'done':'')).join('')+'</div>'+(owner&&mission(state).species?button('tasks','Yeni bir dost edin','tasks','primary'):''))
+  }
+  function shop(accessories=false){
+    const inventory=state.inventory.accessories;
+    const items=(accessories?wear:plans).map(type=>{
+      const [label,cost]=goods[type],owned=inventory.includes(type);
+      return button((accessories?'wear-':'buy-')+type,label+' · '+(active().accessory===type?'Çıkar':owned?'Tak':cost+' ★'),type,'',!owned&&state.coins<cost?'disabled':'')
+    }).join('');
+    panel(accessories?'Aksesuarlar':'Ada dükkânı','<p>'+state.coins+' yıldızın var. Bakım yaptıkça yıldız kazanırsın.</p><div class="bk-stack">'+items+'</div>'+
+      (!accessories&&state.decorations.length?button('arrange','Yerleştirdiklerimi taşı','turn'):'')+button(accessories?'shop':'wear',accessories?'Ada süsleri':'Aksesuarlar',accessories?'tree':'hat','primary'))
+  }
+  function beginPlace(type,existing) {
+    dismiss();
+    placing={type,x:2.5,z:4.5,rotation:0,...existing};
+    get('.bk-deck').classList.add('design');
+    get('.bk-placement').innerHTML='<b></b><div>'+button('cancel','Vazgeç','close')+button('rotate','Döndür','turn')+button('confirm','Yerleştir','check','primary')+'</div>';
+    mark()
+  }
+  function mark(){
+    const ok=view.place(placing);
+    get('.bk-placement b').textContent=ok?'Çime dokun · '+goods[placing.type][0]:'Burada yer yok. Boş bir alana dokun.';
+    get('[data-do="confirm"]').disabled=!ok
+  }
+  function cancelPlace(){
+    placing=null;view.place(null);get('.bk-deck').classList.remove('design');get('.bk-placement').replaceChildren()
+  }
+  function help(){
+    panel('Adada ilk adımlar','<p><b>Yürü</b> · Çime dokun ya da ok tuşlarını kullan. Dostuna dokunursan yanına gidersin.</p><p><b>Manzarayı değiştir</b> · Sürükle, iki parmakla yakınlaştır veya fare tekerleğini çevir. Q ve E ile de döndürebilirsin. Kamera simgesi başlangıç açısına döndürür.</p>'+(owner?'<p><b>Bakım yap</b> · Alttaki düğmelerle yıldız kazan. Görevler bölümünde yeni dostlar edin. Adına dokunarak bir dostun kartını aç.</p>':'')+'<p><b>Çiftlik kartı</b> · Sol üstteki ev düğmesinden koduna ve paylaşım bağlantısına ulaş.</p><p>Oyun ilerlemesi yalnızca bu tarayıcıda tutulur.</p>'+button('close','Adaya dön',null,'primary'))
+  }
+  async function commit(edit,after){
+    if(busy||!owner||!playing)return;
+    busy=true;
+    const before=state;
+    try {
+      const copy=structuredClone(before);
+      const result=edit(copy);
+      if(result?.ok===false)throw Error('rule');
+      const next=result?.state||copy;
+      const saved=await api.save(code,next);
+      if(signal.aborted)return;
+      if(!saved?.ok||!saved.state)throw Error('save');
+      state=saved.state;
+    }catch(error){
+      notify(error.message==='rule'?'Bu işlem tamamlanamadı. Başka bir seçim dene.':'Kaydedilemedi. Tarayıcıda yer ve depolama izni olduğunu kontrol et. Değişiklik uygulanmadı.',6300);
+      return
+    }finally{busy=false}
+    if(!signal.aborted){after?.(before);drawHUD()}
+  }
+  function care(type) {
+    dismiss();
+    const id=selected;
+    commit(copy=>api.applyCareAction(copy,id,type==='wash'?'clean':type,Date.now()),before=>{
+      view.act(id,type);
+      const a=state.animals.find(a=>a.id===id);
+      const text={feed:'Afiyet olsun, '+a.name+'!',play:a.species==='cat'?'Patileriyle topu yakaladı!':'Burnunda sektiriyor!',pet:'Sana iyice sokuldu.',rest:'Küçük bir uyku molası…',wash:'Tertemiz oldu!'}[type];
+      const grew=age(a)>age(before.animals.find(animal=>animal.id===id));
+      const gain=state.coins-before.coins,unlocked=mission(state).ready&&!mission(before).ready;
+      notify((unlocked?'Yeni bir dost seni bekliyor! Sahiplen’e dokun.':grew?a.name+' büyüdü! '+animalIntro(a)+' oldu.':text)+(gain>0?'  +'+gain+' ★':''),unlocked?5200:2400)
+    })
+  }
+  function submit(e) {
+    e.preventDefault();if(!owner||busy)return;
+    const value=get('#bk-name').value.trim(),kind=e.target.dataset.kind;
+    if(!value){notify('Önce bir isim yaz.');return}
+    const adding=['cat','seal'].includes(kind);
+    if(adding&&(!mission(state).ready||mission(state).species!==kind))return;
+    commit(copy=>{
+      if(adding)return api.adoptAnimal(copy,{name:value,species:kind,cost:0},Date.now());
+      copy.animals.find(a=>a.id===selected).name=value;
+      if(kind==='welcome')copy.tasks.completed.welcome=true
+    },()=>{
+      if(adding){choose(state.animals.at(-1).id);notify('Adaya hoş geldin, '+value+'!')}
+      else{
+        dismiss();
+        if(kind==='welcome'){view.control('home');notify('İlk balık hazır! Alttaki Besle düğmesine dokun.',5800)}
+        else notify('Yeni adı '+value+'.')
+      }
+    })
+  }
+  function handle(e) {
+    const command=e.target.closest('button[data-do]')?.dataset.do;
+    if(!command||busy)return;
+    const [kind,arg]=command.split('-');
+    switch(kind){
+      case 'retry':close();open();return;
+      case 'exit':close();return;
+      case 'close':dismiss();return;
+      case 'profile':profile();return;
+      case 'list':list();return;
+      case 'pick':choose(state.animals[+arg].id);return;
+      case 'focus':choose(selected);return;
+      case 'help':help();return;
+      case 'home':view.control('home');return;
+      case 'plus':view.control('zoom',1.2);return;
+      case 'minus':view.control('zoom',1/1.2);return
+    }
+    if(!owner)return;
+    switch(kind) {
+      case 'tasks':tasks();break;
+      case 'adopt':if(mission(state).ready)nameForm(mission(state).species);break;
+      case 'care':care(arg);break;
+      case 'rename':nameForm();break;
+      case 'shop':shop();break;
+      case 'wear':
+        if(!arg){shop(true);break}
+        commit(copy=>{
+          const owned=copy.inventory.accessories.includes(arg);
+          if(!owned){copy.coins-=goods[arg][1];copy.inventory.accessories.push(arg)}
+          return api.equipAccessory(copy,selected,active().accessory===arg?null:arg)
+        },()=>{dismiss();view.focus(selected);notify('Yeni görünümü hazır!')});break;
+      case 'arrange':panel('Hangisini taşıyalım?','<div class="bk-stack">'+state.decorations.map((d,i)=>button('edit-'+i,(i+1)+' · '+goods[d.type]?.[0]||"Süs",d.type)).join('')+'</div>');break;
+      case 'edit':{const d=state.decorations[+arg];if(plans.includes(d.type))beginPlace(d.type,d);break}
+      case 'buy':beginPlace(arg);break;
+      case 'cancel':cancelPlace();shop();break;
+      case 'rotate':placing.rotation=(placing.rotation+Math.PI/4)%TAU;mark();break;
+      case 'confirm':
+        if(!placing||!view.place(placing))return;
+        commit(copy=>{
+          if(placing.id)Object.assign(copy.decorations.find(d=>d.id===placing.id),placing);
+          else{copy.coins-=goods[placing.type][1];return api.placeDecoration(copy,placing)}
+        },()=>{cancelPlace();notify('Adanda yerini aldı!')});break
+    }
+  }
+
+  function controls(canvas) {
+    const pointers=new Map();let tap,spread=0;
+    const distance=()=>{const [a,b]=[...pointers.values()];return hypot(a.x-b.x,a.y-b.y)};
+    on(canvas,'pointerdown',e=>{
+      if(e.button!==0)return;
+      canvas.setPointerCapture(e.pointerId);
+      let point={x:e.clientX,y:e.clientY};pointers.set(e.pointerId,point);
+      tap=pointers.size===1?point:null;
+      if(pointers.size===2)spread=distance()
+    });
+    on(canvas,'pointermove',e=>{
+      const prev=pointers.get(e.pointerId);
+      if(!prev)return;
+      const x=e.clientX,y=e.clientY;
+      if(tap&&hypot(x-tap.x,y-tap.y)<6)return;
+      tap=null;pointers.set(e.pointerId,{x,y});
+      if(placing)return;
+      if(pointers.size===1)view.control('orbit',(x-prev.x)*.008,(y-prev.y)*.006);
+      if(pointers.size===2){const d=distance();if(d>1&&spread>1)view.control('zoom',d/spread);spread=d}
+    });
+    on(canvas,'pointerup',e=>{
+      pointers.delete(e.pointerId);
+      if(!tap||busy)return;
+      const {point,id}=view.pick(e.clientX,e.clientY);tap=null;
+      if(placing){placing.x=Math.round(point.x*4)/4;placing.z=Math.round(point.z*4)/4;mark()}
+      else if(id)choose(id);
+      else if(!view.move(point))notify('Yürümek için çimenlere dokun.')
+    });
+    on(canvas,'lostpointercapture',e=>{pointers.delete(e.pointerId);tap=null});
+    on(canvas,'wheel',e=>{e.preventDefault();if(!placing)view.control('zoom',Math.exp(-clamp(e.deltaY,-240,240)*.0013))},{passive:false});
+    on(canvas,'webglcontextlost',e=>{e.preventDefault();failure('Görüntü kesildi. Son kaydını açmak için yeniden dene.')});
+    on(root,'keydown',e=>{
+      if(!view||!get('.bk-overlay').hidden||e.metaKey||e.altKey||e.ctrlKey)return;
+      const key=e.key.toLowerCase(),dirs={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],a:[-1,0],s:[0,1],d:[1,0]};
+      if(dirs[key]){
+        e.preventDefault();
+        if(placing){placing.x+=dirs[key][0]*.25;placing.z+=dirs[key][1]*.25;mark()}
+        else view.control('down',key)
+      } else if(!placing){
+        if(key==='q'||key==='e')view.control('orbit',key==='q'?.12:-.12,0);
+        if(key==='+'||key==='-')view.control('zoom',key==='+'?1.12:.89)
+      }
+    });
+    on(window,'keyup',e=>view?.control('up',e.key.toLowerCase()));
+    on(window,'blur',()=>view?.control('blur'));
+    on(window,'resize',()=>{if(playing)view?.resize()})
+  }
+  function animate(now) {
+    if(!playing)return;
+    raf=requestAnimationFrame(animate);
+    const dt=(now-last)/1000;
+    if(dt<1/61)return;
+    last=now;
+    const pos=view.frame(min(dt,.12)),tag=get('.bk-tag');
+    tag.hidden=!pos||pos.y<122||pos.x<68||pos.x>root.clientWidth-68||pos.y>root.clientHeight-168||!get('.bk-overlay').hidden;
+    if(!tag.hidden)tag.style.transform='translate('+pos.x+'px,'+pos.y+'px) translate(-50%,-100%)'
+  }
+  async function open(){
+    if(root.open)return;
+    root.showModal();document.documentElement.classList.add('bk-active');
+    if(view){playing=true;view.resize();last=performance.now();raf=requestAnimationFrame(animate);return}
+    root.innerHTML='<div class="bk-fail" role="status">Ada hazırlanıyor…</div>';
+    try{
+      if(!api)throw Error();
+      state=await api.load(code);
+      if(!state||state.farmCode!==code||!state.animals?.length)throw Error()
+    } catch {
+      failure('Ada kaydı okunamadı. Kaydının üzerine yazmadık. Sayfayı yenileyip tekrar deneyebilirsin.');return
+    }
+    if(!root.open||signal.aborted)return;
+    selected=state.animals[0].id;
+    root.innerHTML='<div class="bk-deck"><canvas tabindex="0" aria-label="Ada. Ok tuşlarıyla yürü. Q ve E ile döndür."></canvas>'+
+      '<div class="bk-top"><button data-do="exit" aria-label="Çiftlik kartına dön">'+icon('home')+'<span><b></b><small></small></span></button>'+
+      '<span class="bk-balance"></span>'+button('help','|Nasıl oynanır?','help')+'</div>'+
+      '<div class="bk-side"></div><div class="bk-camera">'+button('plus','|Yakınlaştır','plus')+button('home','|Kamerayı sıfırla','camera')+button('minus','|Uzaklaştır','minus')+'</div>'+
+      '<button data-do="profile" class="bk-tag"></button><div class="bk-dock"></div><div class="bk-placement"></div></div>'+
+      '<div class="bk-overlay" hidden></div><div class="bk-toast" hidden role="status" aria-live="polite"></div>';
+    get('.bk-top b').textContent=name;get('.bk-top small').textContent=(owner?'Yerel oyun':'Misafir')+' · '+code;
+    try{view=world(get('canvas'))}catch{failure('Bu cihaz 3B görüntüyü açamadı. WebGL 2 destekleyen güncel bir tarayıcıda tekrar dene.');return}
+    view.resize();controls(get('canvas'));drawHUD();
+    showTutorial=owner&&!state.tasks.completed.welcome&&!state.tasks.progress.totalCareActions;
+    if(showTutorial){view.control('intro');nameForm('welcome')}else {view.control('home');get('canvas').focus()}
+    last=performance.now();playing=true;raf=requestAnimationFrame(animate)
+  }
+  on(window,'storage',event=>{
+    // A different tab modified this farm. Do not let an older view overwrite it.
+    if(api&&event.key===api.storageKey(code)&&view){
+      failure('Bu çiftlik başka bir sekmede değişti. Güncel hâlini açmak için yeniden dene.')
+    }
+  });
+  on(root,'cancel',e=>{
+    e.preventDefault();if(busy)return;
+    if(!view||get('.welcome'))close();
+    else if(placing)cancelPlace();
+    else if(!get('.bk-overlay').hidden)dismiss();else close()
+  });
+  on(root,'submit',submit);on(root,'click',handle);
+  on(root,'focusin',e=>{if(e.target.id==='bk-name')e.target.select()});
+  on(openButton,'click',open);
+  open()
+}
+window.BakicilikGame=Object.freeze({mount,rename:next=>renameFarm(next),unmount:()=>teardown()});
+})();
