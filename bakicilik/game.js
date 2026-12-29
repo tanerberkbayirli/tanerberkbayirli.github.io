@@ -13,7 +13,8 @@ const ages=['Yavru','Genç','Yetişkin'];
 const days=a=>max(0,Math.floor((Date.now()-new Date(a.createdAt).getTime())/86400000));
 const growth=a=>window.BakicilikState.computeAgeStage(a,Date.now());
 const age=a=>growth(a).stageIndex;
-const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç'];
+const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç','Zeynep','Betül','Sörfçü','Taner','Sena'];
+const validOutfit=id=>typeof id==='string'&&avatarNames.some((_,i)=>String(i)===id);
 function world(canvas) {
   const T=window.Bakicilik3D;
   const v=(...p)=>new T.Vector3(...p);
@@ -388,7 +389,269 @@ function world(canvas) {
   let coat,legs,arms;
   shade(walker,0,0,1.2,.92);
   const blue=0x2869b6;
+  // New looks use the same hip, shoulder, grip and sole coordinates as the
+  // original walker. Cloth and facial details move with the relevant joint.
+  function tailored(parent,index) {
+    const glasses=index===7,scarf=index<9;
+    const skin=glasses?0xe5a575:scarf?0xb76a43:0xe49460;
+    const cloth=glasses?0x79432f:scarf?0x142652:0x0c8290;
+    const fold=glasses?0x995c42:0x2d4376;
+    const ink=0x18141e,white=0xfffefa,denim=0x192f5c,pink=0xff88ac;
+    const rig=group(parent),coat=group(rig),legs=[],arms=[];
+    const tee=glasses?white:scarf?pink:0xffe8ae;
+    // Segments follow the tapered shirt all the way around the body.
+    const panel=(p,c,top,bottom,h,angle,width,y)=>{
+      const id=['panel',top,bottom,h,angle,width].join('/');
+      return mesh(p,geometry(id,()=>new T.CylinderGeometry(top,bottom,h,32,1,true,angle,width)),c,0,y,0)
+    };
+    cyl(coat,tee,0,.657,0,.201,.526,.263,40);
+    if(glasses||!scarf){
+      panel(coat,glasses?0xf0f3f8:cloth,.21,.274,.53,.325,TAU-.65,.657);
+      if(glasses)for(let j=0;j<22;j++)panel(coat,0x99a4b6,.213,.277,.53,.41+j*.259,.078,.657);
+      for(const s of [-1,1]){
+        box(coat,glasses?white:0x36c6bb,.094*s,.638,.228,.029,.494,.021,true).rotation.x=-.12;
+        if(!scarf){
+          box(coat,0x43c0bd,.129*s,.787,.191,.114,.222,.038,true).rotation.z=-s*.45;
+          for(let j=0;j<3;j++)egg(coat,0xffe5ae,s*.167,.474+.082*j,.213-.015*j,.024,.043,.014).rotation.z=s*.75
+        }
+      }
+      for(let j=0;j<3;j++)egg(coat,glasses?0x718297:gold,.092,.477+.103*j,.264-.015*j,.014)
+    }else{
+      for(let j=0;j<5;j++){
+        const y=.443+j*.094,r=.268-(y-.394)*.118;
+        cyl(coat,ink,0,y,0,r,.034,r+.005,40)
+      }
+      cyl(coat,0xde547e,0,.412,0,.27,.042,.273)
+    }
+    for(const s of [-1,1]){
+      const leg=group(rig,s*.139,.478,0);legs.push(leg);
+      cyl(leg,scarf?denim:0x15516f,0,-.141,0,.102,.31,.092);
+      cyl(leg,scarf?0x315386:0x3a7992,0,-.255,0,.099,.055);
+      egg(leg,white,0,-.353,.047,.121,.129,.181);
+      egg(leg,0xdde8f7,0,-.404,.055,.122,.071,.181);
+      for(const z of [.105,.14])box(leg,0xb6c9df,0,-.239-(z-.105)*2/3,z,.117,.014,.022,true);
+      const arm=group(coat,s*.245,.8,0);arms.push(arm);
+      const sleeve=group(arm,s*.073,-.121,0);sleeve.rotation.z=s*.431;
+      const base=glasses?white:scarf?pink:cloth;
+      cyl(sleeve,base,0,0,0,.091,.28,.078);
+      egg(sleeve,base,0,.129,0,.092,.084,.092);
+      if(glasses)for(let j=0;j<9;j++)panel(sleeve,0xa6b0c1,.093,.08,.273,j*TAU/9,.204,0);
+      else if(scarf)for(let j=0;j<3;j++)cyl(sleeve,ink,0,.103-j*.096,0,.093-j*.0046,.032);
+      cyl(sleeve,glasses?white:scarf?0xdf5883:0x47caba,0,-.125,0,.087,.051);
+      egg(arm,skin,s*.127,-.276,.031,.083,.101,.093)
+    }
+    egg(coat,skin,0,1.225,.03,.373,.358,.357,36);
+    for(const s of [-1,1]){
+      egg(coat,0x100f18,s*.144,1.226,.362,.04,.06,.027,20);
+      egg(coat,white,s*.144-.01,1.248,.386,.0125);
+      egg(coat,glasses?0xec7a68:0xde624f,s*.218,1.145,.309,.048,.021,.017).rotation.y=s*.57;
+      curve(coat,ink,.015,[[.084*s,1.337,.364],[.141*s,1.361,.348],[.199*s,1.344,.321]]);
+      if(glasses){
+        ring(coat,0x392538,.155*s,1.222,.395,.121,.013,false);
+        curve(coat,0x392538,.011,[[.274*s,1.233,.394],[.313*s,1.236,.336],[.346*s,1.248,.217]])
+      }
+    }
+    if(glasses)curve(coat,0x392538,.013,[[-.036,1.232,.397],[0,1.241,.403],[.036,1.232,.397]]);
+    if(scarf){
+      curve(coat,0x993e42,glasses?.009:.013,[[-.063,1.121,.371],[0,1.106,.372],[.063,1.121,.371]]);
+      egg(coat,glasses?0xd56965:0xc25755,0,1.094,.368,.054,glasses?.021:.014,.013);
+      // Soft hood, tucked face opening, a wrap under the chin and a loose end.
+      egg(coat,cloth,0,1.24,-.073,.454,.465,.436,32);
+      egg(coat,cloth,0,.991,-.211,.385,.415,.217,24);
+      for(const s of [-1,1]){
+        egg(coat,cloth,.345*s,1.223,.077,.116,.316,.165,24).rotation.z=s*.078;
+        curve(coat,cloth,.07,[[0,1.58,.196],[s*.213,1.532,.167],[s*.347,1.396,.137],[s*.387,1.184,.125],[s*.331,1.011,.134],[s*.197,.92,.177],[0,.895,.206]]);
+      }
+      ring(coat,fold,0,1.217,.249,.316,.042,false).scale.y=.309;
+      const wrap=ring(coat,cloth,0,.904,.004,.266,.09);wrap.rotation.y=glasses?.22:-.22;
+      const drape=glasses?1:-1;
+      egg(coat,cloth,drape*.155,.81,.173,.103,.235,.065).rotation.z=-drape*.4;
+      curve(coat,fold,.022,[[-drape*.275,.935,.123],[0,.844,.279],[drape*.162,.757,.245],[drape*.203,.651,.206]]);
+      egg(coat,glasses?gold:0xffc7ca,drape*.188,.871,.254,.032,.032,.021)
+    }else{
+      const hair=0x512438;
+      egg(coat,hair,0,1.332,-.085,.42,.38,.377);
+      for(let i=-3;i<=3;i++){
+        const x=i*.099,y=1.532-.017*i*i;
+        egg(coat,hair,x,y,.237-.014*i*i,.151,.147,.135).rotation.z=-.44;
+        egg(coat,i%2?0x83372c:0x672a2d,x+.034,y+.075,.26-.014*i*i,.123,.097,.107).rotation.z=-.5
+      }
+      for(const s of [-1,1])egg(coat,skin,s*.357,1.222,.01,.068,.086,.051);
+      curve(coat,brown,.015,[[-.076,1.136,.37],[0,1.104,.371],[.071,1.123,.369]]);
+      curve(coat,0x85383a,.012,[[-.156,.867,.159],[0,.719,.239],[.156,.867,.159]]);
+      egg(coat,gold,0,.716,.247,.042,.055,.021)
+    }
+    return {rig,coat,legs,arms}
+  }
+  // Taner's stubble is part of the albedo, so it never changes the jaw silhouette.
+  function tanerSkin() {
+    const key='taner-skin';
+    if(mats.has(key))return mats.get(key);
+    const c=document.createElement('canvas');c.width=768;c.height=384;
+    const ctx=c.getContext('2d'),pixels=ctx.createImageData(c.width,c.height);
+    const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+    let seed=557;
+    for(let j=0;j<c.height;j++){
+      const lat=(j+.5)*Math.PI/c.height,y=cos(lat),rad=sin(lat);
+      for(let i=0;i<c.width;i++){
+        const lng=TAU*(i+.5)/c.width,x=abs(rad*cos(lng)),z=rad*sin(lng);
+        const fade=smooth((.76-z)*2.5);
+        const jaw=smooth((-y-.47+.37*fade)/.36)*smooth((.13-y)*4);
+        const lip=Math.exp(-(((x-.145)/.124)**2+((y+.279+.19*x)/.054)**2))*smooth(z);
+        const chin=Math.exp(-((x/.36)**2+((y+.62)/.21)**2))*smooth(z);
+        seed=seed*16807%2147483647;
+        const grain=seed/2147483647;
+        const tint=(.2*jaw+.158*lip+.066*chin)*(.87+.26*grain+(grain>.947?.53:0));
+        const k=(j*c.width+i)*4;
+        pixels.data[k]=245-tint*149;pixels.data[k+1]=173-tint*102;
+        pixels.data[k+2]=132-tint*65;pixels.data[k+3]=255
+      }
+    }
+    ctx.putImageData(pixels,0,0);
+    const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;maps.add(map);
+    const mat=new T.MeshStandardMaterial({map,roughness:.81});mats.set(key,mat);
+    return mat
+  }
+  // Smoothed, tapered locks. Each ribbon of reflected light follows its curl.
+  function lock(parent,color,points,width,tip=.08) {
+    const key='lock'+JSON.stringify([points,width,tip]);
+    return mesh(parent,geometry(key,()=>{
+      const spline=new T.CatmullRomCurve3(points.map(p=>v(...p)));
+      const g=new T.TubeGeometry(spline,36,width,14,false);
+      const a=g.attributes.position;
+      for(let i=0;i<=36;i++){
+        const u=i/36,c=spline.getPointAt(u),r=1-(1-tip)*Math.pow(u,3.7);
+        for(let j=0;j<=14;j++){
+          const k=i*15+j,p=v().fromBufferAttribute(a,k).sub(c).multiplyScalar(r).add(c);
+          a.setXYZ(k,p.x,p.y,p.z)
+        }
+      }
+      g.computeVertexNormals();return g
+    }),color,0,0,0)
+  }
+  function islandFriends(parent,index){
+    const sena=index===11,white=0xfffdf6,ink=0x211826;
+    const skin=sena?0xffc299:0xf5ad84,hair=sena?0x30202b:0x261923;
+    const jacket=sena?0x192941:0x595039,hem=sena?0x374965:0x3b342c;
+    const pants=sena?0x1b1d2b:0x3466a1,tee=sena?white:0xdb3734;
+    const rig=group(parent),coat=group(rig),arms=[],legs=[];
+    const head=group(coat,0,sena?1.277:1.266,0);
+    head.rotation.z=sena?.167:-.03;
+    if(sena)egg(head,skin,0,0,.02,.365,.37,.349,48);
+    else egg(head,tanerSkin(),0,0,.02,.377,.362,.349,64);
+    for(const s of [-1,1]){
+      egg(head,skin,.36*s,-.027,.011,.066,.079,.047,24);
+      const eye=group(head,s*(sena?.148:.144),sena?.002:-.004,.344);
+      eye.rotation.y=s*.34;
+      egg(eye,ink,0,0,0,.047,sena?.061:.059,.029,32);
+      egg(eye,sena?0x754027:0x764431,0,-.015,.017,.034,.031,.009,24);
+      egg(eye,0x160f17,0,.006,.019,.031,.038,.012,24);
+      egg(eye,white,-.014,.022,.031,.013);
+      if(sena){
+        egg(eye,0xffe6bc,.015,-.027,.027,.006);
+        lock(eye,hair,[[s*.008,.05,.003],[s*.046,.034,.002],[s*.068,.048,0]],.011);
+      }
+      if(!sena)egg(eye,0xffd9af,.015,-.023,.029,.006);
+      const brow=sena?.128:.113;
+      egg(head,hair,s*.075,brow,.343,sena?.015:.017);
+      if(sena)lock(head,hair,[[s*.075,brow,.343],[s*.142,.149,.318],[s*.203,.146,.287],[s*.242,.121,.262]],.016,.21);
+      else lock(head,hair,[[s*.075,brow,.343],[s*.133,.13,.329],[s*.191,.129,.302],[s*.237,.104,.276]],.018,.23);
+      egg(head,sena?0xf6927e:0xe98769,.222*s,-.078,.29,.05,.022,.013,20).rotation.y=s*.74;
+    }
+    egg(head,skin,0,-.053,.363,.028,.021,.018,20);
+    if(sena){
+      // A gently lifted smile with a deeper corner on one side.
+      curve(head,0xb64c53,.011,[[-.098,-.122,.339],[-.052,-.141,.341],[0,-.146,.342],[.056,-.134,.342],[.093,-.114,.341]]);
+      egg(head,0xb64c53,-.098,-.122,.339,.011);
+      egg(head,0xb64c53,.093,-.114,.341,.011);
+      egg(head,0xe67e73,0,-.154,.338,.058,.016,.009,24).rotation.z=.047;
+      egg(head,0xe88876,.104,-.114,.336,.01,.008,.006);
+      egg(head,hair,0,.058,-.118,.412,.388,.362,40);
+      egg(head,hair,0,-.268,-.225,.437,.577,.229,36);
+      for(const s of [-1,1]){
+        // Layer the back, side and face-framing waves in three distinct planes.
+        for(let j=0;j<3;j++){
+          const x=.27+j*.058;
+          lock(head,j===1?0x3c2831:hair,[[s*.15,.25,-.16],[s*x,.102,-.15],[s*(x+.038),-.16,-.145],[s*x,-.363,-.174],[s*(x+.062),-.546,-.122],[s*(x-.046),-.84+j*.046,-.173]],.133);
+        }
+        const high=s>0;
+        const line=[[-.042,.338,.143],[s*.128,high?.321:.366,.208],[s*.31,high?.195:.242,.185],[s*.385,.023,.118],[s*.349,-.161,.187],[s*.391,-.327,.164],[s*.32,-.53,.235],[s*.37,-.714,.189]];
+        lock(head,high?0x36232d:hair,line,.104);
+        lock(head,0x513039,line.map(([x,y,z],j)=>[x+s*.014,y+.026,z+.091*(1-(j/7)**3)]),.014);
+        lock(head,0x36232d,[[s*.339,.081,.069],[s*.329,-.14,.166],[s*.272,-.328,.244],[s*.311,-.502,.251],[s*.242,-.714,.257],[s*.274,-.787,.252]],.062);
+        lock(head,0x57363c,[[s*.312,-.277,.289],[s*.293,-.357,.299],[s*.326,-.505,.307],[s*.271,-.661,.287]],.008);
+        if(s<0){
+          egg(head,gold,-.348,-.146,.212,.021);
+          egg(head,white,-.348,-.186,.214,.021,.032,.021)
+        }
+      }
+    }else{
+      egg(head,hair,0,.102,-.105,.399,.35,.329,32);
+      for(const s of [-1,1]){
+        egg(head,hair,s*.341,.112,.066,.062,.15,.128,20);
+      }
+      const smile=[[-.092,-.129,.339],[-.052,-.145,.341],[0,-.152,.339],[.052,-.144,.341],[.094,-.119,.34]];
+      curve(head,0x863f37,.011,smile);
+      for(const [x,y,z] of [smile[0],smile[4]])egg(head,0x863f37,x,y,z,.011);
+      egg(head,0xd87867,0,-.162,.336,.055,.013,.008,24).rotation.z=.042;
+      lock(head,hair,[[.115,.264,.248],[.012,.258,.322],[-.071,.184,.345],[-.163,.184,.321],[-.232,.22,.288]],.068);
+      const cap=group(head,0,.255,0);cap.rotation.x=-.117;
+      egg(cap,0x794c36,0,.048,-.022,.431,.272,.401,40);
+      cyl(cap,0x80513b,0,.038,-.018,.383,.179,.433,48);
+      egg(cap,0x70422e,0,-.042,.306,.417,.046,.339,36).rotation.x=.08;
+      egg(cap,0x89563b,0,.319,-.024,.039,.031,.039);
+      for(let s of [-1,1])curve(cap,0x976850,.006,[[0,.319,-.018],[s*.213,.275,.043],[s*.329,.167,.105],[s*.374,.015,.143]]);
+      if(!mats.has('cap-letters')){
+        const label=document.createElement('canvas');label.width=512;label.height=168;
+        const ctx=label.getContext('2d');
+        ctx.textAlign='center';ctx.fillStyle='#fff5de';ctx.font='bold 102px Georgia, serif';
+        ctx.fillText('VIENNA',256,109);
+        ctx.fillRect(185,128,142,6);
+        const map=new T.CanvasTexture(label);map.colorSpace=T.SRGBColorSpace;maps.add(map);
+        mats.set('cap-letters',new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+      }
+      const logo=mesh(cap,geometry('cap-logo',()=>new T.PlaneGeometry()),mats.get('cap-letters'),0,.076,.406,.326,.107,1);
+      logo.rotation.x=-.238;
+    }
+    const width=sena?.343:.314;
+    cyl(coat,skin,0,.928,0,.112,.174);
+    cyl(coat,tee,0,.637,0,.222,.481,.284,36);
+    ring(coat,sena?0xf1eae1:0xb42c24,0,.862,0,.146,.019);
+    mesh(coat,geometry('open-coat-'+index,()=>new T.CylinderGeometry(.277,width,.524,48,1,true,.39,TAU-.78)),jacket,0,.623,0);
+    for(let s of [-1,1]){
+      const edge=group(coat,s*.11,.63,.274);edge.rotation.x=-.118;
+      box(edge,hem,0,0,0,.022,.534,.024,true);
+      box(edge,sena?0x8292a8:0xbda280,-s*.01,0,.012,.006,.51,.005);
+      box(coat,hem,s*.157,.827,.202,.122,.18,.072,true).rotation.z=-s*.52;
+      const pocket=group(coat,s*.208,.508,sena?.236:.209);
+      pocket.rotation.y=s*.728;pocket.rotation.z=s*.26;
+      box(pocket,hem,0,0,0,.033,.14,.021,true);
+      box(pocket,sena?0x91a2b5:0xa38c65,0,.066,.013,.033,.009,.006);
+      box(pocket,sena?0x91a2b5:0xa38c65,0,-.066,.013,.033,.009,.006);
+      const leg=group(rig,s*.139,.478,0);legs.push(leg);
+      cyl(leg,pants,0,-.141,0,.116,.312,.105);
+      egg(leg,white,0,-.353,.047,.121,.129,.181);
+      egg(leg,0xc8dbea,0,-.41,.055,.122,.066,.179);
+      const arm=group(coat,s*.245,.8,0);arms.push(arm);
+      const sleeve=group(arm,s*.073,-.119,0);sleeve.rotation.z=s*.431;
+      const r=sena?.137:.113;
+      egg(sleeve,jacket,0,.02,0,r,.216,r,24);
+      cyl(sleeve,hem,0,-.122,0,r*.91,.064,r*.83);
+      ring(sleeve,sena?0x71839f:0x746949,0,-.094,0,r*.899,.005);
+      egg(arm,skin,s*.127,-.276,.031,.083,.101,.093)
+    }
+    if(sena){
+      box(coat,0xb7c0cb,.1,.472,.313,.031,.08,.018,true)
+    }else{
+      box(coat,0x18457e,-.188,.704,.227,.092,.358,.067,true).rotation.z=.154;
+      box(coat,0x3286d4,-.187,.735,.252,.068,.244,.036,true).rotation.z=.154;
+      box(coat,0x17416d,0,.628,-.302,.537,.483,.235,true)
+    }
+    return {rig,coat,legs,arms}
+  }
   function character(parent,index) {
+    if(index===10||index===11)return islandFriends(parent,index);
+    if(index>=7)return tailored(parent,index);
     const [skin,hair,shirt,pants,shoe]=[
       [0xffbf8e,0x603438,0xffbd32,blue,0x173f72],
       [0xd48454,0x3e2538,0xff7586,0x643774,0xffefb7],
@@ -487,25 +750,26 @@ function world(canvas) {
     if(suit)walker.remove(suit);
     ({rig:suit,coat,legs,arms}=character(walker,index))
   }
-  // Render all seven portraits together, using the game's own meshes and GPU.
+  // Render the portraits together, using the game's own meshes and GPU.
   function gallery() {
     if(portraits)return portraits;
-    const stage=new T.Scene(),lens=new T.OrthographicCamera(-4.4,4.4,2.2,-2.2,.1,20);
+    const rows=Math.ceil(avatarNames.length/4);
+    const stage=new T.Scene(),lens=new T.OrthographicCamera(-4.4,4.4,1.1*rows,-1.1*rows,.1,20);
     stage.background=new T.Color(0xdff4ff);
     const lamp=new T.DirectionalLight(0xfff8ed,2.1);
     lamp.position.set(-3,5,6);stage.add(lamp,new T.HemisphereLight(0xfffaff,0xe1ecff,2.13));
     lens.position.z=8;
     avatarNames.forEach((_,i)=>{
       const {rig}=character(stage,i);
-      rig.position.set((i%4-1.5)*2.2,i<4?.195:-2.005,0);rig.rotation.y=i%2?-.265:.265;rig.rotation.x=.135
+      rig.position.set((i%4-1.5)*2.2,1.1*rows-2.005-2.2*Math.floor(i/4),0);rig.rotation.y=i%2?-.265:.265;rig.rotation.x=.135
     });
-    const s=Math.floor(min(224,canvas.width/4,canvas.height/2)),ratio=renderer.getPixelRatio();
-    renderer.setViewport(0,0,4*s/ratio,2*s/ratio);
+    const s=Math.floor(min(224,canvas.width/4,canvas.height/rows)),ratio=renderer.getPixelRatio();
+    renderer.setViewport(0,0,4*s/ratio,rows*s/ratio);
     try{
       renderer.render(stage,lens);
       const pic=document.createElement('canvas');pic.width=pic.height=s;
       portraits=avatarNames.map((_,i)=>{
-        pic.getContext('2d').drawImage(canvas,(i%4)*s,canvas.height-(i<4?2:1)*s,s,s,0,0,s,s);
+        pic.getContext('2d').drawImage(canvas,(i%4)*s,canvas.height-(rows-Math.floor(i/4))*s,s,s,0,0,s,s);
         return pic.toDataURL()
       })
     }finally{
@@ -1136,7 +1400,7 @@ function mount(holder,{code,name,owner=false,cloud=false}){
   // A cosmetic preference in this browser. Never changes a farm save or its version.
   const outfitKey='bakicilik.avatar.v1.'+code;
   let costume=0,draft=0;
-  try{const stored=localStorage.getItem(outfitKey);if(/^[0-6]$/.test(stored))costume=Number(stored)}catch{}
+  try{const stored=localStorage.getItem(outfitKey);if(validOutfit(stored))costume=Number(stored)}catch{}
   const root=document.createElement('dialog');
   root.className='bk';root.setAttribute('aria-label','Bakıcılık · '+name);
   const openButton=document.createElement('button');
@@ -1302,7 +1566,7 @@ function mount(holder,{code,name,owner=false,cloud=false}){
       case 'focus':choose(selected);return;
       case 'avatar':wardrobe();return;
       case 'try':
-        if(!/^[0-6]$/.test(arg))return;
+        if(!validOutfit(arg))return;
         draft=Number(arg);
         root.querySelectorAll('.bk-looks button').forEach((b,i)=>b.setAttribute('aria-pressed',i===draft));
         return;
