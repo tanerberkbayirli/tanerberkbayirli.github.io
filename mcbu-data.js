@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "29 Aralık 2026 · 10:37",
+  "updatedAt": "29 Aralık 2026 · 11:52",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 35
+    "events": 37
   },
   "events": [
     {
@@ -488,6 +488,32 @@ window.MCBU_DATA = {
       "location": "GSB 75. Yıl Gençlik Merkezi Salonu, Yunusemre",
       "details": "9 tur yıldırım satranç, 3 dakika + hamle başına 2 saniye. Başvurular 4 Ocak saat 13:00'te açılıyor; son başvuru 16 Ocak saat 13:00. Açık kategori (2020 ve öncesinde doğanlar); T.C. vatandaşlığı, FIDE'de TUR kaydı ve 2026–2027 sezonu vizeli TSF lisansı gerekiyor. Kayıt kontrolü 08:30–09:30. Kesin bitiş saati duyurulmadı.",
       "postUrl": "https://manisa.tsf.org.tr/turnuvalar/turnuva-haberleri/1311-yldrm-satranc-manisa-il-birinciligi"
+    },
+    {
+      "id": "betalks-manisa-lucky-duck-2026-12-29",
+      "title": "BeTalks Manisa — Social Speaking Club (Lucky Duck)",
+      "club": "@betalksmanisa",
+      "kind": "timed",
+      "badge": "Speaking Club",
+      "dateText": "29 Aralık 2026, Salı · 20:00",
+      "startIso": "2026-12-29T20:00:00+03:00",
+      "endIso": "2026-12-29T20:00:00+03:00",
+      "location": "Lucky Duck, Prime AVM, Manisa",
+      "details": "İngilizce sosyal konuşma buluşması. Organizatör ilk katılımın ücretsiz olduğunu duyurdu; yer ayırtılması isteniyor. Bitiş saati duyurulmadı.",
+      "postUrl": "https://www.instagram.com/betalksmanisa/p/Dhfe-YpKUeT/"
+    },
+    {
+      "id": "betalks-manisa-luuq-2027-01-02",
+      "title": "BeTalks Manisa — Social Speaking Club (Luuq Coffee)",
+      "club": "@betalksmanisa",
+      "kind": "timed",
+      "badge": "Speaking Club",
+      "dateText": "2 Ocak 2027, Cumartesi · 20:00",
+      "startIso": "2027-01-02T20:00:00+03:00",
+      "endIso": "2027-01-02T20:00:00+03:00",
+      "location": "Luuq Coffee, Bozköy, Manisa",
+      "details": "İngilizce sosyal konuşma buluşması. Organizatör ilk katılımın ücretsiz olduğunu duyurdu; yer ayırtılması isteniyor. Bitiş saati duyurulmadı.",
+      "postUrl": "https://www.instagram.com/betalksmanisa/p/Dhfe-YpKUeT/"
     }
   ],
   "accounts": [
