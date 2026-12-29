@@ -446,7 +446,8 @@ window.MCBU_DATA = {
       "endIso": "2027-01-21T14:00:00+03:00",
       "location": "Neşe Gülersoy Kütüphanesi, Ferdi Zeyrek Millet Çarşısı, 1. Kat, Yunusemre",
       "details": "Khaled Hosseini'nin Uçurtma Avcısı romanı üzerine ortak okuma ve sohbet; tüm kitapseverler davetli. Bilgi ve kayıt: 444 62 09. Bitiş saati ve ücret duyurulmamıştır.",
-      "postUrl": "https://www.instagram.com/p/DhSaGEfIToC/"
+      "postUrl": "https://www.instagram.com/p/DhSaGEfIToC/",
+      "scope": "manisa"
     },
     {
       "id": "tsf-manisa-turkiye-kupasi-2027",
@@ -461,7 +462,8 @@ window.MCBU_DATA = {
       "details": "7 tur standart satranç, 45 dakika + hamle başına 30 saniye. Son başvuru: 1 Ocak 2027 saat 13:00. Açık kategori (2020 ve öncesinde doğanlar); T.C. vatandaşlığı, FIDE'de TUR kaydı ve 2026–2027 sezonu vizeli TSF lisansı gerekiyor. Kayıt kontrolü 08:30–09:30. Kesin bitiş saati duyurulmadı.",
       "postUrl": "https://manisa.tsf.org.tr/turnuvalar/turnuva-haberleri/1308-tuerkiye-kupasi-satranc-manisa-il-birinciligi",
       "actionUrl": "https://manisa.tsf.org.tr/turnuva-kayt?layout=girisform&tid=1137",
-      "actionLabel": "Kayıt Formu"
+      "actionLabel": "Kayıt Formu",
+      "scope": "manisa"
     },
     {
       "id": "tsf-manisa-hizli-satranc-2027",
@@ -474,7 +476,8 @@ window.MCBU_DATA = {
       "endIso": "2027-01-16T23:59:00+03:00",
       "location": "GSB 75. Yıl Gençlik Merkezi Salonu, Yunusemre",
       "details": "7 tur hızlı satranç, 10 dakika + hamle başına 5 saniye. Başvurular 4 Ocak saat 13:00'te açılıyor; son başvuru 15 Ocak saat 13:00. Açık kategori (2020 ve öncesinde doğanlar); T.C. vatandaşlığı, FIDE'de TUR kaydı ve 2026–2027 sezonu vizeli TSF lisansı gerekiyor. Kayıt kontrolü 08:30–09:30. Kesin bitiş saati duyurulmadı.",
-      "postUrl": "https://manisa.tsf.org.tr/turnuvalar/turnuva-haberleri/1310-hzla-satranc-manisa-il-birinciligi"
+      "postUrl": "https://manisa.tsf.org.tr/turnuvalar/turnuva-haberleri/1310-hzla-satranc-manisa-il-birinciligi",
+      "scope": "manisa"
     },
     {
       "id": "tsf-manisa-yildirim-satranc-2027",
@@ -487,7 +490,8 @@ window.MCBU_DATA = {
       "endIso": "2027-01-17T23:59:00+03:00",
       "location": "GSB 75. Yıl Gençlik Merkezi Salonu, Yunusemre",
       "details": "9 tur yıldırım satranç, 3 dakika + hamle başına 2 saniye. Başvurular 4 Ocak saat 13:00'te açılıyor; son başvuru 16 Ocak saat 13:00. Açık kategori (2020 ve öncesinde doğanlar); T.C. vatandaşlığı, FIDE'de TUR kaydı ve 2026–2027 sezonu vizeli TSF lisansı gerekiyor. Kayıt kontrolü 08:30–09:30. Kesin bitiş saati duyurulmadı.",
-      "postUrl": "https://manisa.tsf.org.tr/turnuvalar/turnuva-haberleri/1311-yldrm-satranc-manisa-il-birinciligi"
+      "postUrl": "https://manisa.tsf.org.tr/turnuvalar/turnuva-haberleri/1311-yldrm-satranc-manisa-il-birinciligi",
+      "scope": "manisa"
     },
     {
       "id": "betalks-manisa-lucky-duck-2026-12-29",
@@ -500,7 +504,8 @@ window.MCBU_DATA = {
       "endIso": "2026-12-29T20:00:00+03:00",
       "location": "Lucky Duck, Prime AVM, Manisa",
       "details": "İngilizce sosyal konuşma buluşması. Organizatör ilk katılımın ücretsiz olduğunu duyurdu; yer ayırtılması isteniyor. Bitiş saati duyurulmadı.",
-      "postUrl": "https://www.instagram.com/betalksmanisa/p/Dhfe-YpKUeT/"
+      "postUrl": "https://www.instagram.com/betalksmanisa/p/Dhfe-YpKUeT/",
+      "scope": "manisa"
     },
     {
       "id": "betalks-manisa-luuq-2027-01-02",
@@ -513,7 +518,8 @@ window.MCBU_DATA = {
       "endIso": "2027-01-02T20:00:00+03:00",
       "location": "Luuq Coffee, Bozköy, Manisa",
       "details": "İngilizce sosyal konuşma buluşması. Organizatör ilk katılımın ücretsiz olduğunu duyurdu; yer ayırtılması isteniyor. Bitiş saati duyurulmadı.",
-      "postUrl": "https://www.instagram.com/betalksmanisa/p/Dhfe-YpKUeT/"
+      "postUrl": "https://www.instagram.com/betalksmanisa/p/Dhfe-YpKUeT/",
+      "scope": "manisa"
     }
   ],
   "accounts": [
