@@ -306,6 +306,27 @@
       color: var(--ink);
     }
 
+    .event-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .scope-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-tech);
+      font-size: 0.67rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid rgba(0, 82, 255, 0.22);
+      border-radius: 999px;
+      background: rgba(0, 82, 255, 0.08);
+      color: #0044c7;
+    }
+
     .status-tag {
       font-family: var(--font-tech);
       font-size: 0.74rem;
@@ -780,7 +801,7 @@
         const filtered = data.events.filter((ev) => {
           if (activeFilter !== "all" && ev.kind !== activeFilter) return false;
           if (!q) return true;
-          const hay = `${ev.title} ${ev.club} ${ev.location} ${ev.details} ${ev.dateText}`.toLowerCase();
+          const hay = `${ev.title} ${ev.club} ${ev.location} ${ev.details} ${ev.dateText} ${ev.scope === "manisa" ? "Manisa" : ""}`.toLowerCase();
           return hay.includes(q);
         });
 
@@ -803,7 +824,10 @@
           return `
             <article class="event-card">
               <div class="event-top">
-                <span class="badge">${escapeHtml(ev.badge)}</span>
+                <div class="event-badges">
+                  <span class="badge">${escapeHtml(ev.badge)}</span>
+                  ${ev.scope === "manisa" ? '<span class="scope-badge" title="MCBÜ dışındaki genel Manisa etkinliği">Manisa</span>' : ""}
+                </div>
                 <span class="status-tag ${rel.soon ? "is-soon" : ""}">${escapeHtml(rel.text)}</span>
               </div>
               <h2 class="event-title">${escapeHtml(ev.title)}</h2>
