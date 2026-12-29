@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "29 Aralık 2026 · 23:51",
+  "updatedAt": "30 Aralık 2026 · 01:20",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 39
+    "events": 40
   },
   "events": [
     {
@@ -173,6 +173,19 @@ window.MCBU_DATA = {
       "location": "MCBÜ Sinema Salonu",
       "details": "Şef: Öğr. Gör. Dr. Murat Birer yönetiminde GSF Müzik Bölümü dönem sonu konseri.",
       "postUrl": "https://www.mcbu.edu.tr/Etkinlik/buselik-fasli"
+    },
+    {
+      "id": "sosyoloji-satir-arasi-kolaj",
+      "title": "Satır Arası: Toplumsal İzler ve Kolaj Atölyesi",
+      "club": "@mcbusosyolojikulubu",
+      "kind": "timed",
+      "badge": "Atölye",
+      "dateText": "30 Aralık 2026, Çarşamba · 16:00",
+      "startIso": "2026-12-30T16:00:00+03:00",
+      "endIso": null,
+      "location": "Öğrenci Merkezi",
+      "details": "Kitap ayracı tasarlama, renklendirme ve süsleme; ardından meme bilme yarışması. Malzemeleri kulüp sağlayacak. Kontenjan sınırlı; Instagram üzerinden ad soyad ile başvuru.",
+      "postUrl": "https://www.instagram.com/mcbusosyolojikulubu/p/DhiYWd4KR3G/"
     },
     {
       "id": "kst-o-ses",
