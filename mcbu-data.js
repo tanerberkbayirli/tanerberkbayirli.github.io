@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "29 Aralık 2026 · 14:49",
+  "updatedAt": "29 Aralık 2026 · 17:51",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 37
+    "events": 39
   },
   "events": [
     {
@@ -520,6 +520,34 @@ window.MCBU_DATA = {
       "details": "İngilizce sosyal konuşma buluşması. Organizatör ilk katılımın ücretsiz olduğunu duyurdu; yer ayırtılması isteniyor. Bitiş saati duyurulmadı.",
       "postUrl": "https://www.instagram.com/betalksmanisa/p/Dhfe-YpKUeT/",
       "scope": "manisa"
+    },
+    {
+      "id": "mcbu-tip-kaotik-dunyada-yasamak",
+      "title": "Kaotik ve Öngörülemeyen Bir Dünyada Yaşamak",
+      "club": "MCBÜ Tıp Fakültesi · Göğüs Hastalıkları AD",
+      "kind": "timed",
+      "badge": "Seminer · Resmî",
+      "dateText": "30 Aralık 2026, Çarşamba · 13:00",
+      "startIso": "2026-12-30T13:00:00+03:00",
+      "endIso": "2026-12-30T13:00:00+03:00",
+      "location": "Başhekimlik Toplantı Salonu",
+      "details": "Sürekli Mesleksel Gelişim Seminerleri kapsamında Prof. Dr. Yavuz Havlucu'nun semineri. Katılım koşulları ve bitiş saati duyurulmamıştır.",
+      "postUrl": "https://www.instagram.com/mcbu.tipfakultesi/p/DhhnpC9oSzy/"
+    },
+    {
+      "id": "udham-2053-fikir-yarismasi-2027",
+      "title": "6. Ulaşan ve Erişen Türkiye 2053 — Üniversiteler Arası Ar-Ge Fikir Yarışması",
+      "club": "UDHAM Başkanlığı · @mcbu1992",
+      "kind": "open",
+      "badge": "Yarışma · Lisans öğrencileri",
+      "dateText": "Son Başvuru: 31 Mart 2027",
+      "startIso": "2027-03-31T23:59:00+03:00",
+      "endIso": "2027-03-31T23:59:00+03:00",
+      "location": "Çevrim içi başvuru",
+      "details": "Ulaştırma ve haberleşme alanlarında yenilikçi fikir yarışması. Türkiye'deki üniversitelerde örgün lisans eğitimi gören öğrenciler bireysel veya ekiple başvurabilir. Başvuru saati MCBÜ duyurusunda belirtilmemiştir.",
+      "postUrl": "https://www.instagram.com/mcbu1992/p/DhiITXSsTMd/",
+      "actionUrl": "https://fikiryarismasi.uab.gov.tr/",
+      "actionLabel": "Başvuru ve Koşullar"
     }
   ],
   "accounts": [
