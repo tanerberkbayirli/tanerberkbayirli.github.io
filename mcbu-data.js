@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "29 Aralık 2026 · 08:50",
+  "updatedAt": "29 Aralık 2026 · 09:11",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 31
+    "events": 32
   },
   "events": [
     {
@@ -434,6 +434,19 @@ window.MCBU_DATA = {
       "location": "Çevrim içi (Google Meet)",
       "details": "Dr. Ertan İskender ile Kanada'da doktorluk, sınavlar, çalışma koşulları ve günlük yaşam. Tıp Öğrencileri Birliği gönüllülerine duyurulmuştur. WhatsApp grup bağlantısı kulübün hikâyesinde paylaşılmıştır; bitiş saati duyurulmamıştır.",
       "postUrl": "https://www.instagram.com/celalbayar.tob/p/DhgFaxNogFL/"
+    },
+    {
+      "id": "yunusemre-kitap-ucurtma-avcisi-2027",
+      "title": "Kitap Okuma Kulübü: Uçurtma Avcısı",
+      "club": "Yunusemre Belediyesi · @yunusemrebld",
+      "kind": "timed",
+      "badge": "Kitap sohbeti",
+      "dateText": "21 Ocak 2027, Perşembe · 14:00",
+      "startIso": "2027-01-21T14:00:00+03:00",
+      "endIso": "2027-01-21T14:00:00+03:00",
+      "location": "Neşe Gülersoy Kütüphanesi, Ferdi Zeyrek Millet Çarşısı, 1. Kat, Yunusemre",
+      "details": "Khaled Hosseini'nin Uçurtma Avcısı romanı üzerine ortak okuma ve sohbet; tüm kitapseverler davetli. Bilgi ve kayıt: 444 62 09. Bitiş saati ve ücret duyurulmamıştır.",
+      "postUrl": "https://www.instagram.com/p/DhSaGEfIToC/"
     }
   ],
   "accounts": [
