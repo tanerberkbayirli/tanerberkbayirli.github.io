@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "29 Aralık 2026 · 09:11",
+  "updatedAt": "29 Aralık 2026 · 10:37",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 32
+    "events": 35
   },
   "events": [
     {
@@ -447,6 +447,47 @@ window.MCBU_DATA = {
       "location": "Neşe Gülersoy Kütüphanesi, Ferdi Zeyrek Millet Çarşısı, 1. Kat, Yunusemre",
       "details": "Khaled Hosseini'nin Uçurtma Avcısı romanı üzerine ortak okuma ve sohbet; tüm kitapseverler davetli. Bilgi ve kayıt: 444 62 09. Bitiş saati ve ücret duyurulmamıştır.",
       "postUrl": "https://www.instagram.com/p/DhSaGEfIToC/"
+    },
+    {
+      "id": "tsf-manisa-turkiye-kupasi-2027",
+      "title": "Türkiye Kupası Satranç Manisa İl Birinciliği",
+      "club": "Manisa Gençlik ve Spor İl Müdürlüğü · TSF Manisa İl Temsilciliği",
+      "kind": "timed",
+      "badge": "Satranç · Lisans gerekli",
+      "dateText": "2–3 Ocak 2027, Cumartesi–Pazar · İlk tur 10:00",
+      "startIso": "2027-01-02T10:00:00+03:00",
+      "endIso": "2027-01-03T23:59:00+03:00",
+      "location": "GSB 75. Yıl Gençlik Merkezi Salonu, Yunusemre",
+      "details": "7 tur standart satranç, 45 dakika + hamle başına 30 saniye. Son başvuru: 1 Ocak 2027 saat 13:00. Açık kategori (2020 ve öncesinde doğanlar); T.C. vatandaşlığı, FIDE'de TUR kaydı ve 2026–2027 sezonu vizeli TSF lisansı gerekiyor. Kayıt kontrolü 08:30–09:30. Kesin bitiş saati duyurulmadı.",
+      "postUrl": "https://manisa.tsf.org.tr/turnuvalar/turnuva-haberleri/1308-tuerkiye-kupasi-satranc-manisa-il-birinciligi",
+      "actionUrl": "https://manisa.tsf.org.tr/turnuva-kayt?layout=girisform&tid=1137",
+      "actionLabel": "Kayıt Formu"
+    },
+    {
+      "id": "tsf-manisa-hizli-satranc-2027",
+      "title": "Hızlı Satranç Manisa İl Birinciliği",
+      "club": "Manisa Gençlik ve Spor İl Müdürlüğü · TSF Manisa İl Temsilciliği",
+      "kind": "timed",
+      "badge": "Satranç · Lisans gerekli",
+      "dateText": "16 Ocak 2027, Cumartesi · İlk tur 10:00",
+      "startIso": "2027-01-16T10:00:00+03:00",
+      "endIso": "2027-01-16T23:59:00+03:00",
+      "location": "GSB 75. Yıl Gençlik Merkezi Salonu, Yunusemre",
+      "details": "7 tur hızlı satranç, 10 dakika + hamle başına 5 saniye. Başvurular 4 Ocak saat 13:00'te açılıyor; son başvuru 15 Ocak saat 13:00. Açık kategori (2020 ve öncesinde doğanlar); T.C. vatandaşlığı, FIDE'de TUR kaydı ve 2026–2027 sezonu vizeli TSF lisansı gerekiyor. Kayıt kontrolü 08:30–09:30. Kesin bitiş saati duyurulmadı.",
+      "postUrl": "https://manisa.tsf.org.tr/turnuvalar/turnuva-haberleri/1310-hzla-satranc-manisa-il-birinciligi"
+    },
+    {
+      "id": "tsf-manisa-yildirim-satranc-2027",
+      "title": "Yıldırım Satranç Manisa İl Birinciliği",
+      "club": "Manisa Gençlik ve Spor İl Müdürlüğü · TSF Manisa İl Temsilciliği",
+      "kind": "timed",
+      "badge": "Satranç · Lisans gerekli",
+      "dateText": "17 Ocak 2027, Pazar · İlk tur 10:00",
+      "startIso": "2027-01-17T10:00:00+03:00",
+      "endIso": "2027-01-17T23:59:00+03:00",
+      "location": "GSB 75. Yıl Gençlik Merkezi Salonu, Yunusemre",
+      "details": "9 tur yıldırım satranç, 3 dakika + hamle başına 2 saniye. Başvurular 4 Ocak saat 13:00'te açılıyor; son başvuru 16 Ocak saat 13:00. Açık kategori (2020 ve öncesinde doğanlar); T.C. vatandaşlığı, FIDE'de TUR kaydı ve 2026–2027 sezonu vizeli TSF lisansı gerekiyor. Kayıt kontrolü 08:30–09:30. Kesin bitiş saati duyurulmadı.",
+      "postUrl": "https://manisa.tsf.org.tr/turnuvalar/turnuva-haberleri/1311-yldrm-satranc-manisa-il-birinciligi"
     }
   ],
   "accounts": [
