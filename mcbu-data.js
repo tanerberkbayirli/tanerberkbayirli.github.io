@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "30 Aralık 2026 · 05:50",
+  "updatedAt": "30 Aralık 2026 · 07:20",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 40
+    "events": 42
   },
   "events": [
     {
@@ -561,6 +561,34 @@ window.MCBU_DATA = {
       "postUrl": "https://www.instagram.com/mcbu1992/p/DhiITXSsTMd/",
       "actionUrl": "https://fikiryarismasi.uab.gov.tr/",
       "actionLabel": "Başvuru ve Koşullar"
+    },
+    {
+      "id": "manisa-ulupark-yeni-yil-panayiri-2026",
+      "title": "Manisa Yeni Yıl Panayırı — Son Gün",
+      "club": "Manisa Büyükşehir Belediyesi",
+      "kind": "timed",
+      "badge": "Festival",
+      "dateText": "30 Aralık 2026, Çarşamba · 11:00 – 23:00",
+      "startIso": "2026-12-30T11:00:00+03:00",
+      "endIso": "2026-12-30T23:00:00+03:00",
+      "location": "Ulupark, Manisa",
+      "details": "25–30 Aralık panayırının son günü. Konserler, sahne gösterileri, hediyelik eşya ve sokak lezzetleri stantları; halka açık.",
+      "postUrl": "https://www.instagram.com/manisabsb/p/DhDWkY0EWpi/",
+      "scope": "manisa"
+    },
+    {
+      "id": "sehzadeler-tsm-yeni-yil-konseri-2027",
+      "title": "Şehzadeler Belediyesi Türk Sanat Müziği Korosu Konseri",
+      "club": "Şehzadeler Belediyesi",
+      "kind": "timed",
+      "badge": "Konser",
+      "dateText": "3 Ocak 2027, Pazar · 20:00",
+      "startIso": "2027-01-03T20:00:00+03:00",
+      "endIso": null,
+      "location": "Ferdi Zeyrek Millet Çarşısı, Manisa",
+      "details": "Ücretsiz konser. 19:15’te Hükümet Konağı, Cafe Sera ve Murat Germen İlkokulu önlerinden servis kalkacak; konser sonrasında dönüş de sağlanacak.",
+      "postUrl": "https://www.sehzadeler.bel.tr/tr/Haberler/Detay/3896",
+      "scope": "manisa"
     }
   ],
   "accounts": [
