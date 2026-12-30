@@ -544,7 +544,17 @@ function world(canvas) {
       cyl(sleeve,glasses?white:scarf?0xdf5883:0x47caba,0,-.125,0,.087,.051);
       egg(arm,skin,s*.127,-.276,.031,.083,.101,.093)
     }
-    egg(coat,skin,0,1.225,.03,.373,.358,.357,36);
+    const head = egg(coat,skin,0,1.225,.03,.373,.358,.357,36);
+    if(index===8){
+      const key='betul-face';
+      if(!mats.has(key)){
+        const face=paint(skin).clone();
+        face.emissive.copy(face.color);
+        face.emissiveIntensity=.20;
+        mats.set(key,face);
+      }
+      head.material=mats.get(key);
+    }
     for(const s of [-1,1]){
       egg(coat,0x100f18,s*.144,1.226,.362,.04,.06,.027,20);
       egg(coat,white,s*.144-.01,1.248,.386,.0125);
