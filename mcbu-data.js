@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "30 Aralık 2026 · 10:20",
+  "updatedAt": "30 Aralık 2026 · 13:21",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 45
+    "events": 46
   },
   "events": [
     {
@@ -637,6 +637,21 @@ window.MCBU_DATA = {
       "actionUrl": "https://biletinial.com/tr-tr/tiyatro/mizojini-kuller-ve-hatiralar-manisa-bb?cinemaId=3660",
       "actionLabel": "Seans ve Biletler",
       "scope": "manisa"
+    },
+    {
+      "id": "mcbu-unides-8-donem-2027",
+      "title": "ÜNİDES 8. Dönem — Öğrenci Toplulukları Proje Desteği",
+      "club": "Gençlik ve Spor Bakanlığı · @mcbu1992",
+      "kind": "open",
+      "badge": "Proje Desteği · Kulüpler",
+      "dateText": "Son Başvuru: 11 Şubat 2027",
+      "startIso": "2027-02-11T23:59:00+03:00",
+      "endIso": "2027-02-11T23:59:00+03:00",
+      "location": "Çevrim içi başvuru",
+      "details": "Üniversitenin onaylı öğrenci kulüpleri ve toplulukları adına proje koordinatörü başvurabilir. Yerel projelere 85.000 TL, ulusal projelere 135.000 TL’ye kadar ayni destek (KDV hariç). Topluluk başına bir proje; uygulama 22 Mart–30 Ağustos 2027. Başvuru saati duyuruda belirtilmemiştir.",
+      "postUrl": "https://www.instagram.com/mcbu1992/p/DhkQHcVM0Ej/",
+      "actionUrl": "https://genclikhizmetleri.gov.tr/hizmetlerimiz/genclik-projeleri-destek-programi-6/unides/",
+      "actionLabel": "Başvuru ve Koşullar"
     }
   ],
   "accounts": [
