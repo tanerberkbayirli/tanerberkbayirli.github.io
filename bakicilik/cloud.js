@@ -28,7 +28,8 @@ class SharedStore {
     this.key=publishableKey
   }
   async call(action,code,token=null,{name=null,state=null,revision=null,request=null}={}){
-    if(!validCode(code)||state&&state.farmCode!==code)throw Error('Çiftlik kodu eşleşmiyor.');
+    const social=['send','open','leave','presence'].includes(action);
+    if(!validCode(code)||state&&!social&&action!=='care'&&state.farmCode!==code)throw Error('Çiftlik kodu eşleşmiyor.');
     const body=JSON.stringify({p_action:action,p_code:code,p_token:token,p_name:name,p_state:state,p_revision:revision,p_request:request});
     const timeout=new AbortController(),timer=setTimeout(()=>timeout.abort(),9500);
     let value;
@@ -41,10 +42,14 @@ class SharedStore {
       throw Object.assign(Error('Sunucuya ulaşılamadı. Bağlantını kontrol edip yeniden dene.'),{kind:'network'})
     }finally{clearTimeout(timer)}
     if(value?.error){
-      const messages={occupied:'Kod kullanımda.',invalid:'Bu kayıt doğrulanamadı.',conflict:'Çiftlik başka bir cihazda değişti.',denied:'Sahiplik doğrulanamadı.',missing:'Bu kodla kayıtlı çiftlik bulunamadı.'};
+      const messages={full:'Kutuda yer açmak için önce hediye açın.',expired:'Bekleme süresi doldu.',occupied:'Kod kullanımda.',invalid:'Bu kayıt doğrulanamadı.',conflict:'Çiftlik başka bir cihazda değişti.',denied:'Sahiplik doğrulanamadı.',missing:'Bu kodla kayıtlı çiftlik bulunamadı.'};
       throw Object.assign(Error(messages[value.error]||'İşlem tamamlanamadı.'),{kind:value.error})
     }
     if(value?.code!==code||!Number.isSafeInteger(value.revision)||value.revision<0)throw Error('Kayıt kodu veya sürümü hatalı.');
+    if(social){
+      if(!Array.isArray(value.peers)||!Array.isArray(value.letters))throw Error('Oda doğrulanamadı.');
+      return value
+    }
     if(action==='read'&&value.unchanged&&value.revision===revision)return null;
     if(typeof value.name!=='string'||!validName(value.name)||typeof value.owner!=='boolean')throw Error('Çiftlik bilgisi okunamadı.');
     if(value.state!==null){
@@ -52,7 +57,7 @@ class SharedStore {
       if(!checked.valid||checked.state.farmCode!==code)throw Error('Kayıt doğrulanamadı. Eski kayıt korunuyor.');
       value.state=checked.state
     }
-    if(request&&(!value.owner||value.receipt!==request||value.revision!==revision+1||!value.state))throw Error('Kayıt onayı alınamadı.');
+    if(request&&(value.receipt!==request||!value.state||(action==='care'?value.revision<=revision:!value.owner||value.revision!==revision+1)))throw Error('Kayıt onayı alınamadı.');
     return value
   }
   async change(action,code,token,options){
@@ -61,6 +66,7 @@ class SharedStore {
     catch(err){
       if(err.kind!=='network')throw err;
       // The write may have committed before the connection failed.
+      if(action==='care')return this.call(action,code,token,args);
       const latest=await this.call('read',code,token);
       if(latest?.owner&&latest.receipt===args.request&&latest.revision===args.revision+1&&latest.state)return latest;
       throw err
@@ -78,10 +84,66 @@ class SharedStore {
   }
   session(farm,token,onChange){
     const code=farm.code,db=this;
-    let revision=farm.revision,sequence=0;
+    const scope=db.prefix+'.'+code;
+    const playerKey=scope+'.actor';
+    let player=localStorage.getItem(playerKey);
+    if(!/^[a-f0-9-]{36}$/.test(player)){player=crypto.randomUUID();localStorage.setItem(playerKey,player)}
+    // One persistent record per care. No ownership credential, farm snapshot
+    // or point delta is ever placed in the queue. Keep the original receipt
+    // through a lost response, a reload and a retry in a different tab.
+    const out=scope+'.care.'+player+'.';
+    let generation=farm.generation,serial=0;
+    const queue=()=>{
+      const active=[];
+      for(const key of Object.keys(localStorage)){
+        if(!key.startsWith(out))continue;
+        const raw=localStorage.getItem(key);
+        if(raw===null)continue;
+        let row;
+        try{row=JSON.parse(raw)}catch{row=null}
+        if(!row||key!==out+row.request||row.code!==code||row.player!==player||
+           typeof row.animal!=='string'||!Number.isSafeInteger(row.revision)||
+           !['feed','play','clean','rest','pet'].includes(row.action)||
+           !Number.isFinite(Date.parse(row.at))||!Number.isSafeInteger(row.order)||
+           !/^[0-9a-f-]{36}$/.test(row.request))throw Object.assign(Error('Bekleyen kayıt doğrulanamadı.'),{kind:'queue'});
+        active.push(row)
+      }
+      return active.sort((a,b)=>a.order-b.order||a.request.localeCompare(b.request))
+    };
+    const locked=fn=>navigator.locks?navigator.locks.request(out,fn):fn();
+    const finish=async(row,delayed)=>{
+      const {request,animal,action,at}=row;
+      if(row.owner!==!!token||(!token&&(!team||row.generation!==generation))||
+          Date.now()-Date.parse(at)>7*86400000){
+        localStorage.removeItem(out+request);
+        return {skipped:true}
+      }
+      try{
+        const saved=await db.call('care',code,token,{revision:row.revision,request,
+          state:{animal,action,player,generation:row.generation,at,delayed}});
+        if(saved.revision<revision)throw Error('Eski yanıt.');
+        const next=apply(saved);localStorage.removeItem(out+request);
+        return {ok:true,state:next,duo:saved.duo,earned:saved.earned||0,repeat:saved.repeat}
+      }catch(err){
+        if(['denied','expired','invalid'].includes(err.kind)){
+          localStorage.removeItem(out+request);
+          return {skipped:true}
+        }
+        throw err
+      }
+    };
+    const room=async(action,data={},request=null)=>{
+      if(!team)throw Error('Birlikte bakım kapalı.');
+      const rev=generation;
+      const ans=await db.call(action,code,null,{request,state:{...data,generation:rev,player}});
+      if(generation!==rev||!team||ans.generation!==generation)throw Error('Oda değişti.');
+      return ans
+    };
+
+    let revision=farm.revision,sequence=0,team=farm.team===true;
     const apply=snapshot=>{
       if(!snapshot?.state||snapshot.code!==code||snapshot.revision<revision)throw Error('Geçersiz sürüm.');
-      revision=snapshot.revision;sequence++;
+      revision=snapshot.revision;generation=snapshot.generation;sequence++;team=snapshot.team===true;
       onChange(snapshot);
       return snapshot.state
     };
@@ -93,6 +155,32 @@ class SharedStore {
         return next
       },
       receive:apply,
+      get team(){return team},
+      async invite(enable){
+        return db.change(enable?'team_on':'team_off',code,token,{revision})
+      },
+      room,
+      get generation(){return generation},
+      get pending(){try{return queue().length}catch{return -1}},
+      async replay(){return locked(async()=>{
+        const row=queue()[0];return row?finish(row,true):null
+      })},
+      async care(animal,action){
+        return locked(async()=>{
+          const prior=queue();
+          if(prior.length>=48)throw Object.assign(Error('Kuyruk dolu.'),{kind:'queue'});
+          const order=Math.max(Date.now(),serial+1,(prior.at(-1)?.order||0)+1);serial=order;
+          const row={request:crypto.randomUUID(),code,animal,action,player,order,
+            owner:!!token,generation,revision,at:new Date().toISOString()};
+          try{write(out+row.request,row)}catch{throw Object.assign(Error('Cihazda yer kalmadı.'),{kind:'queue'})}
+          if(prior.length||!navigator.onLine)return {queued:true};
+          try{return await finish(row,false)}
+          catch(error){
+            if(error.kind==='network')return {queued:true};
+            throw error
+          }
+        })
+      },
       async save(next){
         const checked=BakicilikState.validate({...next,updatedAt:new Date().toISOString()});
         if(!token||!checked.valid||checked.state.farmCode!==code)throw Error('Kayıt doğrulanamadı.');
@@ -126,6 +214,7 @@ function mode(shared){
   $('copy-link').textContent=shared?'Ziyaret bağlantısını kopyala':'Yerel bağlantıyı kopyala';
   document.querySelector('footer span:last-child').textContent=shared?'Ziyaret kodu ile görüntüle, sahiplik anahtarınla yönet.':'Oyun ilerlemesi bu tarayıcıda tutulur.';
   $('key-description').textContent=shared?'Başka cihazda yönetmek için önce ziyaret kodunu aç, ardından bu anahtarı gir. Anahtarı kimseyle paylaşma.':'Anahtar, bu tarayıcıdaki çiftliğine yönetim erişimini geri verir. Silinen kaydı geri getirmez.';
+  $('recover-data').hidden=shared;
   $('migrate').hidden=shared||!online
 }
 async function listFarms(id){
@@ -148,6 +237,11 @@ async function listFarms(id){
 }
 function showFarm(farm){
   current=farm;
+  const invited=store===online&&farm.team===true;
+  $('role').textContent=ownerToken?'Çiftlik sahibi':invited?'Misafir · Birlikte bakım':'Misafir · Salt okunur';
+  $('team').hidden=!(ownerToken&&store===online&&farm.state&&farm.code.length===20);
+  $('team-about').textContent=invited?'Kodu bilenler birlikte bakım yapabilir ve hediye kutusunu görebilir. Çiftlik yönetimi sende kalır.':'Şu an ziyaretçiler yalnızca izleyebilir. Kodu bilen herkes için bakımı açabilirsin.';
+  $('team').querySelector('button').textContent=invited?'Bakım iznini kapat':'Birlikte bakımı aç';
   $('farm-name').textContent=farm.name;$('farm-code').textContent=farm.code;
   $('rename').value=farm.name;
   window.BakicilikGame?.rename?.(farm.name);
@@ -179,7 +273,7 @@ async function render(){
     if(id!==renderId)return;
     ownerToken=owns?token:null;
     showFarm(farm);
-    $('role').textContent=owns?'Çiftlik sahibi':'Misafir · Salt okunur';
+
     $('owner-panel').hidden=!owns;$('claim-panel').hidden=owns;
     $('lobby').hidden=true;$('farm-view').hidden=false;
     if(shared&&!farm.state){
@@ -227,6 +321,15 @@ $('rename-form').addEventListener('submit',event=>{
     if(id===renderId)setStatus('Çiftlik adı kaydedildi.',false)
   })
 });
+$('team').addEventListener('submit',event=>{
+  event.preventDefault();withButton(event.currentTarget,async id=>{
+    if(!session||!ownerToken||store!==online)return;
+    const enable=!current.team;
+    if(!confirm(enable?'Kodu bilen herkes bakım yapabilecek, adadaki karakterini ve hediye kutusunu görebilecek. Özel bilgi paylaşma. Birlikte bakım açılsın mı?':'Birlikte bakım duracak. Bekleyen misafir bakımları, hediyeler ve oda notları silinecek. Kapatılsın mı?'))return;
+    await session.invite(enable);
+    if(id===renderId)await render()
+  })
+});
 $('migrate').addEventListener('submit',event=>{
   event.preventDefault();withButton(event.currentTarget,async id=>{
     const code=current?.code;
@@ -247,6 +350,54 @@ $('copy-link').addEventListener('click',async()=>{
 $('reveal-key').addEventListener('click',()=>{
   const node=$('owner-key');node.hidden=!node.hidden;node.textContent=node.hidden?'':ownerToken;
   $('reveal-key').textContent=node.hidden?'Anahtarı göster':'Anahtarı gizle'
+});
+// A recovery always creates a separate local farm. It never replaces the
+// original, even if the stored source is corrupt or from a future version.
+function checkedState(value){
+  const result=BakicilikState.validate(value);
+  if(!result.valid||!validCode(result.state.farmCode)||
+    result.state.decorations.some(d=>!['tree','pool','toy','path'].includes(d.type))||
+    result.state.animals.some(a=>!['cat','seal'].includes(a.species)))throw Error('Bu yedek okunamadı. Mevcut kayıtlara dokunulmadı.');
+  return result.state
+}
+async function recoverCopy(name,source,id){
+  const state=checkedState(source);
+  if(id!==renderId||!confirm('Yedeğin ayrı bir yerel çiftlik olarak açılsın mı? Mevcut çiftliklerin korunacak.'))return;
+  const token=newToken(),farm=await local.create(name,token);
+  const saved=BakicilikState.save(farm.code,{...state,farmCode:farm.code});
+  if(!saved.ok)throw Error('Kopya kaydedilemedi. Tarayıcıda boş alanı kontrol et.');
+  remember(local,farm.code,token);
+  if(id===renderId)route(farm.code)
+}
+$('export-data').addEventListener('click',()=>{
+  if(!current||!ownerToken)return;
+  try{
+    const state=checkedState(store===local?BakicilikState.load(current.code):current.state);
+    if(state.farmCode!==current.code)throw Error();
+    const file=new Blob([JSON.stringify({schemaVersion:2,name:current.name,state})],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='bakicilik-yedek.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+  }catch{setStatus('Kayıt okunamadı. Son sağlam kopyayı deneyebilirsin.')}
+});
+$('recover-data').addEventListener('click',async()=>{
+  if(store!==local||!current||!ownerToken)return;
+  try{
+    const snapshot=JSON.parse(localStorage.getItem('bakicilik.snapshot.v2.'+current.code));
+    if(snapshot.schemaVersion!==2||snapshot.farmCode!==current.code)throw Error();
+    const state=JSON.parse(snapshot.latest);
+    if(state.farmCode!==current.code)throw Error();
+    await recoverCopy(current.name,state,renderId)
+  }catch{setStatus('Bu çiftlik için okunabilir bir yedek bulunamadı.')}
+});
+$('import-data').addEventListener('change',async event=>{
+  const id=renderId,file=event.target.files[0];event.target.value='';
+  if(!file)return;
+  try{
+    if(file.size>131072)throw Error();
+    const backup=JSON.parse(await file.text());
+    if(backup.schemaVersion!==2||typeof backup.name!=='string'||!validName(backup.name))throw Error();
+    await recoverCopy(backup.name,backup.state,id)
+  }catch{setStatus('Yedek açılamadı. Geçerli bir Bakıcılık yedeği seç.')}
 });
 try{
   if(config.url||config.publishableKey)online=new SharedStore(config);

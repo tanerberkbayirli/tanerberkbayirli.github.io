@@ -15,6 +15,12 @@ const growth=a=>window.BakicilikState.computeAgeStage(a,Date.now());
 const age=a=>growth(a).stageIndex;
 const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç','Zeynep','Betül','Sörfçü','Taner','Sena'];
 const validOutfit=id=>typeof id==='string'&&avatarNames.some((_,i)=>String(i)===id);
+const landmarks=[
+  {name:'Fener iskelesi',x:7.29,z:.67,icon:'home',hint:'Gün batınca deniz feneri teknelere yol gösterir.',stamp:'Fener ışığı'},
+  {name:'Kayalık kıyı',x:-7.08,z:1.33,icon:'seal',hint:'Dalgaların taşıdığı pembe kabukları gördün mü?',stamp:'İnci kabuğu'},
+  {name:'Yonca tarlası',x:2.26,z:-6.42,icon:'pet',hint:'En uzun yoncanın dört yaprağı var.',stamp:'Dört yaprak'}
+];
+
 function world(canvas) {
   const T=window.Bakicilik3D;
   const v=(...p)=>new T.Vector3(...p);
@@ -307,6 +313,43 @@ function world(canvas) {
   box(umbrella,0xe5a455,.477,.341,.78,.71,.48,.52,true);
   box(umbrella,brown,.477,.546,.78,.76,.09,.575,true);
   ring(umbrella,brown,.477,.574,.78,.232,.036,false);
+
+  // Shoreline landmarks sit beyond the walkable rim, so older furniture and
+  // the pool / beach ball paths keep their exact coordinates.
+  const beacon=group(land,9.91,0,.61);
+  cyl(beacon,0x1a557e,0,.23,0,.71,.23,.8);
+  cyl(beacon,cream,0,1.17,0,.395,1.69,.612);
+  for(let i=0;i<2;i++)cyl(beacon,coral,0,.79+.65*i,0,.546-.084*i,.243,.582-.084*i);
+  cyl(beacon,0x195478,0,2.05,0,.64,.14);
+  cyl(beacon,paint(0xffdf76,true),0,2.42,0,.414,.67);
+  for(let i=0;i<6;i++)cyl(beacon,0x1a557e,.42*cos(TAU*i/6),2.42,.42*sin(TAU*i/6),.036,.67);
+  cyl(beacon,0x1a557e,0,2.93,0,.05,.44,.62);
+  egg(beacon,gold,0,3.21,0,.112);
+  const glimmer=egg(scene,paint(0xfff6cf,true),9.91,2.46,1.051,.169);
+  const rocky=group(land,-7.92,-.35,1.16);
+  for(let j=0;j<5;j++){
+    const b=egg(rocky,[0x7096b2,0x89a9c9,0x536f98][j%3],-.34*(j%2),.025,-1.47+j*.72,.67,.67+(j%2)*.32,.66,10);
+    b.rotation.y=j*.76
+  }
+  const shell=group(rocky,-.26,.89,-.84);shell.rotation.y=1.91;shell.rotation.x=-.37;
+  for(let j=-3;j<=3;j++){
+    const f=group(shell);f.rotation.z=j*.35;
+    egg(f,j%2?0xff9d91:0xffc4ac,0,.34,0,.141,.39,.165)
+  }
+  egg(shell,cream,0,.116,.2,.173);
+  const meadow=group(land,3.08,.25,-7.39);
+  egg(meadow,0x67c97c,0,-.62,0,1.72,.68,.84);
+  meadow.rotation.y=-.37;meadow.rotation.x=.26;
+  for(let j=-2;j<=2;j++){
+    const stem=group(meadow,j*.49,-.14,.22*cos(j*2));stem.rotation.z=-.21*j;
+    const h=1.4+.42*cos(j*2);
+    cyl(stem,0x2b9574,0,h*.5,0,.035,h);
+    for(let k=0;k<4;k++){
+      const l=group(stem,0,h,0);l.rotation.z=k*Math.PI/2+j*.42;
+      for(const sign of [-1,1])egg(l,k%2?0x49bc7e:0x83dd7a,sign*.084,.18,0,.122,.211,.089).rotation.z=-sign*.39
+    }
+    egg(stem,gold,0,h,.072,.084)
+  }
 
   batch(land);
 
@@ -1054,11 +1097,21 @@ function world(canvas) {
       span=lerp(span,plan?near:min(span,near),frameWeight)
     }
     if(gamePet&&!reduced.matches)span=max(6.5,dist(gamePet.position,restSpot)+3.9,7.72*w/h);
+    if(cameraMode==='trail')span=max(6.15,6.8*w/h);
+    if(arrival){
+      const u=ease((time-arrival.start)/1.6);
+      span=max(5.7,4.18*w/h)+1.75*(1-u);
+      pitch=.33+.17*(1-u);yaw=-.41-.34*u
+    }
     spanNow=spanNow?lerp(spanNow,span,k):span;span=spanNow;
     camera.left=-span/2;camera.right=span/2;camera.top=span*h/(2*w);camera.bottom=-camera.top;
     const pet=people.get(selected)?.actor;
     if(gamePet&&!reduced.matches)goal.copy(restSpot).lerp(gamePet.position,.55).setY(1.36);
     else if(cameraMode==='pet'&&pet)goal.set(pet.position.x,.39,pet.position.z);
+    else if(cameraMode==='trail'){
+      // Keep the player and the shoreline in frame regardless of aspect ratio.
+      goal.copy(walker.position).multiplyScalar(1.047).setY(1.68)
+    }
     else if(cameraMode==='walk')goal.set(walker.position.x*.87,.36,walker.position.z*.87);
     else if(cameraMode==='design')goal.set(0,.24,0);
     else goal.set(-.18,.835,w<h?.26:.27);
@@ -1067,6 +1120,7 @@ function world(canvas) {
       if(plan)h.lerp(walker.position.clone().setY(.87),.44);
       goal.lerp(h,frameWeight)
     }
+    if(arrival)goal.copy(walker.position).lerp(pet.position,.18+.27*ease((time-arrival.start)/1.3)).setY(1.02);
     aim.lerp(goal,k);
     const target=aim.clone();
     if(intro&&w>h&&h<=540)target.add(v(cos(yaw),0,-sin(yaw)).multiplyScalar(span*.207));target.y-=min(.61,camera.top*.102);
@@ -1340,6 +1394,105 @@ function world(canvas) {
     const spread=1/(1+.34*max(0,pos.y-radiusBall));
     shadeBall.scale.set(1.1*spread,spread,1)
   }
+  // Interpolate remote rigs in world coordinates. Network samples describe a
+  // desired pose only; the local path and sole solvers still own the terrain.
+  const visitors=new Map();
+  function presence(look,mode){
+    return {look,mode,x:Math.round((walker.position.x+8)*1000),z:Math.round((walker.position.z+8)*1000),
+      yaw:Math.round(((walker.rotation.y%TAU+TAU)%TAU)*1000)}
+  }
+  function peers(list){
+    const keep=new Set();
+    for(const row of list){
+      if(!Number.isInteger(row.look)||row.look<0||row.look>=avatarNames.length||row.mode==='away')continue;
+      const target=v(row.x/1000-8,0,row.z/1000-8);
+      if(!Number.isFinite(target.x+target.z+row.yaw)||hypot(target.x,target.z)>7.9)continue;
+      if(blocked(target,.286))continue;
+      // Separate overlapping avatars at the default spawn and care stations.
+      const close=q=>dist(walker.position,q)<.66||[...keep].some(id=>dist(visitors.get(id).to,q)<.66);
+      if(close(target))for(let j=0;j<12;j++){
+        const q=target.clone().addScaledVector(forward(j*TAU/12),.84);
+        if(!blocked(q)&&!close(q)){target.copy(q);break}
+      }
+      let guest=visitors.get(row.id);
+      if(guest&&guest.look!==row.look){remove(guest.actor);visitors.delete(row.id);guest=null}
+      if(!guest){
+        const actor=group(scene,target.x,0,target.z);shade(actor,0,0,1.2,.92);
+        const marker=ring(actor,paint(0x69f8ff,true),0,.045,0,.49,.034);
+        guest={actor,...character(actor,row.look),marker,look:row.look,walk:0};visitors.set(row.id,guest)
+      }
+      keep.add(row.id);guest.to=target;guest.angle=row.yaw/1000;guest.seen=performance.now()
+    }
+    for(const [id,guest] of visitors)if(!keep.has(id)){remove(guest.actor);visitors.delete(id)}
+  }
+  function visitFrame(dt,t,still){
+    for(const [id,guest] of visitors){
+      if(performance.now()-guest.seen>12000){remove(guest.actor);visitors.delete(id);continue}
+      const {actor,to,legs,arms,coat}=guest,p=actor.position;
+      const d=dist(p,to),next=p.clone().lerp(to,Math.min(1,dt*6.2,4.7*dt/Math.max(.001,d)));
+      if(d>4||blocked(next,.284))p.copy(to);else p.copy(next);
+      const moving=d>.045&&!still;
+      actor.rotation.y=turn(actor.rotation.y,moving?bearing(p,to):guest.angle,Math.min(1,dt*10));
+      if(moving)guest.walk+=dt*12;
+      guest.marker.position.y=ground(p)+.029;
+      coat.position.y=ground(p)+(moving?.046*abs(sin(guest.walk)):.014*sin(t*3));
+      legs.forEach((leg,i)=>{
+        const s=i===0?1:-1;
+        const a=leg.rotation.x=lerp(leg.rotation.x,moving?s*sin(guest.walk)*.66:0,Math.min(1,dt*10));
+        arms[i].rotation.x=-a*.74;
+        const foot=actor.localToWorld(v(s*-.139,0,.047*cos(a)-.353*sin(a)));
+        const bottom=.125-.353*(cos(a)-1)-.047*sin(a)-hypot(.129*cos(a),.181*sin(a));
+        leg.position.y=.478+ground(foot)-bottom+(moving?.089*max(0,s*cos(guest.walk)):0)
+      })
+    }
+  }
+  function trail(index){
+    const spot=landmarks[index];
+    if(!spot)return false;
+    route=[];move(spot);
+    if(!route.length||dist(route.at(-1),spot)>1.29){route=[];cursor.visible=false;return false}
+    cameraMode='trail';zoom=1.48;pitch=index===2?.94:.49;yaw=[-.89,1.97,.17][index];
+    return true
+  }
+  const here=()=>({x:walker.position.x,z:walker.position.z,moving:!!(route.length||keys.size)});
+
+  let arrival=null;
+  function greet(start){
+    if(!start){
+      if(arrival)walker.position.copy(arrival.end);
+      coat.rotation.z=0;arrival=null;route=[];cursor.visible=false;
+      walker.rotation.y=-1.986;control('home');control('intro');return
+    }
+    const end=walker.position.clone();
+    arrival={end,start:time};
+    cameraMode='arrival';intro=false;pitch=.43;yaw=-.63;
+    const from=nearest({x:4.72,z:4.4});
+    if(from&&clear(from,end)){
+      walker.position.set(from.x,0,from.z);walker.rotation.y=bearing(walker.position,end);
+      walkTo(end);cursor.visible=false
+    }
+    updateCamera(1)
+  }
+  function salute(k){
+    const s=time-arrival.start;
+    const wave=ease((s-1)/.44)*(1-ease((s-2.48)/.48));
+    if(!route.length)walker.rotation.y=turn(walker.rotation.y,-.68,k*wave);
+    arms[1].rotation.z=wave*(1.78+.23*sin(s*11));
+    arms[1].rotation.x=.15*wave;
+    arms[1].scale.y=1+.37*wave;
+    arms[1].children.at(-1).scale.y=.101/arms[1].scale.y;
+    coat.rotation.z=.073*sin(s*5)*wave;
+    const friend=people.get(selected);
+    if(friend)hearts.forEach((q,i)=>{
+      const u=clamp((s-1.44-i*.28)/1.12,0,1);
+      q.visible=u>0&&u<1;
+      q.scale.setScalar(1.29*sin(Math.PI*u));
+      q.position.copy(friend.head.getWorldPosition(v())).add(v(.08+i*.18,.37+u*.82,.15));
+      q.rotation.set(-pitch,yaw,0,'YXZ')
+    })
+  }
+  const greeted=()=>arrival&&time-arrival.start>=3.42;
+  const dots=()=>[...people.values()].map(p=>p.actor.position);
   function frame(dt) {
     const still=reduced.matches;
     time+=dt;
@@ -1507,6 +1660,7 @@ function world(canvas) {
         })
       }
     }
+    if(arrival)salute(k);visitFrame(dt,t,still);glimmer.scale.setScalar(.15+.03*sin(t*3));
     ballFrame();updateCamera(k);renderer.render(scene,camera);
     return current&&!rally&&!activity?project(current.label):null
   }
@@ -1514,17 +1668,19 @@ function world(canvas) {
     remove(scene);geo.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());maps.forEach(m=>m.dispose());
     sun.shadow.dispose();renderer.dispose()
   }
-  return {sync,frame,dispose,pick,move,focus,act,control,resize,place,fetchBall,nearBall,outfit,gallery}
+  return {greet,greeted,peers,presence,trail,here,dots,sync,frame,dispose,pick,move,focus,act,control,resize,place,fetchBall,nearBall,outfit,gallery}
 }
 
 const pictograms={
+  map:'<path fill="#b0e8c8" d="M3 8L12 4L20 8L29 4V24L20 28L12 24L3 28ZM12 4V24M20 8V28"/><circle fill="#ffe784" cx="16" cy="14" r="4"/>',
+  gift:'<path fill="#ffacac" d="M5 13H27V28H5Z"/><path fill="#ffe18b" d="M3 10H29V16H3ZM14 10H18V28H14Z"/><path d="M16 10C3 10 7 -3 16 10C25 -3 29 10 16 10Z"/>',
   avatar:'<path d="M4 28C4 16 28 16 28 28Z" fill="#69c4ff"/><circle cx="16" cy="12" r="8" fill="#ffe1be"/><path d="M6 11C7 0 24 0 26 11H6Z" fill="#ffcd52"/><path d="M3 11H29M13 14V15M19 14V15"/>',
   feed:'<path d="M5 15C10 5 22 6 26 15C22 25 10 25 5 15Z" fill="#67ccff"/><path d="M24 15L30 9V22Z" fill="#41a2ee"/><path d="M15 8L19 4L22 10M15 23L19 27L22 21" fill="#3291d7"/><circle cx="11.5" cy="14" r="1.1" fill="currentColor"/><path d="M16 11Q19 15 16 19"/>',
   wash:'<circle cx="13" cy="19" r="9" fill="#83dcff"/><circle cx="24" cy="10" r="5.5" fill="#cff7ff"/><circle cx="24" cy="24" r="3.8" fill="#5fbcff"/><path d="M8 18Q8 15 11 14M23 8L22 9" stroke="white" stroke-width="2.6"/><path d="M9 3V8M6.5 5.5H11.5"/>',
   play:'<circle cx="16" cy="16" r="12.7" fill="#fff9e7"/><path d="M7 7Q19 4 19 16Q14 26 5 22Q0 14 7 7" fill="#ff856b"/><path d="M19 16Q21 8 27 10Q31 19 25 25Q21 24 19 16" fill="#65baff"/><path d="M19 16Q20 24 17 29Q11 29 7 25Q13 26 19 16" fill="#ffc645"/><circle cx="18" cy="15" r="3" fill="white"/>',
   rest:'<path d="M15 4C12 14 17 21 28 19A12.7 12.7 0 1 1 15 4Z" fill="#ffcf54"/><path d="M20 7H27L20 14H27"/>',
   pet:'<path d="M16 27C-9 12 10-2 16 10C23-2 41 12 16 27Z" fill="#ff8292"/><path d="M7 13Q7 10 10 10" stroke="white"/>',
-  coins:'<circle cx="16" cy="16" r="13" fill="#ffc443" stroke="#c37605"/><path d="M16 6L19 12L26 13L21 18L22 25L16 22L10 25L11 18L6 13L13 12Z" fill="#fff7b6" stroke="#e99b12"/>',
+  coins:'<circle cx="16" cy="16" r="14" fill="#ffda68" stroke="#bd7215"/><g fill="#a7531b" stroke="none"><ellipse cx="16" cy="20" rx="7" ry="5"/><circle cx="9" cy="14" r="2.4"/><circle cx="14" cy="10" r="2.5"/><circle cx="20" cy="10" r="2.5"/><circle cx="24" cy="15" r="2.4"/></g>',
   tasks:'<rect x="5" y="6" width="22" height="23" rx="4" fill="#a2ddff"/><rect x="8" y="9" width="16" height="17" rx="2" fill="#fffdf2" stroke="none"/><rect x="11" y="3" width="10" height="7" rx="2" fill="#ffc453"/><path d="M11 18L15 21L22 14" stroke="#097c74" stroke-width="3"/>',
   shop:'<path d="M6 13H26V28H6Z" fill="#fff1c3"/><path d="M13 28V19H19V28" fill="#66a8fb"/><path d="M4 11L7 5H25L28 11V14Q24 18 20 14Q16 18 12 14Q8 18 4 14Z" fill="#ff8271"/><path d="M12 12L13 6H19L20 12V14Q16 18 12 14Z" fill="#fff9dc"/>',
   friends:'<path d="M5 18Q3 6 6 4L12 9Q16 7 20 9L26 4Q29 6 27 18C32 31 0 31 5 18Z" fill="#ffbc70"/><path d="M11 16V17M21 16V17M14 20Q16 23 18 20"/>',
@@ -1582,7 +1738,108 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   openButton.className='bk-entry';openButton.textContent='Adaya dön';
   holder.replaceChildren(openButton,root);
   renameFarm=next=>{name=next;if(get('.bk-top b'))get('.bk-top b').textContent=next;root.setAttribute('aria-label','Bakıcılık · '+next)};
-  const close=()=>{playing=false;cancelAnimationFrame(raf);view?.control('exit');root.close();document.documentElement.classList.remove('bk-active')};
+  let entering=false,firstChoice=false,destination=-1,others=[],inbox=0,draftMail=null,sending=false;
+  function enter(){
+    firstChoice=false;
+    if(reduced.matches){finishEntry();return}
+    entering=true;view.greet(true);
+    get('.bk-deck').inert=true;root.classList.add('bk-arrival');
+    get('.bk-skip').hidden=false;get('.bk-skip button').focus()
+  }
+  function finishEntry(){
+    entering=false;view.greet(false);root.classList.remove('bk-arrival');
+    get('.bk-skip').hidden=true;nameForm('welcome')
+  }
+  const stampKey='bakicilik.trails.v1.'+code+'.';
+  function collected(i){try{return localStorage.getItem(stampKey+i)==='1'}catch{return false}}
+  function explore(){
+    if(destination<0)return;
+    const pos=view.here();if(pos.moving)return;
+    const spot=landmarks[destination];
+    if(dist(spot,pos)<1.35){
+      try{localStorage.setItem(stampKey+destination,'1')}catch{}
+      notify(spot.stamp+' · '+spot.hint,5200)
+    }
+    destination=-1
+  }
+  const modes={island:'adada',kitchen:'mutfakta',play:'oyunda',away:'uzakta'};
+  function island(){
+    const dot=(p,color,r=4)=>'<circle cx="'+(100+10*p.x)+'" cy="'+(91+10*p.z)+'" r="'+r+'" fill="'+color+'" stroke="white" stroke-width="2"/>';
+    const map='<svg class="bk-atlas" viewBox="0 0 200 182" role="img" aria-label="Sen mavi, dostların pembe, diğer oyuncular mor">'+
+      '<circle cx="100" cy="91" r="82" fill="#a2db91" stroke="#ffe7ad" stroke-width="8"/><circle cx="96" cy="87" r="28" fill="#63cfff" stroke="#eff5ed" stroke-width="4"/>'+
+      landmarks.map((p,i)=>dot(p,'#166453',10)+'<text text-anchor="middle" x="'+(100+p.x*10)+'" y="'+(95+p.z*10)+'" fill="white" font-size="12">'+(i+1)+'</text>').join('')+
+      view.dots().map(p=>dot(p,'#e43d67',5)).join('')+others.map(p=>dot({x:p.x/1000-8,z:p.z/1000-8},'#8736a6',6)).join('')+dot(view.here(),'#1647cd',7)+'</svg>';
+    const list=landmarks.map((p,i)=>button('trail-'+i,(i+1)+' · '+p.name+(collected(i)?' ✓':''),p.icon)).join('');
+    panel('Ada haritası',map+'<small>Mavi nokta sensin. Pembe noktalar dostların. Bir durak seç, birlikte yürüyelim.</small><div class="bk-stack">'+list+'</div>'+
+      (session?.team?button('letters','Hediye kutusu'+(inbox?' · '+inbox:''),'gift','primary')+'<small class="bk-company"></small><small>Birlikte bakım açık. Kodu bilenler karakterini, konumunu ve oda hediyelerini görebilir.</small>':''),'atlas');
+    company()
+  }
+  function company(){
+    const node=get('.bk-company');
+    if(node)node.textContent=others.length?others.map(p=>avatarNames[p.look]+' '+modes[p.mode]).join(' · '):'Şimdilik adada yalnızsın.';
+    const b=get('.bk-mapbtn');if(!b)return;
+    b.dataset.count=inbox?String(inbox):'';
+    b.setAttribute('aria-label','Ada haritası'+(inbox?' · '+inbox+' yeni hediye':''))
+  }
+  const gifts={star:'Deniz yıldızı',leaf:'Şans yoncası',shell:'İnci kabuğu'};
+  let sampling=false,due=0,epoch=0;
+  function sample(){
+    return view.presence(costume,round?'play':get('.bk-bowl')?'kitchen':'island')
+  }
+  function leave(){
+    epoch++;others=[];inbox=0;draftMail=null;view?.peers([]);
+    if(session?.team)session.room('leave').catch(()=>{})
+  }
+  async function pulse(){
+    if(!session?.team||!playing||!view||signal.aborted||document.hidden||!navigator.onLine||sampling||performance.now()<due)return;
+    sampling=true;
+    const at=epoch;
+    try{
+      const ans=await session.room('presence',sample());
+      if(at!==epoch||signal.aborted||!view||!playing)return;
+      others=ans.peers.filter(p=>p.mode!=='away'&&Number.isInteger(p.look)&&avatarNames[p.look]);
+      view.peers(others);
+      if(ans.inbox>inbox&&get('.bk-overlay').hidden)notify('Bir hediyen var! Haritadan kutuyu aç.');
+      inbox=ans.inbox;company();
+      due=performance.now()+(view.here().moving?235:others.length?720:2200)
+    }catch{
+      due=performance.now()+3600;
+      if(at===epoch&&!signal.aborted&&view){others=[];view.peers([]);company()}
+    }finally{sampling=false}
+  }
+  async function letters(action='presence',request=null){
+    if(!session?.team||sending||!get('.atlas,.post'))return;
+    const at=epoch,overlay=get('.bk-overlay'),heading=get('#bk-heading');
+    sending=true;
+    const note=get('#bk-note')?.value.trim()||'',kind=get('#bk-gift')?.value||'star';
+    if(action==='send'){
+      if(draftMail?.note!==note||draftMail?.kind!==kind)draftMail={note,kind,id:crypto.randomUUID()};
+      request=draftMail.id
+    }
+    try{
+      const ans=await session.room(action,action==='presence'?{...sample(),mail:true}:action==='send'?{note,kind}:{},request);
+      if(at!==epoch||signal.aborted||!playing||!session.team||!heading?.isConnected||overlay.hidden)return;
+      if(action==='send')draftMail=null;
+      inbox=ans.inbox;company();
+      const rows=ans.letters.filter(m=>Object.hasOwn(gifts,m.kind)&&/^[a-f0-9-]{36}$/.test(m.id)).map(m=>{
+        const locked=!m.mine&&!m.opened;
+        return '<article class="bk-letter'+(ans.opened&&m.id===request?' revealed':'')+'">'+icon('gift')+'<div><b>'+gifts[m.kind]+'</b><small>'+
+          (m.opened?'Açıldı · '+new Date(m.opened).toLocaleDateString('tr-TR'):m.mine?'Arkadaşını bekliyor':'Sana bir sürpriz var')+'</small>'+
+          (locked?'':m.note?'<p dir="auto">'+escapeText(m.note)+'</p>':'')+'</div>'+(locked?button('unwrap-'+m.id,'Aç',null,'primary'):'')+'</article>'
+      }).join('');
+      panel('Hediye kutusu','<small>Hediye bırakmak ücretsiz. Notunu açıldıktan sonra herkes okuyabilir. Özel bilgi yazma.</small>'+
+        '<label for="bk-gift">Adaya bir hediye bırak</label><select id="bk-gift">'+Object.entries(gifts).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')+'</select>'+
+        '<input id="bk-note" aria-label="Kısa not" placeholder="Kısa not · isteğe bağlı" maxlength="120" autocomplete="off">'+button('send','Hediye bırak','gift','primary')+
+        (rows||'<small>Kutuda henüz hediye yok.</small>')+button('letters','Kutuyu yenile','turn'),'post');
+      if(action!=='send'){get('#bk-note').value=note;get('#bk-gift').value=kind}
+      if(action==='send')notify('Hediyen kutuda!');
+      if(ans.opened){get('.revealed')?.scrollIntoView({block:'nearest'});notify('Sürpriz! Hediyeyi birlikte açtınız.')}
+    }catch(e){
+      if(at===epoch&&!signal.aborted&&playing)notify(e.kind==='full'?e.message:'Kutuya ulaşılamadı. Bağlantını kontrol edip yeniden dene.')
+    }finally{sending=false}
+  }
+
+  const close=()=>{leave();stopRound();playing=false;cancelAnimationFrame(raf);view?.control('exit');root.close();document.documentElement.classList.remove('bk-active')};
   teardown=()=>{if(signal.aborted)return;abort.abort();clearTimeout(timer);close();view?.dispose();holder.replaceChildren()};
   const get=s=>root.querySelector(s);
   function failure(message) {
@@ -1596,31 +1853,34 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     timer=setTimeout(()=>box.hidden=true,duration)
   }
   const active=()=>state.animals.find(a=>a.id===selected);
+  const mayCare=()=>owner||!!session?.team;
   function drawHUD(){
     const a=active(),quest=mission(state);
     const stats=Object.entries(needs).map(([key,label])=>'<div><span>'+label+' <b>'+Math.round(a.needs[key])+'</b></span><meter min="0" max="100" aria-label="'+label+'" value="'+a.needs[key]+'"></meter></div>').join('');
-    get('.bk-balance').innerHTML=icon('coins')+'<strong>'+state.coins+'</strong><span class="sr"> yıldız</span>';
-    get('.bk-side').innerHTML=(owner&&quest.species?button('tasks',quest.ready?'Sahiplen':'Görevler','tasks',quest.ready?'ready':''):'')+button('list','Dostlar','friends')+(owner?button('shop','Dükkân','shop'):'');
+    get('.bk-balance').innerHTML=icon('coins')+'<strong>'+state.coins+'</strong><small aria-label="Pati Puanı">PP</small>';
+    get('.bk-side').innerHTML=(owner&&quest.species?button('tasks',quest.ready?'Sahiplen':'Görevler','tasks',quest.ready?'ready':''):'')+button('list','Dostlar','friends')+(owner?button('club','Kulüp','home')+button('shop','Kulübe','shop'):'');
     get('.bk-tag').textContent=a.name;
     const profile='<button class="bk-profile" data-do="profile" aria-label="Dost kartı">'+icon(speciesIcon(a))+'<span><b>'+escapeText(a.name)+'</b><small>'+animalIntro(a)+' ›</small></span></button>';
     get('.bk-dock').innerHTML='<div class="bk-summary">'+profile+'<div class="bk-stats">'+stats+'</div></div>'+
-      (owner?'<div class="bk-care">'+Object.entries(careTitles).map(([key,label])=>button('care-'+key,label,key,quest.hint===key?'suggest':'')).join('')+'</div>':'<div class="bk-visitor">Misafirsin · Adayı gezebilir, dostlarla tanışabilirsin.</div>');
+      (mayCare()?'<div class="bk-care">'+Object.entries(careTitles).map(([key,label])=>button('care-'+key,label,key,quest.hint===key?'suggest':'')).join('')+'</div>':'<div class="bk-visitor">Misafirsin · Adayı gezebilir, dostlarla tanışabilirsin.</div>');
     view.sync(state,a.id)
   }
   function panel(title,body,kind=''){
+    stopRound();
     get('.bk-toast').hidden=true;
     const overlay=get('.bk-overlay');
     overlay.className='bk-overlay '+kind;
-    overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="bk-heading">'+(kind==='welcome'?button('exit','|Çiftlik kartına dön','home','bk-exit'):button('close','|Kapat','close','bk-x'))+'<h2 id="bk-heading">'+escapeText(title)+'</h2>'+body+'</section>';
+    overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="bk-heading">'+(kind==='welcome'||firstChoice&&kind==='wardrobe'?button('exit','|Çiftlik kartına dön','home','bk-exit'):button('close','|Kapat','close','bk-x'))+'<h2 id="bk-heading">'+escapeText(title)+'</h2>'+body+'</section>';
     overlay.hidden=false;get('.bk-deck').inert=true;view.control('blur');
     const h=get('#bk-heading');h.tabIndex=-1;h.focus({preventScroll:true})
   }
   function dismiss() {
+    stopRound();
     get('.bk-overlay').hidden=true;get('.bk-overlay').replaceChildren();get('.bk-deck').inert=false;
     get('canvas').focus({preventScroll:true})
   }
   function wardrobe(first=false) {
-    draft=costume;
+    firstChoice=first;draft=costume;
     const portraits=view.gallery();
     const cards=avatarNames.map((name,i)=>'<button type="button" data-do="try-'+i+'" aria-pressed="'+(draft===i)+'"><img width="100" height="100" alt="" src="'+portraits[i]+'"><span>'+name+'</span></button>').join('');
     panel('Karakterini seç','<small>Seçimini daha sonra üstteki karakter simgesinden değiştirebilirsin.</small><div class="bk-looks">'+cards+'</div>'+button('dress',first?'Adaya başla':'Seçimi kaydet',null,'primary'),'wardrobe')
@@ -1634,6 +1894,136 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   }
   function choose(id) {
     selected=id;dismiss();drawHUD();view.focus(id)
+  }
+  const miniNames={rings:'Fok Halkası',wool:'Yün Çekme',light:'Saklambaç Feneri'};
+  function clubhouse(){
+    const progress=state.tasks.progress,completed=state.tasks.completed;
+    const badges=[progress.totalCareActions&&'İlk Bağ',progress.cleans>=3&&'Köpük Ustası',state.decorations.length>=5&&'Ada Ustası',completed.best_light&&'Fener Bekçisi'].filter(Boolean);
+    const next=state.animals.map((a,i)=>{
+      const k=Object.keys(needs).sort((x,y)=>a.needs[x]-a.needs[y])[0];
+      const mood=a.needs[k]>=75?'Keyfi yerinde':({hunger:'Acıktı',cleanliness:'Banyo zamanı',energy:'Uykusu var',happiness:'Oyun istiyor'})[k];
+      return button('pick-'+i,a.name+' · '+mood+' · Bağ '+a.trust,speciesIcon(a))
+    }).join('');
+    panel('Ada kulübü','<p>Çiftlik seviyesi '+Pati.level(state)+' / 15 · '+state.coins+' Pati Puanı</p><div class="bk-stack">'+
+      button('kitchen','İkram hazırla','feed')+button('games','Bir oyun seç','play')+button('album','Anı albümü','camera')+'</div><b>Dostlarım</b><div class="bk-stack">'+next+'</div>'+
+      (badges.length?'<p>'+badges.join(' · ')+'</p>':'')+'<small>Temel bakım her zaman ücretsiz. Aynı bakımı art arda yaparsan sarılmaya ve oynamaya devam edebilirsin. Yeni puan için 10 saniye geçmesi yeterli.</small>')
+  }
+  function kitchen(){
+    const items=state.inventory.items;
+    panel('Ada mutfağı','<p>'+escapeText(active().name)+' için bir ikram seç. Balığı besleyerek, yosunu yıkayarak, mama tanesini oyun oynayarak bulabilirsin.</p><div class="bk-stack">'+
+      Object.entries(Pati.recipes).map(([key,[title,item]])=>button('stir-'+key,title+' · '+item+' × '+(items[key]||0),'feed','',items[key]?'':'disabled')).join('')+
+      button('care-feed','Ücretsiz besle','seal')+'</div>')
+  }
+  let mixing=null;
+  function mix(key){
+    if(!Object.hasOwn(Pati.recipes,key)||!state.inventory.items[key])return kitchen();
+    mixing={key,count:0,id:selected};
+    panel(Pati.recipes[key][0],'<p>Kaşığı üç kez çevir. İkram hazır olunca dostuna ver.</p><div class="bk-bowl">'+icon('feed')+'<i></i></div>'+button('mix','Karıştır · 0/3',null,'primary'))
+  }
+  function stir(){
+    if(!mixing||!get('.bk-bowl'))return;
+    const bowl=get('.bk-bowl'),b=get('[data-do=mix]');
+    if(mixing.count<3){
+      mixing.count++;bowl.querySelector('i').style.transform='rotate('+mixing.count*320+'deg)';
+      b.textContent=mixing.count===3?'İkramı ver':'Karıştır · '+mixing.count+'/3';b.setAttribute('aria-label',b.textContent);return
+    }
+    const {key,id}=mixing;
+    commit(copy=>Pati.treat(copy,id,key),()=>{
+      mixing=null;dismiss();view.act(id,'feed');notify('Afiyet olsun! +'+Pati.recipes[key][3]+' bağ deneyimi')
+    })
+  }
+  function games(){
+    panel('Bir oyun seç','<p>Tek başına ya da aynı ekranda sırayla oynayın. Her oyunda altı tur var. Sonuç ne olursa olsun dostun seninle vakit geçirdiğine sevinecek.</p><div class="bk-stack">'+
+      Object.entries(miniNames).map(([key,title])=>button('round-'+key,title+' · En iyi '+(state.tasks.completed['best_'+key]||0)+'/6',key==='light'?'camera':key==='rings'?'seal':'friends')).join('')+'</div>'+button('club','Kulübe dön','home'))
+  }
+  let round=null,miniFrame=0;
+  function stopRound(){cancelAnimationFrame(miniFrame);round=null}
+  function beginRound(key){
+    if(!Object.hasOwn(miniNames,key))return;
+    const light=key==='light',rings=key==='rings';
+    const help=light?'Parlayan feneri hatırla. Işık sönünce dostunun saklandığı yeri seç.':rings?'Fok turuncu halkaya gelince halkayı bırak.':'Yumak yeşil bölgeye geldiğinde usulca çek.';
+    const board=light?'<div class="bk-lights">'+Array.from({length:6},(_,i)=>button('find-'+i,'|Fener '+(i+1),'home')).join('')+'</div>':
+      '<div class="bk-playfield '+key+'"><div class="bk-aim"></div><div class="bk-runner">'+icon(rings?'seal':'play')+'</div></div>'+button('hit',rings?'Halkayı bırak':'Yumuşakça çek',null,'primary');
+    panel(miniNames[key],'<p>'+help+'</p><strong class="bk-round" aria-live="polite"></strong>'+board+'<p class="bk-mark" role="status"></p>'+button('games','Başka oyun','turn'));
+    round={key,light,score:0,step:0,id:selected};
+    nextRound()
+  }
+  function nextRound(){
+    const r=round;if(!r||!get('.bk-round'))return;
+    r.pause=false;r.start=performance.now();r.target=Math.floor(Math.random()*6);
+    get('.bk-round').textContent='Tur '+(r.step+1)+' / 6 · '+r.score+' isabet';
+    if(r.light){
+      const cells=[...root.querySelectorAll('.bk-lights button')];
+      cells.forEach((cell,i)=>{cell.disabled=true;cell.classList.toggle('glow',i===r.target)});
+      get('.bk-mark').textContent='Fener '+(r.target+1)+' parladı!';
+      setTimeout(()=>{
+        if(r!==round)return;
+        cells.forEach(cell=>{cell.classList.remove('glow');cell.disabled=false});
+        get('.bk-mark').textContent='Nerede saklanıyor?';cells[0].focus({preventScroll:true})
+      },1150);
+    }else{
+      r.goal=.21+Math.random()*.58;
+      get('.bk-aim').style.left=100*r.goal+'%';
+      const runner=get('.bk-runner'),field=get('.bk-playfield');
+      function slide(now){
+        if(r!==round||r.pause||!runner.isConnected)return;
+        const angle=(now-r.start)*(reduced.matches?.0012:.0021)*(1+r.step*.05);
+        r.x=.5-.405*cos(angle);
+        runner.style.left=(r.x*100)+'%';
+        if(!reduced.matches&&r.key==='rings')runner.style.transform='translate(-50%,'+(-50+10*sin(3*angle))+'%)';
+        if(reduced.matches)field.classList.toggle('inside',abs(r.x-r.goal)<=.119);
+        miniFrame=requestAnimationFrame(slide)
+      }
+      slide(r.start);get('[data-do=hit]').focus({preventScroll:true})
+    }
+  }
+  function hit(index){
+    const r=round;if(!r||r.pause||!get('.bk-mark'))return;
+    r.pause=true;cancelAnimationFrame(miniFrame);
+    const ok=r.light?Number(index)===r.target:abs(r.x-r.goal)<=.119;
+    if(ok)r.score++;
+    if(r.light)get('[data-do="find-'+r.target+'"]').classList.add('glow');
+    get('.bk-mark').textContent=ok?'Tam isabet!':r.light?'İşte buradaydı!':'Az kaldı!';
+    setTimeout(()=>{
+      if(r!==round)return;
+      if(++r.step<6){nextRound();return}
+      const {score,key,id}=r;
+      commit(copy=>Pati.game(copy,id,key,score),before=>{
+        panel('Birlikte başardınız','<p>'+miniNames[key]+' · '+score+'/6 isabet</p><p>+'+(state.coins-before.coins)+' Pati Puanı</p>'+button('round-'+key,'Tekrar oyna','play','primary')+button('games','Başka oyun','turn'));
+      })
+    },650)
+  }
+  // Album pictures are rendered from this game's canvas and never uploaded.
+  const albumKey='bakicilik.album.v1.'+code;
+  function pictures(){
+    const photos=JSON.parse(localStorage.getItem(albumKey)||'[]');
+    if(!Array.isArray(photos))throw Error();
+    return photos.filter(p=>typeof p?.src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.src)).slice(0,6)
+  }
+  function album(){
+    try{
+      const photos=pictures();
+      panel('Anı albümü','<p>Bu tarayıcıda saklanan özel kareler. En çok altı fotoğraf ekleyebilirsin.</p>'+
+        (photos.length<6?button('snap','Adanın fotoğrafını çek','camera','primary'):'')+
+        photos.map((p,i)=>'<figure class="bk-photo"><img src="'+p.src+'" alt="Adadan bir an"><figcaption>'+escapeText(p.caption)+'</figcaption>'+button('forget-'+i,'Fotoğrafı sil',null)+'</figure>').join(''))
+    }catch{notify('Albüm açılamadı. Mevcut fotoğrafların korunuyor.')}
+  }
+  function snap(){
+    try{
+      const list=pictures();if(list.length>=6)return;
+      const canvas=get('canvas'),picture=document.createElement('canvas');
+      const scale=Math.min(1,720/Math.max(canvas.width,canvas.height));
+      picture.width=canvas.width*scale;picture.height=canvas.height*scale;
+      view.frame(0);picture.getContext('2d').drawImage(canvas,0,0,picture.width,picture.height);
+      list.unshift({src:picture.toDataURL('image/jpeg',.8),caption:active().name+' · '+new Date().toLocaleDateString('tr-TR')});
+      localStorage.setItem(albumKey,JSON.stringify(list));album()
+    }catch{notify('Fotoğraf kaydedilemedi. Tarayıcıda yer açıp tekrar dene.')}
+  }
+  function forget(index){
+    try{
+      const list=pictures();if(!list[index]||!confirm('Bu fotoğraf albümünden silinsin mi?'))return;
+      list.splice(index,1);localStorage.setItem(albumKey,JSON.stringify(list));album()
+    }catch{notify('Fotoğraf silinemedi.')}
   }
   function tasks() {
     const q=mission(state);
@@ -1652,9 +2042,9 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     const inventory=state.inventory.accessories;
     const items=(accessories?wear:plans).map(type=>{
       const [label,cost]=goods[type],owned=inventory.includes(type);
-      return button((accessories?'wear-':'buy-')+type,label+' · '+(active().accessory===type?'Çıkar':owned?'Tak':cost+' ★'),type,'',!owned&&state.coins<cost?'disabled':'')
+      return button((accessories?'wear-':'buy-')+type,label+' · '+(active().accessory===type?'Çıkar':owned?'Tak':cost+' PP'),type,'',!owned&&state.coins<cost?'disabled':'')
     }).join('');
-    panel(accessories?'Aksesuarlar':'Ada dükkânı','<p>'+state.coins+' yıldızın var. Bakım yaptıkça yıldız kazanırsın.</p><div class="bk-stack">'+items+'</div>'+
+    panel(accessories?'Aksesuarlar':'Ada kulübesi','<p>'+state.coins+' Pati Puanın var. Bakım ve oyunlarla puan kazanabilirsin.</p><div class="bk-stack">'+items+'</div>'+
       (!accessories&&state.decorations.length?button('arrange','Yerleştirdiklerimi taşı','turn'):'')+button(accessories?'shop':'wear',accessories?'Ada süsleri':'Aksesuarlar',accessories?'tree':'hat','primary'))
   }
   function beginPlace(type,existing) {
@@ -1679,8 +2069,8 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   // never advance the revision behind an older on-screen state.
   let checking=false,offline=false;
   function label(){
-    const node=get('.bk-top small');if(!node)return;
-    node.textContent=(cloud?(offline?'Bağlantı yok':owner?'Ortak çiftlik':'Misafir'):owner?'Yerel oyun':'Misafir')+' · '+(cloud&&code.length>6?code.slice(0,5)+'…':code)
+    const node=get('.bk-top button:first-child small');if(!node)return;
+    node.textContent=(cloud?(offline?'Bağlantı yok':owner?'Ortak çiftlik':session?.team?'Birlikte bakım':'Misafir'):owner?'Yerel oyun':'Misafir')+' · '+(session?.pending?(session.pending<0?'Sıra okunamadı':session.pending+' sırada'):cloud&&code.length>6?code.slice(0,5)+'…':code)
   }
   async function refresh(){
     if(!session||checking||signal.aborted||!playing||busy||document.hidden||!view)return;
@@ -1692,24 +2082,39 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
         state=session.receive(snapshot);
         if(!active())selected=state.animals[0].id;
         if(placing)cancelPlace();
-        if(!get('.bk-overlay').hidden&&!get('.wardrobe'))dismiss();
+        if(!session.team){epoch++;view.peers([]);others=[];inbox=0;draftMail=null;company()}
+        if(!get('.bk-overlay').hidden&&!get('.wardrobe,.welcome')&&!round&&!(session.team&&get('.post,.atlas')))dismiss();
         drawHUD();
         notify('Çiftlik güncellendi.')
       }else if(offline)notify('Bağlantı geri geldi.');
-      offline=false
+      offline=false;
+      if(session.pending>0){
+        busy=true;
+        try{
+          const replay=await session.replay();
+          if(signal.aborted||!view)return;
+          if(replay?.ok){
+            state=replay.state;drawHUD();
+            notify('Bekleyen bakım kayda geçti.')
+          }else if(replay?.skipped)notify('Bir bakım uygulanamadı. Süre veya oda izni değişti.');
+          if(session.pending>0)setTimeout(refresh,200)
+        }finally{busy=false}
+      }
     }catch{
       if(!signal.aborted&&!offline&&playing)notify('Bağlantı kesildi. Son kaydı görüyorsun. Yeniden bağlanmayı deniyoruz.',6200);
       offline=true
     }finally{checking=false;if(!signal.aborted)label()}
   }
   if(session){
-    const poll=setInterval(refresh,5000);
+    const poll=setInterval(refresh,5000),ticker=setInterval(pulse,190);
+    signal.addEventListener('abort',()=>clearInterval(ticker),{once:true});
+    on(document,'visibilitychange',()=>document.hidden?leave():pulse());
     signal.addEventListener('abort',()=>clearInterval(poll),{once:true});
     on(window,'online',refresh);on(document,'visibilitychange',refresh);
     on(window,'offline',()=>{offline=true;label();notify('Bağlantı kesildi. Son kaydı görüyorsun.')})
   }
-  async function commit(edit,after){
-    if(busy||!owner||!playing)return;
+  async function commit(edit,after,request=null){
+    if(busy||!(request?mayCare():owner)||!playing)return;
     busy=true;
     const before=state;
     try {
@@ -1717,14 +2122,26 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       const result=edit(copy);
       if(result?.ok===false)throw Error('rule');
       const next=result?.state||copy;
-      const saved=session?await session.save(next):await api.save(code,next);
+      const saved=session?(request?await session.care(request.id,request.action):await session.save(next)):await api.save(code,next);
+      if(signal.aborted)return;
+      if(saved?.queued||saved?.skipped){
+        if(saved.queued){
+          view.act(request.id,request.action==='clean'?'wash':request.action);
+          offline=!navigator.onLine;
+          notify('Bakım sırada. Bağlantı gelince kayda geçecek.',4600)
+        }else notify('Bakım kaydedilmedi. Oda iznini kontrol et.');
+        label();setTimeout(refresh,900);return
+      }
+      if(request&&session){request.duo=saved.duo;request.earned=saved.earned}
       if(signal.aborted)return;
       if(!saved?.ok||!saved.state)throw Error('save');
       state=saved.state;
+      if(!session)try{Pati.checkpoint(code,state)}catch{notify('Oyun kaydedildi. Yedek için cihazda yer kalmamış olabilir.')}
       if(session){offline=false;label()}
     }catch(error){
       if(session&&error.message!=='rule'){
         if(signal.aborted)return;
+        if(error.kind==='queue'){label();notify('Bekleyen bakımlar korunuyor. Tarayıcıda yer ve bağlantı durumunu kontrol et.');return}
         const conflict=error.kind==='conflict';
         notify(conflict?'Çiftlik başka bir cihazda değişti. Güncellenince işlemi yeniden yap.':'İşlem doğrulanamadı. Devam etmeden önce son kaydı kontrol et.',6500);
         if(error.kind==='network'){offline=true;label()}
@@ -1738,14 +2155,21 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   function care(type) {
     dismiss();
     const id=selected;
-    const apply=()=>commit(copy=>api.applyCareAction(copy,id,type==='wash'?'clean':type,Date.now()),before=>{
+    const request={id,action:type==='wash'?'clean':type};
+    let item;
+    const apply=()=>commit(copy=>{
+      const result=Pati.care(copy,id,type==='wash'?'clean':type);
+      item=result.item;return result
+    },before=>{
       view.act(id,type);
       const a=state.animals.find(a=>a.id===id);
       const text={feed:'Afiyet olsun, '+a.name+'!',play:a.species==='cat'?'Hadi, patinle yakala!':'Hadi, topu sektir!',pet:'Sana iyice sokuldu.',rest:'Küçük bir uyku molası…',wash:'Tertemiz oldu!'}[type];
       const grew=age(a)>age(before.animals.find(animal=>animal.id===id));
-      const gain=state.coins-before.coins,unlocked=mission(state).ready&&!mission(before).ready;
-      notify((unlocked?'Yeni bir dost seni bekliyor! Sahiplen’e dokun.':grew?a.name+' büyüdü! '+animalIntro(a)+' oldu.':text)+(gain>0?'  +'+gain+' ★':''),unlocked?5200:2400)
-    });
+      const gain=request.earned??(state.coins-before.coins),unlocked=owner&&mission(state).ready&&!mission(before).ready;
+      if(request.duo){notify('Birlikte bakım! Çiftliğe +20 PP ve dostuna +20 bağ deneyimi',4600);return}
+      if(session&&!gain)item=null;
+      notify((unlocked?'Yeni bir dost seni bekliyor! Sahiplen’e dokun.':grew?a.name+' büyüdü! '+animalIntro(a)+' oldu.':text)+(gain>0?'  +'+gain+' PP':'')+(item?' · +1 '+item:''),unlocked?5200:2400)
+    },request);
     if(type==='play')view.fetchBall(id,apply,()=>notify('Topun yanında biraz yer açıp tekrar dene.'));
     else apply()
   }
@@ -1763,7 +2187,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       if(adding){choose(state.animals.at(-1).id);notify('Adaya hoş geldin, '+value+'!')}
       else{
         dismiss();
-        if(kind==='welcome'){view.control('home');wardrobe(true)}
+        if(kind==='welcome'){view.control('home');showTutorial=false;notify('İlk balık hazır! Alttaki Besle düğmesine dokun.',4000)}
         else notify('Yeni adı '+value+'.')
       }
     })
@@ -1789,19 +2213,41 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       case 'dress':{
         costume=draft;view.outfit(costume);dismiss();
         try{localStorage.setItem(outfitKey,String(costume))}
-        catch{notify('Karakterin bu oyun boyunca seninle. Tarayıcın seçimi kaydedemedi.');return}
+        catch{if(!firstChoice){notify('Karakterin bu oyun boyunca seninle. Tarayıcın seçimi kaydedemedi.');return}}
+        if(firstChoice){enter();return}
         notify(state.tasks.progress.totalCareActions?'Karakterin hazır!':'İlk balık hazır! Alttaki Besle düğmesine dokun.',3400);
         return
       }
+      case 'skip':if(entering)finishEntry();return;
+      case 'island':island();return;
+      case 'trail':
+        dismiss();
+        if(view.trail(+arg))destination=+arg;
+        else notify('Bu yol kapalı. Başka bir durak seçebilirsin.');
+        return;
+      case 'letters':letters();return;
+      case 'unwrap':letters('open',command.slice(7));return;
+      case 'send':letters('send');return;
       case 'help':help();return;
       case 'home':view.control('home');return;
       case 'plus':view.control('zoom',1.2);return;
       case 'minus':view.control('zoom',1/1.2);return
     }
-    if(!owner)return;
+    if(!owner){if(kind==='care'&&mayCare()&&Object.hasOwn(careTitles,arg))care(arg);return}
     switch(kind) {
       case 'tasks':tasks();break;
       case 'adopt':if(mission(state).ready)nameForm(mission(state).species);break;
+      case 'club':clubhouse();break;
+      case 'kitchen':kitchen();break;
+      case 'stir':mix(arg);break;
+      case 'mix':stir();break;
+      case 'games':games();break;
+      case 'round':beginRound(arg);break;
+      case 'hit':hit();break;
+      case 'find':hit(arg);break;
+      case 'album':album();break;
+      case 'snap':snap();break;
+      case 'forget':forget(+arg);break;
       case 'care':care(arg);break;
       case 'rename':nameForm();break;
       case 'shop':shop();break;
@@ -1851,7 +2297,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       if(!tap||busy)return;
       const {point,id,hitBall,player}=view.pick(e.clientX,e.clientY);tap=null;
       if(placing){placing.x=Math.round(point.x*4)/4;placing.z=Math.round(point.z*4)/4;mark()}
-      else if(hitBall&&owner)care('play');
+      else if(hitBall&&mayCare())care('play');
       else if(player)wardrobe();
       else if(id)choose(id);
       else if(!view.move(point))notify('Yürümek için çimenlere dokun.')
@@ -1860,7 +2306,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     on(canvas,'wheel',e=>{e.preventDefault();if(!placing)view.control('zoom',Math.exp(-clamp(e.deltaY,-240,240)*.0013))},{passive:false});
     on(canvas,'webglcontextlost',e=>{e.preventDefault();failure('Görüntü kesildi. Son kaydını açmak için yeniden dene.')});
     on(root,'keydown',e=>{
-      if(!view||!get('.bk-overlay').hidden||e.metaKey||e.altKey||e.ctrlKey)return;
+      if(entering||!view||!get('.bk-overlay').hidden||e.metaKey||e.altKey||e.ctrlKey)return;
       const key=e.key.toLowerCase(),dirs={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],a:[-1,0],s:[0,1],d:[1,0]};
       if(dirs[key]){
         e.preventDefault();
@@ -1882,6 +2328,8 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     if(dt<1/61)return;
     last=now;
     const pos=view.frame(min(dt,.12)),tag=get('.bk-tag');
+    if(entering){if(view.greeted())finishEntry();return}
+    if(destination>=0)explore();
     const playButton=get('.bk-care [data-do="care-play"]');
     if(playButton){
       const label=view.nearBall()?'Topu at':'Top oyna';
@@ -1900,6 +2348,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     try{
       if(!api)throw Error();
       state=session?snapshot:await api.load(code);
+      if(!session)try{Pati.checkpoint(code,state)}catch{}
       if(!state||state.farmCode!==code||!state.animals?.length)throw Error()
     } catch {
       failure('Ada kaydı okunamadı. Kaydının üzerine yazmadık. Sayfayı yenileyip tekrar deneyebilirsin.');return
@@ -1909,8 +2358,9 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     root.innerHTML='<div class="bk-deck"><canvas tabindex="0" aria-label="Ada. Ok tuşlarıyla yürü. Q ve E ile döndür."></canvas>'+
       '<div class="bk-top"><button data-do="exit" aria-label="Çiftlik kartına dön">'+icon('home')+'<span><b></b><small></small></span></button>'+
       '<span class="bk-balance"></span>'+button('avatar','|Karakterini seç','avatar')+button('help','|Nasıl oynanır?','help')+'</div>'+
-      '<div class="bk-side"></div><div class="bk-camera">'+button('plus','|Yakınlaştır','plus')+button('home','|Kamerayı sıfırla','camera')+button('minus','|Uzaklaştır','minus')+'</div>'+
+      '<div class="bk-side"></div><div class="bk-camera">'+button('island','|Ada haritası','map','bk-mapbtn')+button('plus','|Yakınlaştır','plus')+button('home','|Kamerayı sıfırla','camera')+button('minus','|Uzaklaştır','minus')+'</div>'+
       '<button data-do="profile" class="bk-tag"></button><div class="bk-dock"></div><div class="bk-placement"></div></div>'+
+      '<div class="bk-skip" hidden><b>Adaya hoş geldin!</b>'+button('skip','Atla',null)+'</div>'+
       '<div class="bk-overlay" hidden></div><div class="bk-toast" hidden role="status" aria-live="polite"></div>';
     get('.bk-top b').textContent=name;label();
     try{view=world(get('canvas'))}catch{failure('Bu cihaz 3B görüntüyü açamadı. WebGL 2 destekleyen güncel bir tarayıcıda tekrar dene.');return}
@@ -1928,8 +2378,8 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     root.append(style);
     view.outfit(costume);view.resize();controls(get('canvas'));drawHUD();
     showTutorial=owner&&!state.tasks.completed.welcome&&!state.tasks.progress.totalCareActions;
-    if(showTutorial){view.control('intro');nameForm('welcome')}else {view.control('home');get('canvas').focus()}
-    last=performance.now();playing=true;raf=requestAnimationFrame(animate)
+    if(showTutorial){view.control('intro');wardrobe(true)}else {view.control('home');get('canvas').focus()}
+    last=performance.now();playing=true;if(session){pulse();if(session.pending)setTimeout(refresh,0)}raf=requestAnimationFrame(animate)
   }
   on(window,'storage',event=>{
     // A different tab modified this farm. Do not let an older view overwrite it.
@@ -1939,7 +2389,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   });
   on(root,'cancel',e=>{
     e.preventDefault();if(busy)return;
-    if(!view||get('.welcome'))close();
+    if(entering)finishEntry();else if(!view||firstChoice||get('.welcome'))close();
     else if(placing)cancelPlace();
     else if(!get('.bk-overlay').hidden)dismiss();else close()
   });

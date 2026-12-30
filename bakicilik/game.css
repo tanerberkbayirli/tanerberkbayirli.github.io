@@ -138,3 +138,53 @@ dialog.bk {--ink:#143b60;--deep:#145d9e;--glass:#fffef8;--shade:0 4px 0 #1754882
 @media(max-width:360px) and (max-height:700px){.bk-side,.bk-camera{gap:3px;top:74px}.bk-side button{padding:4px;min-width:55px}.bk-side button svg{height:24px;width:24px}.bk .bk-care button{font-size:11px}}
 @media(max-height:540px) and (max-width:740px){.bk button.bk-profile svg{display:none}.bk-top button:first-child svg{width:27px;height:27px}.bk-side button{min-height:40px}}
 
+
+.bk .bk-balance{font-size:16px;gap:4px}
+.bk .bk-balance small{font-size:12px;font-weight:900;color:#125881}
+.bk .bk-top button,.bk .bk-camera button,.bk .bk-side button,.bk .bk-overlay button,.bk .bk-care button{min-height:48px;min-width:48px}
+.bk .bk-bowl{position:relative;width:136px;aspect-ratio:1;margin:8px auto;border:8px solid #b4dcfb;border-radius:50%;background:radial-gradient(#ffeaad 40%,#f7ba67 65%,#ffc789 70%);box-shadow:0 6px #518abd;display:grid;place-items:center}
+.bk .bk-bowl svg{width:68px;height:68px}
+.bk-bowl i{position:absolute;inset:0;transition:transform .6s ease-in-out}
+.bk-bowl i:after{content:'';position:absolute;top:-12px;left:43%;width:14px;height:61px;border-radius:10px;background:#a56437;border:3px solid #ffe1a1;box-shadow:0 4px 5px #60391759}
+.bk-playfield{height:140px;position:relative;border-radius:20px;background:radial-gradient(ellipse at 20% 86%,#b3fcfc 1%,transparent 3%),linear-gradient(#b4eaff,#26b8df 52%,#1283c9);box-shadow:inset 0 -8px #05386b24}
+.bk-playfield.wool{background:linear-gradient(#fff2cd,#ffe3b4 44%,#eda069 45%,#eda069 55%,#ffe3b4 56%)}
+.bk-aim,.bk-runner{position:absolute;top:50%;transform:translate(-50%,-50%);width:24%;height:74%;border-radius:18px;background:#72e5acaa;border:3px dashed #136946}
+.rings .bk-aim{border:7px solid #ff993d;box-shadow:0 0 0 3px #fff9de,inset 0 0 0 3px #fff9de;background:#fff5;height:auto;aspect-ratio:1;border-radius:50%}
+.bk .bk-runner{width:16%;height:auto;background:none;border:none}
+.bk .bk-runner svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 2px #16437326)}
+.bk .bk-playfield.inside{outline:4px solid #166795}
+.bk .bk-lights{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bk .bk-lights button{padding:12px 6px;background:#104d84;opacity:1}
+.bk .bk-lights button:disabled{opacity:1}
+.bk .bk-lights svg{height:42px;width:42px}
+.bk .bk-lights button.glow{background:#ffd166;box-shadow:inset 0 0 0 4px #f38a21}
+.bk .bk-mark{min-height:1.5em;text-align:center;font-weight:800}
+.bk .bk-photo{margin:0;display:grid;gap:7px;text-align:center}
+.bk .bk-photo img{width:100%;max-height:36dvh;object-fit:contain;border-radius:16px;background:#cbf0ff}
+@media(max-height:540px){.bk .bk-side{display:grid;grid-template-columns:repeat(2,auto);top:43%}}
+@media(max-width:460px){.bk .bk-top{gap:5px}.bk .bk-balance{font-size:13px;padding:6px}.bk .bk-balance svg{width:22px;height:22px}.bk .bk-top small{font-size:10px}.bk .bk-top button:first-child{padding:6px;gap:4px}.bk .bk-top button:first-child svg{height:29px;width:29px}}
+@media(prefers-reduced-motion:reduce){.bk .bk-bowl i{transition:none}}
+
+.bk .bk-mapbtn{position:relative}
+.bk-mapbtn:not([data-count=""])[data-count]:after{content:attr(data-count);position:absolute;top:-5px;right:-4px;min-width:21px;line-height:21px;border-radius:15px;background:#bb3551;color:white;font-size:13px}
+.bk .atlas section,.bk .post section{width:min(100%,410px);gap:11px}
+.bk .bk-atlas{width:100%;height:clamp(110px,24dvh,220px);flex-shrink:0;background:linear-gradient(#99e9f6,#45bafa);border-radius:18px}
+.bk .post select,.bk #bk-note{width:100%;min-height:48px;padding:10px;border-radius:14px;background:#edf8ff;border:1px solid #96cbe7;color:#12405f;font:inherit;font-size:16px;box-sizing:border-box}
+.bk-letter{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px;background:#e4f5ff}
+.bk .bk-letter svg{width:36px;height:36px;flex-shrink:0}
+.bk-letter div{min-width:0;flex:1;text-align:left}
+.bk-letter p{overflow-wrap:anywhere;white-space:pre-wrap;margin:6px 0 0}
+.bk-letter small{display:block}
+.bk .bk-skip{position:absolute;bottom:max(9%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:#0b355bee;padding:8px 10px 8px 20px;color:white;white-space:nowrap;border-radius:32px}
+.bk .bk-skip button{min-height:48px;border-radius:26px}
+.bk .bk-skip[hidden],.bk-arrival .bk-deck>*:not(canvas){display:none!important}
+@media(prefers-reduced-motion:no-preference){
+  .bk-letter.revealed svg{animation:bk-open .8s ease-out}
+  .bk .bk-skip{animation:bk-welcome .42s ease-out}
+  @keyframes bk-open{0%{transform:scale(.6) rotate(-18deg)}45%{transform:scale(1.35) rotate(16deg)}80%{transform:rotate(-9deg)}}
+  @keyframes bk-welcome{from{opacity:0;transform:translate(-50%,10px)}}
+}
+
+.bk-deck:has(+ .bk-skip + .wardrobe:not([hidden]))>:not(canvas){display:none}
+.bk-deck:has(+ .bk-skip + .welcome:not([hidden]))>:not(canvas){display:none}
+.bk .bk-skip button{color:#134365;background:#fff8dd;padding:9px 18px}

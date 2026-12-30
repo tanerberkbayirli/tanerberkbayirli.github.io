@@ -11,7 +11,7 @@
 .code{font-size:clamp(1rem,4vw,1.8rem)}.farm-link{flex-wrap:wrap}
 #migrate{margin-top:1.2rem}#migrate p{margin-bottom:.6rem}
 </style>
-<link rel="stylesheet" href="./game.css">
+<link rel="stylesheet" href="./game.css?v=ada21">
 </head>
 <body>
 <header><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">❋</span>Bakıcılık</a><span class="badge" id="mode">Yükleniyor…</span></header>
@@ -26,19 +26,20 @@
 <article class="card"><span class="icon" aria-hidden="true">🌱</span><h2>Yeni çiftlik kur</h2><p>Yeni bir ada ve sana özel bir çiftlik koduyla başla. Ziyaretçiler çiftlik ve hayvan adlarını görebilir. Kişisel bilgi kullanma.</p><form id="create-form"><label for="name">Çiftlik adı</label><div class="form-row"><div><input id="name" maxlength="40" placeholder="Örn. Yeşil Vadi" required></div><button>Çiftlik kur</button></div></form></article>
 <article class="card"><span class="icon" aria-hidden="true">🧭</span><h2>Çiftliği ziyaret et</h2><p>Kayıtlı bir çiftliğin kodunu gir. Büyük veya küçük harf kullanabilirsin.</p><form id="visit-form"><label for="visit-code">Çiftlik kodu</label><div class="form-row"><div><input id="visit-code" maxlength="32" placeholder="Ziyaret kodu" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div><button class="secondary">Ziyaret et</button></div></form></article>
 </div>
-<h2 class="section">Çiftliklerim</h2><article class="card"><div id="farms" class="farm-list"></div><p id="empty">Henüz kayıtlı çiftliğin yok.</p></article>
+<h2 class="section">Çiftliklerim</h2><article class="card"><div id="farms" class="farm-list"></div><p id="empty">Henüz kayıtlı çiftliğin yok.</p><details><summary>Yedekten yerel çiftlik aç</summary><p>Yedeğin ayrı bir çiftliğe yüklenir. Eski kaydın korunur.</p><label for="import-data">Bakıcılık yedek dosyası</label><input id="import-data" type="file" accept=".json,application/json"></details></article>
 </section>
 <section id="farm-view" hidden>
 <div class="farm-head"><a href="./" id="back">← Ana sayfa</a><span class="badge" id="role"></span></div>
 <div id="game"></div>
 <div class="farm-card"><span class="eyebrow">Çiftlik kimliği</span><h1 id="farm-name"></h1><div class="code" id="farm-code"></div><div class="actions"><button id="copy-link">Ziyaret bağlantısını kopyala</button></div></div>
-<div id="owner-panel" class="detail" hidden><article class="card"><form id="migrate" hidden><p>İlerlemeni başka cihazlarda da görmek için yeni bir ziyaret kodu al. Yerel kayıt ayrı kalır.</p><button>Çevrimiçi kopya oluştur</button></form><h2>Çiftliğini yönet</h2><form id="rename-form"><label for="rename">Çiftlik adı</label><div class="form-row"><div><input id="rename" maxlength="40" required></div><button>Kaydet</button></div></form></article><article class="card"><h2>Sahiplik anahtarı</h2><p id="key-description">Bu özel anahtarı güvenli bir yerde sakla. Ziyaret bağlantısına ekleme ve kimseyle paylaşma.</p><button class="secondary" id="reveal-key">Anahtarı göster</button><p id="owner-key" class="owner-key" hidden></p></article></div>
+<div id="owner-panel" class="detail" hidden><article class="card"><form id="team" hidden><p id="team-about"></p><button class="secondary">Birlikte bakım</button></form><form id="migrate" hidden><p>İlerlemeni başka cihazlarda da görmek için yeni bir ziyaret kodu al. Yerel kayıt ayrı kalır.</p><button>Çevrimiçi kopya oluştur</button></form><h2>Çiftliğini yönet</h2><details><summary>İlerlemeyi yedekle</summary><p>Hayvanlar ve ilerleme yedeklenir. Sahiplik anahtarın ve albümün bu dosyaya eklenmez.</p><button type="button" class="secondary" id="export-data">Yedeği indir</button> <button type="button" class="secondary" id="recover-data">Son yedeği ayrı aç</button></details><form id="rename-form"><label for="rename">Çiftlik adı</label><div class="form-row"><div><input id="rename" maxlength="40" required></div><button>Kaydet</button></div></form></article><article class="card"><h2>Sahiplik anahtarı</h2><p id="key-description">Bu özel anahtarı güvenli bir yerde sakla. Ziyaret bağlantısına ekleme ve kimseyle paylaşma.</p><button class="secondary" id="reveal-key">Anahtarı göster</button><p id="owner-key" class="owner-key" hidden></p></article></div>
 <article class="card" id="claim-panel" hidden><h2>Bu çiftlik sana mı ait?</h2><p>Çiftlik sahibinin özel anahtarıyla yönetim erişimini geri alabilirsin.</p><form id="claim-form"><label for="recovery">Sahiplik anahtarı</label><div class="form-row"><div><input id="recovery" type="password" autocomplete="off" spellcheck="false" required></div><button>Çiftliğimi aç</button></div></form></article>
 </section>
 </main><footer><span>Bakıcılık · Deniz Bahçesi</span><span>Oyun ilerlemesi bu tarayıcıda tutulur.</span></footer>
-<script src="./config.js?v=sync21"></script>
+<script src="./config.js?v=ada21"></script>
 <script src="./farm-state.js"></script>
 <script src="./three.min.js"></script>
-<script src="./game.js?v=sync21"></script>
-<script src="./cloud.js?v=sync21"></script>
+<script src="./pati.js?v=ada21"></script>
+<script src="./game.js?v=ada21"></script>
+<script src="./cloud.js?v=ada21"></script>
 </body></html>
