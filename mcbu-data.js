@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "30 Aralık 2026 · 13:21",
+  "updatedAt": "30 Aralık 2026 · 14:51",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 46
+    "events": 47
   },
   "events": [
     {
@@ -652,6 +652,21 @@ window.MCBU_DATA = {
       "postUrl": "https://www.instagram.com/mcbu1992/p/DhkQHcVM0Ej/",
       "actionUrl": "https://genclikhizmetleri.gov.tr/hizmetlerimiz/genclik-projeleri-destek-programi-6/unides/",
       "actionLabel": "Başvuru ve Koşullar"
+    },
+    {
+      "id": "mcbu-fulbright-lisansustu-2028-2029",
+      "title": "Fulbright Yüksek Lisans ve Doktora Bursu — 2028–2029",
+      "club": "Türkiye Fulbright Eğitim Komisyonu · @mcbu1992",
+      "kind": "open",
+      "badge": "Burs · Lisansüstü",
+      "dateText": "Son Başvuru: 31 Mart 2027, 23:59",
+      "startIso": "2027-03-31T23:59:00+03:00",
+      "endIso": "2027-03-31T23:59:00+03:00",
+      "location": "Çevrim içi başvuru",
+      "details": "ABD'de 2028–2029 güz döneminde başlayacak yüksek lisans ve doktora için burs başvurusu. Yüksek lisans için lisans mezuniyeti (en geç Temmuz 2028) ve 3,00/4,00; doktora için ilgili dereceye en geç Temmuz 2028'de sahip olmak ve 3,50/4,00 ortalama aranır. Diğer vatandaşlık, İngilizce ve programa özgü koşullar resmî burs sayfalarında.",
+      "postUrl": "https://www.instagram.com/mcbu1992/p/Dhkfn8gsBBS/",
+      "actionUrl": "https://fulbright.org.tr/turk-vatandaslarina-verilen-burslar",
+      "actionLabel": "Burs Koşulları ve Başvuru"
     }
   ],
   "accounts": [
