@@ -5,7 +5,7 @@ window.MCBU_DATA = {
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 42
+    "events": 45
   },
   "events": [
     {
@@ -588,6 +588,54 @@ window.MCBU_DATA = {
       "location": "Ferdi Zeyrek Millet Çarşısı, Manisa",
       "details": "Ücretsiz konser. 19:15’te Hükümet Konağı, Cafe Sera ve Murat Germen İlkokulu önlerinden servis kalkacak; konser sonrasında dönüş de sağlanacak.",
       "postUrl": "https://www.sehzadeler.bel.tr/tr/Haberler/Detay/3896",
+      "scope": "manisa"
+    },
+    {
+      "id": "manisa-sehir-tiyatrosu-gdk-2027-01",
+      "title": "G.D.K. (Genetiği Değiştirilmiş Kadın Projesi)",
+      "club": "Manisa Büyükşehir Belediyesi Şehir Tiyatrosu",
+      "kind": "timed",
+      "badge": "Tiyatro · Öğrenci 54 TL",
+      "dateText": "6, 8, 13 ve 15 Ocak 2027 · 19:00",
+      "startIso": "2027-01-06T19:00:00+03:00",
+      "endIso": "2027-01-15T20:10:00+03:00",
+      "location": "Manisa BB Şehir Tiyatrosu Uğur Mumcu Sahnesi, Şehzadeler",
+      "details": "70 dakikalık kara komedi, 12+. Dört ayrı seans; her biri 19:00. Öğrenci bileti 54 TL, tam 106 TL olarak listeleniyor; güncel bilet durumu satış sayfasından kontrol edilmeli.",
+      "postUrl": "https://cdn.biletinial.com/tr-tr/tiyatro/gdk-genetigi-degistirilmis-kadin-projesi",
+      "actionUrl": "https://biletinial.com/tr-tr/tiyatro/gdk-genetigi-degistirilmis-kadin-projesi",
+      "actionLabel": "Seans ve Biletler",
+      "scope": "manisa"
+    },
+    {
+      "id": "manisa-sehir-tiyatrosu-siddetli-gecimsizlik-2027-01",
+      "title": "Şiddetli Geçimsizlik",
+      "club": "Manisa Büyükşehir Belediyesi Şehir Tiyatrosu",
+      "kind": "timed",
+      "badge": "Tiyatro · Öğrenci 54 TL",
+      "dateText": "20 ve 22 Ocak 2027 · 19:00",
+      "startIso": "2027-01-20T19:00:00+03:00",
+      "endIso": "2027-01-22T20:10:00+03:00",
+      "location": "Manisa BB Şehir Tiyatrosu Uğur Mumcu Sahnesi, Şehzadeler",
+      "details": "70 dakikalık komedi, 12+. İki ayrı seans; her biri 19:00. Öğrenci 54 TL, tam 106 TL olarak listeleniyor; güncel bilet durumu satış sayfasından kontrol edilmeli.",
+      "postUrl": "https://biletinial.com/tr-tr/tiyatro/siddetli-gecimsizlik?cinemaId=3660",
+      "actionUrl": "https://biletinial.com/tr-tr/tiyatro/siddetli-gecimsizlik?cinemaId=3660",
+      "actionLabel": "Seans ve Biletler",
+      "scope": "manisa"
+    },
+    {
+      "id": "manisa-sehir-tiyatrosu-mizojini-2027-01",
+      "title": "Mizojini (Küller ve Hatıralar)",
+      "club": "Manisa Büyükşehir Belediyesi Şehir Tiyatrosu",
+      "kind": "timed",
+      "badge": "Tiyatro · Öğrenci 54 TL",
+      "dateText": "27 ve 29 Ocak 2027 · 19:00",
+      "startIso": "2027-01-27T19:00:00+03:00",
+      "endIso": "2027-01-29T20:05:00+03:00",
+      "location": "Manisa BB Şehir Tiyatrosu Uğur Mumcu Sahnesi, Şehzadeler",
+      "details": "65 dakikalık dram, 12+. İki ayrı seans; her biri 19:00. Öğrenci 54 TL, tam 106 TL olarak listeleniyor; güncel bilet durumu satış sayfasından kontrol edilmeli.",
+      "postUrl": "https://biletinial.com/tr-tr/tiyatro/mizojini-kuller-ve-hatiralar-manisa-bb?cinemaId=3660",
+      "actionUrl": "https://biletinial.com/tr-tr/tiyatro/mizojini-kuller-ve-hatiralar-manisa-bb?cinemaId=3660",
+      "actionLabel": "Seans ve Biletler",
       "scope": "manisa"
     }
   ],
