@@ -1566,7 +1566,7 @@ function mission(state) {
   return {title:'Birlikte büyüyoruz',steps:[],ready:false}
 }
 let teardown=()=>{},renameFarm=()=>{};
-function mount(holder,{code,name,owner=false,cloud=false}){
+function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=null}){
   teardown();
   const api=window.BakicilikState;
   const abort=new AbortController(),signal=abort.signal;
@@ -1673,7 +1673,40 @@ function mount(holder,{code,name,owner=false,cloud=false}){
     placing=null;view.place(null);get('.bk-deck').classList.remove('design');get('.bk-placement').replaceChildren()
   }
   function help(){
-    panel('Adada ilk adımlar','<p><b>Yürü</b> · Çime dokun ya da ok tuşlarını kullan. Dostuna dokunursan yanına gidersin.</p><p><b>Manzarayı değiştir</b> · Sürükle, iki parmakla yakınlaştır veya fare tekerleğini çevir. Q ve E ile de döndürebilirsin. Kamera simgesi başlangıç açısına döndürür.</p>'+(owner?'<p><b>Bakım yap</b> · Kıyıdaki topa ya da Top oyna düğmesine dokun. Topu alıp seçtiğin dostuna atarsın. Alttaki düğmelerle yıldız kazan. Görevler bölümünde yeni dostlar edin. Adına dokunarak bir dostun kartını aç.</p>':'')+'<p><b>Çiftlik kartı</b> · Sol üstteki ev düğmesinden koduna ve paylaşım bağlantısına ulaş.</p><p>Oyun ilerlemesi yalnızca bu tarayıcıda tutulur.</p>'+button('close','Adaya dön',null,'primary'))
+    panel('Adada ilk adımlar','<p><b>Yürü</b> · Çime dokun ya da ok tuşlarını kullan. Dostuna dokunursan yanına gidersin.</p><p><b>Manzarayı değiştir</b> · Sürükle, iki parmakla yakınlaştır veya fare tekerleğini çevir. Q ve E ile de döndürebilirsin. Kamera simgesi başlangıç açısına döndürür.</p>'+(owner?'<p><b>Bakım yap</b> · Kıyıdaki topa ya da Top oyna düğmesine dokun. Topu alıp seçtiğin dostuna atarsın. Alttaki düğmelerle yıldız kazan. Görevler bölümünde yeni dostlar edin. Adına dokunarak bir dostun kartını aç.</p>':'')+'<p><b>Çiftlik kartı</b> · Sol üstteki ev düğmesinden koduna ve paylaşım bağlantısına ulaş.</p><p>'+(cloud?'Ziyaret koduyla güncel çiftliği görebilirsin. Başka cihazda bakım yapmak için çiftlik kartına özel sahiplik anahtarını gir.':'Oyun ilerlemesi yalnızca bu tarayıcıda tutulur.')+'</p>'+button('close','Adaya dön',null,'primary'))
+  }
+  // Poll only while the farm is visible. A poll that overlapped a save may
+  // never advance the revision behind an older on-screen state.
+  let checking=false,offline=false;
+  function label(){
+    const node=get('.bk-top small');if(!node)return;
+    node.textContent=(cloud?(offline?'Bağlantı yok':owner?'Ortak çiftlik':'Misafir'):owner?'Yerel oyun':'Misafir')+' · '+(cloud&&code.length>6?code.slice(0,5)+'…':code)
+  }
+  async function refresh(){
+    if(!session||checking||signal.aborted||!playing||busy||document.hidden||!view)return;
+    checking=true;
+    try{
+      const snapshot=await session.poll();
+      if(signal.aborted||busy||!playing||!view)return;
+      if(snapshot){
+        state=session.receive(snapshot);
+        if(!active())selected=state.animals[0].id;
+        if(placing)cancelPlace();
+        if(!get('.bk-overlay').hidden&&!get('.wardrobe'))dismiss();
+        drawHUD();
+        notify('Çiftlik güncellendi.')
+      }else if(offline)notify('Bağlantı geri geldi.');
+      offline=false
+    }catch{
+      if(!signal.aborted&&!offline&&playing)notify('Bağlantı kesildi. Son kaydı görüyorsun. Yeniden bağlanmayı deniyoruz.',6200);
+      offline=true
+    }finally{checking=false;if(!signal.aborted)label()}
+  }
+  if(session){
+    const poll=setInterval(refresh,5000);
+    signal.addEventListener('abort',()=>clearInterval(poll),{once:true});
+    on(window,'online',refresh);on(document,'visibilitychange',refresh);
+    on(window,'offline',()=>{offline=true;label();notify('Bağlantı kesildi. Son kaydı görüyorsun.')})
   }
   async function commit(edit,after){
     if(busy||!owner||!playing)return;
@@ -1684,11 +1717,19 @@ function mount(holder,{code,name,owner=false,cloud=false}){
       const result=edit(copy);
       if(result?.ok===false)throw Error('rule');
       const next=result?.state||copy;
-      const saved=await api.save(code,next);
+      const saved=session?await session.save(next):await api.save(code,next);
       if(signal.aborted)return;
       if(!saved?.ok||!saved.state)throw Error('save');
       state=saved.state;
+      if(session){offline=false;label()}
     }catch(error){
+      if(session&&error.message!=='rule'){
+        if(signal.aborted)return;
+        const conflict=error.kind==='conflict';
+        notify(conflict?'Çiftlik başka bir cihazda değişti. Güncellenince işlemi yeniden yap.':'İşlem doğrulanamadı. Devam etmeden önce son kaydı kontrol et.',6500);
+        if(error.kind==='network'){offline=true;label()}
+        setTimeout(refresh,0);return
+      }
       notify(error.message==='rule'?'Bu işlem tamamlanamadı. Başka bir seçim dene.':'Kaydedilemedi. Tarayıcıda yer ve depolama izni olduğunu kontrol et. Değişiklik uygulanmadı.',6300);
       return
     }finally{busy=false}
@@ -1854,11 +1895,11 @@ function mount(holder,{code,name,owner=false,cloud=false}){
   async function open(){
     if(root.open)return;
     root.showModal();document.documentElement.classList.add('bk-active');
-    if(view){playing=true;view.resize();last=performance.now();raf=requestAnimationFrame(animate);return}
+    if(view){playing=true;view.resize();if(session)refresh();last=performance.now();raf=requestAnimationFrame(animate);return}
     root.innerHTML='<div class="bk-fail" role="status">Ada hazırlanıyor…</div>';
     try{
       if(!api)throw Error();
-      state=await api.load(code);
+      state=session?snapshot:await api.load(code);
       if(!state||state.farmCode!==code||!state.animals?.length)throw Error()
     } catch {
       failure('Ada kaydı okunamadı. Kaydının üzerine yazmadık. Sayfayı yenileyip tekrar deneyebilirsin.');return
@@ -1871,7 +1912,7 @@ function mount(holder,{code,name,owner=false,cloud=false}){
       '<div class="bk-side"></div><div class="bk-camera">'+button('plus','|Yakınlaştır','plus')+button('home','|Kamerayı sıfırla','camera')+button('minus','|Uzaklaştır','minus')+'</div>'+
       '<button data-do="profile" class="bk-tag"></button><div class="bk-dock"></div><div class="bk-placement"></div></div>'+
       '<div class="bk-overlay" hidden></div><div class="bk-toast" hidden role="status" aria-live="polite"></div>';
-    get('.bk-top b').textContent=name;get('.bk-top small').textContent=(owner?'Yerel oyun':'Misafir')+' · '+code;
+    get('.bk-top b').textContent=name;label();
     try{view=world(get('canvas'))}catch{failure('Bu cihaz 3B görüntüyü açamadı. WebGL 2 destekleyen güncel bir tarayıcıda tekrar dene.');return}
     const style=document.createElement('style');
     style.textContent=`
@@ -1892,7 +1933,7 @@ function mount(holder,{code,name,owner=false,cloud=false}){
   }
   on(window,'storage',event=>{
     // A different tab modified this farm. Do not let an older view overwrite it.
-    if(api&&event.key===api.storageKey(code)&&view){
+    if(!session&&api&&event.key===api.storageKey(code)&&view){
       failure('Bu çiftlik başka bir sekmede değişti. Güncel hâlini açmak için yeniden dene.')
     }
   });

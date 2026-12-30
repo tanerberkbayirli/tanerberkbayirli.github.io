@@ -1,27 +1,19 @@
 # Bakıcılık · Deniz Bahçesi
 
-Yavru foka isim verip besle, yıka ve top oynat. İlk üç farklı bakım görevi kediyi, toplam 10 ve 20 bakım birer yeni foku açar. Yıldızlarla ada süsleri ve aksesuarlar alabilirsin. Yürümek için adaya dokun veya ok tuşlarını kullan. Sürükleyerek döndür, iki parmakla ya da fare tekerleğiyle yakınlaş.
+WebGL 2 destekli bir tarayıcıda `/bakicilik/` adresini aç. Yavru foka ad ver, karakterini seç, besle, yıka ve top oynat. İstersen bir kedi ve başka foklar da sahiplenebilirsin. Oyunun üç boyutlu sahnesi yerel Three.js r169 paketini kullanır.
 
-WebGL 2 destekli güncel bir tarayıcı gerekir. Oyun, MIT lisanslı Three.js r169 paketini yerelden yükler. Oyun ilerlemesi `farm-state.js` tarafından her çiftlik kodu için ayrı saklanır. Tarayıcı verilerini silmek yerel kayıtları da siler. Sahiplik anahtarı bir yedek değildir.
+## Kayıtlar ve ziyaretler
 
-## Durum
-- Varsayılan mod açıkça etiketlenmiş **Yerel oyun**: kayıtlar aynı tarayıcıda kalır; başka cihazdan ziyaret edilemez.
-- GitHub Pages yalnızca statik dosya barındırır. Gerçek cihazlar arası kullanım için veritabanının bağlanması gerekir.
-- 6 rastgele karakter (A–Z, 2–9, I/O hariç), büyük/küçük harf duyarsız ziyaret, ayrı çiftlikler; ziyaret bağlantısı örneği `https://tanerberkbayirli.github.io/bakicilik/#WASD82`. Bu örnek kodun kayıtlı olduğu anlamına gelmez.
+- Ayarlar boşken **Yerel oyun** çalışır. İlerleme ve ziyaret bağlantısı bu tarayıcıya özeldir. Tarayıcı verilerini silmek yerel çiftlikleri de siler.
+- **Ortak çiftlik** için ayrı bir ücretsiz Supabase projesi gerekir. Aşağıdaki kurulumu tamamladıktan sonra yeni çiftlikler çevrimiçi oluşturulur. Mevcut yerel kayıtlar ve kısa bağlantıları korunur.
+- Bir yerel çiftliğin kartından **Çevrimiçi kopya oluştur** seçeneğini kullanabilirsin. Onay verdiğinde o andaki ilerleme 20 karakterli yeni bir kodla kopyalanır. Eski kayıt ayrı kalır. Kendiliğinden veri aktarılmaz.
+- Ziyaret bağlantısına sahip olanlar çiftlik ve hayvan adlarını, bakımı, envanteri, aksesuarları ve ilerlemeyi görebilir. Kişisel bilgi yazma. Başka bir cihazında yönetim için ziyaret bağlantısını aç, sol üstten çiftlik kartına dön ve özel sahiplik anahtarını gir. Bu anahtarı başka oyuncularla paylaşma. Karakter seçimi cihaz başına saklanır.
+- Görünür oyun her beş saniyede bir değişiklikleri kontrol eder. Eski sürüm güncel kaydı ezemez. Çakışma bildirimi alırsan son durum yüklendikten sonra işlemi tekrarla. Bağlantı koptuğunda son görünen durum korunur. Sunucu onayı olmadan işlem kaydedilmiş sayılmaz. Kayıt farklı bir yerel çiftliğe yönlendirilmez.
 
-## İsteğe bağlı çiftlik kimliği sunucusu
+## Kurulum
 
-Aşağıdaki kurulum yalnızca çiftlik adı, kodu ve sahiplik işlemlerini kapsar. Hayvanlar, dekorlar ve bakım kayıtları bu kurulumla da tarayıcıda kalır.
-1. [Supabase](https://supabase.com/) üzerinde ayrı bir ücretsiz proje oluştur. Mevcut başka uygulamanın veritabanını kullanma.
-2. SQL Editor'da bu klasördeki `schema.sql` dosyasını çalıştır. Tablo doğrudan API'ye açık değildir; yalnızca dört kısıtlı RPC fonksiyonu kullanılır.
-3. Project URL ve API Keys bölümündeki **Publishable key** değerini `config.js` dosyasına koyup GitHub'a kaydet. Örnek: `window.BAKICILIK_CONFIG = { url: "https://project-id.supabase.co", publishableKey: "sb_publishable_..." };`. Secret/service_role anahtarını asla burada kullanma.
-4. Sayfayı yenile: rozet "Çiftlik kimliği çevrimiçi" olmalı. Bağlantı başarısızsa hata açıkça gösterilir; kayıtlar sessizce yerel moda geçirilmez.
-5. Bir çiftlik aç, ziyaret linkini kopyala ve ayrı bir gizli pencere/cihazdan aç. Aynı çiftlik adı ve kodu görünür ama misafir değiştiremez. Sahibinin özel 64 karakterlik anahtarıyla diğer cihazdan yönetim erişimi alınabilir. Anahtarı paylaşma veya ziyaret linkine ekleme. Yanlış anahtar ile değiştirme isteği reddedilir.
+1. Oyuna ayrılmış Supabase projesinin SQL Editor ekranında `schema.sql` dosyasını çalıştır. Önceki kimlik tablosu korunur. Özel `bakicilik_private` şemasını Data API listesine ekleme. API üzerinden yalnızca `public.bakicilik_sync` çağrısı gerekir.
+2. `config.js` içinde proje adresini ve yalnızca `sb_publishable_` ile başlayan genel anahtarı ayarla. Gizli anahtarları, bağlantı dizelerini ve sahiplik anahtarlarını depoya koyma.
+3. İki bağımsız tarayıcıda bir yeni çiftliği ve başka bir kodu dene. İlkinde yapılan değişiklikleri ikinci tarayıcıda kontrol et. Kod tek başına düzenleme yetkisi vermez.
 
-Yerel veriler buluta aktarılmaz; ayrı depolama alanları kullanılır. Gerçek sunucu bağlantısı kurulduğunda iki farklı cihazla test edilmelidir.
-
-## Güvenlik
-Kod bir ziyaret kimliğidir, kimlik doğrulama bilgisi değildir. Her çiftlik için Web Crypto tarafından üretilen bağımsız 256 bit sahiplik anahtarı saklanır; veritabanına sadece SHA-256 özeti kaydedilir. Anahtar kaybolursa bu sürümde hesap/kurtarma servisi yoktur. Sahiplik kontrolü sunucuda yapılır; yalnızca ziyaret koduyla düzenleme yapılamaz. Çiftlik adı halka açık kabul edilir, kişisel bilgi koyma. Küresel bir kod dizini yoktur ancak kodlar tahmin edilebilir; gizli alan olarak tasarlanmamıştır. Halka açık büyük ölçekli dağıtımdan önce oluşturma/arama için sunucu tarafı hız limiti veya bot koruması eklenmelidir.
-
-Kaynak: [Supabase fiyatlandırma](https://supabase.com/pricing), [API anahtarları](https://supabase.com/docs/guides/getting-started/api-keys), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
-
+Yeni kodlar Web Crypto ile rastgele seçilen 100 bit içerir. Sahiplik anahtarı 256 bit uzunluğundadır ve veritabanında özeti saklanır. RLS açık, tablodan toplu okuma ve doğrudan yazma kapalıdır. Eski kimliklerin kısa kodları yeni ziyaret kodları kadar güçlü değildir. Bu küçük arkadaş oyunu için hazırlanmış kurulumda üretim ölçeğinde istek sınırlama yoktur. Genel dağıtım öncesinde proje kotalarını ve kötüye kullanım önlemlerini gözden geçir.
