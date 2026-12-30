@@ -310,6 +310,67 @@ function world(canvas) {
 
   batch(land);
 
+  // The hinged chin, tongue and food all share the muzzle's coordinate system.
+  // The same motion therefore follows the head through turns and growth.
+  function makeMouth(face,cat,fur) {
+    const top=cat?-.156:-.153,depth=cat?.745:.748,width=cat?.134:.155;
+    const jaw=group(face,0,top,depth),hinge=group(jaw,0,0,-.148);
+    egg(hinge,cat?0xfff0dd:fur,0,-.047,.097,width*1.12,.083,.076,24);
+    const opening=egg(jaw,0x602c40,0,0,0,width,.1,.022,28);
+    const tongue=egg(jaw,0xff8899,0,0,.018,width*.68,.04,.012,24);
+    const food=group(face);
+    egg(food,0x50b9f4,0,0,0,.315,.16,.112);
+    cyl(food,0x1472be,.271,0,0,.041,.233,.151,3).rotation.z=-1.57;
+    egg(food,dark,-.165,.038,.108,.033);
+    jaw.visible=food.visible=false;food.scale.setScalar(0);
+    return {jaw,hinge,opening,tongue,food,top,depth}
+  }
+  function eat(pet,u,still){
+    const {cat,head,mouth:m}=pet;
+    const {jaw,hinge,opening,tongue,food,top,depth}=m;
+    if(u<=0||u>=1){
+      if(jaw.visible||food.visible||hinge.rotation.x){
+        jaw.visible=food.visible=false;hinge.rotation.x=hinge.position.y=0;food.scale.setScalar(0)
+      }
+      return
+    }
+    const ramp=(a,b)=>ease((u-a)/(b-a));
+    const pulse=(at,duration)=>1-ease(abs(u-at)/duration);
+    const bite=ramp(.145,.31)*(1-ramp(.456,.548));
+    const chew=cat?.61*pulse(.60,.055)+.46*pulse(.723,.061)+.34*pulse(.847,.053)
+                  :.57*pulse(.618,.071)+.38*pulse(.777,.079);
+    const open=(bite+chew)*(still?.64:1);
+    const drop=(cat?.218:.247)*open;
+    jaw.visible=open>.005;
+    // The upper lip remains fixed. The lower jaw pivots back as it opens.
+    hinge.rotation.x=Math.asin(drop*.50/.148);
+    hinge.position.y=-drop*.51;
+    opening.position.y=-drop*.5;
+    opening.scale.y=drop*.53;
+    opening.scale.x=(cat?.134:.155)*(.58+.42*open);
+    tongue.position.y=-drop*.788;
+    tongue.scale.y=drop*.164;
+    tongue.scale.x=opening.scale.x*.63;
+    const reach=ramp(.058,.324),swallow=ramp(.324,.505);
+    const pose=ramp(0,.185)*(1-ramp(.836,1));
+    if(!still){
+      head.rotation.x=lerp(head.rotation.x,-.26-.43*pitch-.076*bite+.093*chew+.14*pulse(.91,.08),pose);
+      head.rotation.y=lerp(head.rotation.y,(cat?.18:.14)*(1-reach)-.055*chew,pose);
+      head.rotation.z*=1-pose*.82
+    }
+    // The fish reaches the lips nose first. Its tail clears the lip before
+    // the bite closes, then the remaining geometry is hidden inside the snout.
+    const size=(cat?.62:.705)*ramp(0,.089)*(1-swallow);
+    const angle=still?.78:.23+.55*reach+.59*swallow;
+    const front=.315*size;
+    const approach=still?0:1-reach;
+    food.visible=size>.0001;
+    food.scale.setScalar(size);
+    food.rotation.set(0,-angle,-.24*approach);
+    food.position.set(.75*approach+cos(angle)*front,
+      top-drop*.50-.32*approach+(still?0:.126*sin(Math.PI*reach)),
+      depth+.43*approach+sin(angle)*front-.13*swallow)
+  }
   // Each animal has its own skeleton of hinged primitive groups.
   function model(animal) {
     const cat=animal.species==='cat',stage=age(animal),size=[1,1.13,1.24][stage];
@@ -383,7 +444,7 @@ function world(canvas) {
     const shadow=shade(actor,0,-.091,2.03,2.34,.023);
     const ripple=ring(actor,foam,0,.19,0,.79,.02);
     const label=group(actor,0,size*(cat?2.52:2.12)+stage*.14,0);
-    return {actor,cat,stage,size,body,head,face,tail,eyes,paws,flukes,shadow,ripple,label}
+    return {actor,cat,stage,size,body,head,face,mouth:makeMouth(face,cat,fur),tail,eyes,paws,flukes,shadow,ripple,label}
   }
   const walker=group(scene,1.515,0,2.27);
   let coat,legs,arms;
@@ -784,15 +845,12 @@ function world(canvas) {
   const radiusBall=.372,restSpot=v(-3.09,radiusBall,1.96);
   const toy=ball(scene,restSpot.x,radiusBall,restSpot.z,radiusBall);
   const shadeBall=shade(scene,restSpot.x,restSpot.z,1.1,1);
-  const fish=group(scene),spray=group(scene);
-  egg(fish,0x50b9f4,0,0,0,.315,.16,.112);
-  cyl(fish,0x1472be,.271,0,0,.041,.233,.151,3).rotation.z=-1.57;
-  egg(fish,dark,-.165,.038,.108,.033);
+  const spray=group(scene);
   for(let i=0;i<11;i++){
-    const q=group(spray);egg(q,i%2?0x94edff:0xbfeafa,0,0,0,.062+i*.009);
+    const q=group(spray);egg(q,i<5?0x45c5ff:i%2?0xc2f3ff:0xf3fcff,0,0,0,.062+i*.009);
     egg(q,light,.033,.053,.067,.026)
   }
-  fish.visible=spray.visible=false;
+  spray.visible=false;
   // Hearts and sleepy letters float beside the face in camera space.
   const hearts=[],snores=[];
   for(let i=0;i<3;i++) {
@@ -893,14 +951,91 @@ function world(canvas) {
     let a=Math.atan2(p.x-center.x,p.z-center.z);
     walkTo(pet.cat?{x:p.x+1.5*cos(yaw)+.31*sin(yaw),z:p.z+.31*cos(yaw)-1.5*sin(yaw)}:{x:center.x+3.36*sin(a+.82),z:center.z+3.36*cos(a+.82)})
   }
-  function focus(id,close=true) {
+  function focus(id,close=true,walkIn=true) {
     cancelBall();activity=null;
     selected=id;intro=false;cameraMode='pet';if(close)zoom=max(zoom,1.44);
-    approach(id)
+    if(walkIn)approach(id)
+  }
+  // Meet at the water's edge or beside the cat, leaving room for the ball.
+  function meet(pet) {
+    const from=pet.actor.position.clone(),options=[];
+    const gap=(pet.cat?1.147:1.208)+.025*pet.stage;
+    for(let j=0;j<32;j++){
+      const facing=yaw+(j%2?1:-1)*Math.ceil(j/2)*TAU/32;
+      for(const side of [1,-1]){
+        const out=forward(facing+side*Math.PI/2);
+        const to=pet.cat?from.clone():v(center.x,0,center.z).addScaledVector(out,3.2-gap);
+        const stand=to.clone().addScaledVector(out,gap).addScaledVector(forward(facing),.25);
+        if(blocked(stand)||dist(stand,restSpot)<.71)continue;
+        const crowd=[...people.values()].some(o=>o!==pet&&
+          (dist(o.actor.position,to)<1.5||dist(o.actor.position,stand)<1.03));
+        const through=!pet.cat&&[...people.values()].some(o=>o!==pet&&!o.cat&&
+          [.25,.5,.75].some(t=>dist(o.actor.position,from.clone().lerp(to,t))<1.38));
+        const travel=dist(from,to);
+        const score=dist(walker.position,stand)+travel+32*(1-cos(facing-yaw-side*.293))+(crowd?32:0)+(through?14:0);
+        options.push({score,from,to,stand,facing,side,travel})
+      }
+    }
+    route=[];cursor.visible=false;keys.clear();
+    for(const plan of options.sort((a,b)=>a.score-b.score)){
+      walkTo(plan.stand);
+      if(route.length)return {...plan,waiting:true,begin:time,travel:max(.19,plan.travel/2.35)}
+    }
+  }
+  function stopCare(){
+    if(!activity||rally)return;
+    if(activity.touch){route=[];cursor.visible=false}
+    activity=null;spray.visible=false
+  }
+  function meetFrame(k){
+    const plan=activity?.touch;
+    if(!plan)return;
+    const {stand,facing,side,begin,travel}=plan;
+    if(plan.waiting){
+      activity.start=time;
+      if(time-begin>9||(!route.length&&dist(walker.position,stand)>.1)){stopCare();return}
+      if(!route.length&&time-begin>=travel)plan.waiting=false
+    }
+    if(!route.length)walker.rotation.y=turn(walker.rotation.y,facing-side*Math.PI/2,1-(1-k)**2)
+  }
+  // Aim the actual sleeve and hand at a point on the rounded cheek. Work in
+  // shoulder space, compensating for sleeve extension to keep the palm round.
+  function stroke(pet,plan,phase,strength){
+    const {side}=plan,arm=arms[side>0?1:0],face=pet.face;
+    const n=v(side,.124+.16*sin(phase),.325+.121*cos(phase)).normalize();
+    const palm=face.localToWorld(v(n.x*.745,n.y*.659,n.z*.65));
+    const normal=v(n.x/.745,n.y/.659,n.z/.65).transformDirection(face.matrixWorld);
+    palm.addScaledVector(normal,.081);
+    const dir=arm.parent.worldToLocal(palm).sub(arm.position);
+    const scale=Math.sqrt(max(.028,dir.lengthSq()-.127**2-.031**2))/.276;
+    arm.scale.y=lerp(1,scale,strength);
+    arm.children[arm.children.length-1].scale.y=.101/arm.scale.y;
+    const axis=v(side*.127,-.276*arm.scale.y,.031).normalize();
+    arm.quaternion.slerp(arm.quaternion.clone().setFromUnitVectors(axis,dir.normalize()),strength)
+  }
+  function rinse(face,side,u,still){
+    const foam=ease((u-.14)/.21)*(1-ease((u-.59)/.24));
+    const water=ease((u-.39)/.19)*(1-ease((u-.75)/.18));
+    spray.visible=foam+water>0;
+    if(!spray.visible)return;
+    spray.children.forEach((q,i)=>{
+      const drop=i<5;
+      const a=still?.33:((u*2.67+i*.37)%1);
+      const b=drop?1.39-2*a:.98+.26*sin(3*i+u*5);
+      const angle=side*(drop?i*.65-1.19:1.13+(i-8)*.34);
+      const radius=drop?1.16:1.035;
+      const point=v(.745*sin(angle)*cos(b),.659*sin(b),.65*cos(angle)*cos(b));
+      q.position.copy(face.localToWorld(point.multiplyScalar(radius)));
+      q.scale.setScalar(drop?water*sin(Math.PI*a):foam*(.87+.2*cos(19*u+i)));
+      if(drop)q.scale.y*=1.55
+    })
   }
   function act(id,type) {
     if(type==='play'){startBall(id);return}
-    focus(id,false);activity={id,type,start:time};
+    const close=type==='pet'||type==='wash';
+    focus(id,false,!close&&type!=='rest');
+    const touch=close?meet(people.get(id)):null;
+    activity={id,type,start:time,duration:type==='rest'?3.84:2.56,touch}
   }
   function resize() {
     let w=canvas.clientWidth||1,h=canvas.clientHeight||1;
@@ -911,6 +1046,13 @@ function world(canvas) {
     const w=canvas.clientWidth||1,h=canvas.clientHeight||1;
     let span=cameraMode==='design'?max(17.45,16.45*w/h)*.62/zoom:max(7.76,min(19.2,10.9*w/h))/zoom;
     const gamePet=rally&&people.get(rally.id).actor;
+    const closePet=cameraMode==='pet'&&activity&&!rally&&!reduced.matches?people.get(activity.id):null;
+    const plan=closePet&&activity.touch;
+    const frameWeight=closePet?1-ease(((time-activity.start)/activity.duration-.796)/.204):0;
+    if(frameWeight){
+      const near=plan?max(4.93,4.95*w/h,dist(walker.position,closePet.actor.position)+3.4):max(4.55,4.3*w/h);
+      span=lerp(span,plan?near:min(span,near),frameWeight)
+    }
     if(gamePet&&!reduced.matches)span=max(6.5,dist(gamePet.position,restSpot)+3.9,7.72*w/h);
     spanNow=spanNow?lerp(spanNow,span,k):span;span=spanNow;
     camera.left=-span/2;camera.right=span/2;camera.top=span*h/(2*w);camera.bottom=-camera.top;
@@ -920,6 +1062,11 @@ function world(canvas) {
     else if(cameraMode==='walk')goal.set(walker.position.x*.87,.36,walker.position.z*.87);
     else if(cameraMode==='design')goal.set(0,.24,0);
     else goal.set(-.18,.835,w<h?.26:.27);
+    if(frameWeight){
+      const h=closePet.head.getWorldPosition(v());
+      if(plan)h.lerp(walker.position.clone().setY(.87),.44);
+      goal.lerp(h,frameWeight)
+    }
     aim.lerp(goal,k);
     const target=aim.clone();
     if(intro&&w>h&&h<=540)target.add(v(cos(yaw),0,-sin(yaw)).multiplyScalar(span*.207));target.y-=min(.61,camera.top*.102);
@@ -937,7 +1084,10 @@ function world(canvas) {
     const hitBall=ray.intersectObject(toy,true)[0]||hypot(ballPos.x-x,ballPos.y-y)<20;
     let selectedPet,closest=Infinity;
     for(let pet of people.values()){
-      const hit=ray.intersectObject(pet.body,true)[0];
+      const hit=ray.intersectObject(pet.body,true).find(({object})=>{
+        for(let q=object;q;q=q.parent)if(!q.visible)return false;
+        return true
+      });
       if(hit&&hit.distance<closest){selectedPet=pet.id;closest=hit.distance}
       else if(!selectedPet){const pos=project(pet.head);if(hypot(pos.x-x,pos.y-y)<32)selectedPet=pet.id}
     }
@@ -946,10 +1096,10 @@ function world(canvas) {
   }
   function move(p){
     if(!p||hypot(p.x,p.z)>9.2)return false;
-    cancelBall();cameraMode='walk';intro=false;walkTo(p);return true
+    stopCare();cancelBall();cameraMode='walk';intro=false;walkTo(p);return true
   }
   function place(d) {
-    cancelBall();remove(preview);preview=null;
+    stopCare();cancelBall();remove(preview);preview=null;
     for(const item of furniture.values())item.object.visible=item.data.id!==d?.id;
     if(!d){cameraMode='home';zoom=.846;pitch=.562;updateCamera(1);return}
     cameraMode='design';pitch=.94;zoom=.62;updateCamera(1);
@@ -959,7 +1109,9 @@ function world(canvas) {
     return ok
   }
   function control(kind,x=0,y=0) {
-    if(kind==='home'||kind==='down'||kind==='blur'||kind==='exit')cancelBall(kind==='exit');
+    if(kind==='home'||kind==='down'||kind==='blur'||kind==='exit'){
+      stopCare();cancelBall(kind==='exit')
+    }
     if(kind==='intro'){cameraMode='pet';zoom=canvas.clientWidth<canvas.clientHeight?1.59:1.87;updateCamera(1)}
     if(kind==='home'){intro=false;cameraMode='home';yaw=yawHome;pitch=.562;zoom=.846;keys.clear();route=[];cursor.visible=false}
     if(kind==='orbit'){yaw-=x;pitch=clamp(pitch+y,.313,1.29)}
@@ -1193,7 +1345,7 @@ function world(canvas) {
     time+=dt;
     const t=still?.68:time, k=still?1:1-Math.exp(-dt*6);
     if(rally&&time-rally.start>=finish){rally=null;activity=null;if(!still&&cameraMode==='pet'){cameraMode='home';zoom=min(zoom,.92)}}
-    if(!rally&&activity&&time-activity.start>2.36)activity=null;
+    if(!rally&&activity&&time-activity.start>activity.duration)activity=null;
     const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
     let dx=pressed('d','arrowright')-pressed('a','arrowleft'),dz=pressed('s','arrowdown')-pressed('w','arrowup');
     let x=cos(yaw)*dx+sin(yaw)*dz,z=-sin(yaw)*dx+cos(yaw)*dz;
@@ -1215,6 +1367,7 @@ function world(canvas) {
       const a=people.get(selected).actor.position;
       walker.rotation.y=turn(walker.rotation.y,Math.atan2(a.x-p.x,a.z-p.z),k)
     }
+    meetFrame(k);
     if(pickup&&!returning&&(!route.length||time>pickup.until)){
       const request=pickup;pickup=null;
       route=[];cursor.visible=false;
@@ -1224,7 +1377,9 @@ function world(canvas) {
     legs.forEach((leg,i)=>{
       const s=i===0?1:-1;
       leg.rotation.x=lerp(leg.rotation.x,len>.01?s*sin(walk)*.66:0,k);
-      arms[i].rotation.x=activity&&!rally?-1.11-.26*sin(t*7):-leg.rotation.x*.74
+      const arm=arms[i];
+      arm.rotation.set(-leg.rotation.x*.74,0,0);
+      arm.scale.y=1;arm.children[arm.children.length-1].scale.y=.101
     });
     coat.position.y=ground(walker.position)+.018*sin(t*3)+(len>.01?.051*abs(sin(walk)):0);
     if(rally&&!still)throwPose(time-rally.start);
@@ -1240,15 +1395,24 @@ function world(canvas) {
     buoys.forEach((b,i)=>{b.position.y=-.8+.07*sin(t*2+i);b.rotation.z=.132*cos(t*2+i)});
     lilies.forEach((l,i)=>{l.position.y=.212+.015*sin(t*2+i);l.rotation.y=.28*sin(t+i)});
     clouds.forEach((c,i)=>{const u=(i/3+t*.23)%1;c.position.y=3.84+u*1.54;c.position.x=-3.31+.94*u*u;c.scale.setScalar(.25*sin(u*Math.PI))});
-    fish.visible=spray.visible=false;
+    spray.visible=false;
     let current;
     for(const q of [...hearts,...snores])q.visible=false;
     for(let pet of people.values()){
       const {actor,body,head,cat,stage,tempo,eyes,tail,paws,shadow,ripple}=pet;
       const active=pet.id===selected,action=activity?.id===pet.id?activity.type:'';
-      const cycle=t*tempo+pet.offset, progress=action?(time-activity.start)/(rally?finish:2.36):0;
-      const arc=still?0:sin(progress*Math.PI),hop=still?.45:abs(sin(progress*Math.PI*3));
+      const cycle=t*tempo+pet.offset;
+      const progress=action?clamp((time-activity.start)/(rally?finish:activity.duration),0,1):0;
       const playing=action==='play',sleep=action==='rest',wash=action==='wash',feed=action==='feed';
+      const plan=action&&activity.touch;
+      const reach=plan?ease(progress/.205)*(1-ease((progress-.785)/.215)):0;
+      const phase=still?0:TAU*progress*(wash?3.59:2.78);
+      const rest=sleep?ease(progress/.28)*(1-ease((progress-.69)/.31)):0;
+      const breath=still?0:sin(progress*TAU*2.15);
+      if(plan&&!cat){
+        const swim=ease((time-plan.begin)/plan.travel);
+        actor.position.lerpVectors(plan.from,plan.to,swim)
+      }
       let moving=false,angle=yaw,base=.214,fit=0;
       if(cat){
         const u=(cycle*.61) % TAU,fast=u<2.43&&(!active||cameraMode==='home')&&!action&&!preview&&!pickup;
@@ -1265,7 +1429,7 @@ function world(canvas) {
 
       } else {
         const u=t*(.39-stage*.025)+({0:0,2:4.18,3:2.09}[pet.slot]??pet.offset);
-        const swimming=!action&&!still&&!preview&&!pickup&&(!active||cameraMode==='home')&&time>6;
+        const swimming=!action&&!activity?.touch&&!still&&!preview&&!pickup&&(!active||cameraMode==='home')&&time>6;
         if(swimming){
           const r=1.54;
           const xx=center.x+r*sin(u),zz=center.z+r*cos(u);
@@ -1275,20 +1439,39 @@ function world(canvas) {
           }
         }
         if(active)angle=yaw+.165*sin(cycle*1.23);
+        if(plan&&time-plan.begin<plan.travel&&!still)moving=true;
         tail.rotation.y=lerp(tail.rotation.y,active?-1.24:.38*sin(cycle*2),k);
         base=.172+.017*sin(cycle*2.56);fit=moving?-.081:0;
         tail.rotation.x=.043+.132*sin(cycle*(3.41-stage*.22))+stage*.067;
         paws.forEach((fin,i)=>{fin.rotation.z=(i?1:-1)*.27*sin(cycle*(moving?5:2));fin.rotation.y=.37*cos(cycle*4)});
       }
+      if(plan)angle=plan.facing;
       if(active)current=pet;
-      actor.position.y=base;actor.rotation.y=turn(actor.rotation.y,angle,k*.7);
+      actor.position.y=base;actor.rotation.y=turn(actor.rotation.y,angle,plan?1-(1-k)**2:k*.7);
       ripple.visible=!cat;ripple.scale.setScalar(.759+((cycle*.58)%1)*.315);
-      body.position.y=(still?0:.014*sin(cycle*2.9))+(sleep?-.133*arc:fit);
-      body.rotation.x=(sleep?.295*arc:0)+(moving&&!cat?.134+stage*.042:0);
-      body.rotation.z=wash?sin(cycle*16)*.132:0;
-      head.rotation.z=.081*sin(cycle*1.79)+(sleep?.488*arc:action==='pet'?.315*arc:0);
-      head.rotation.x=-.166-.048*cos(cycle*2)+(feed?.268*hop:0)-.19*(pitch-.562);
+      body.scale.y=pet.size*(1-rest*((cat?.18:.032)-.015*breath));
+      body.position.y=(still?0:.014*sin(cycle*2.9))+(sleep?-(cat?.029:.059)*rest:fit);
+      body.rotation.x=(sleep?(cat?.057:.13)*rest:0)+(moving&&!cat?.134+stage*.042:0);
+      body.rotation.z=wash?sin(phase)*.057*reach:0;
+      const baseHead=(cat?1.04:.795)+stage*.12;
+      head.position.y=baseHead-(baseHead-(cat?.863:.773)/pet.size)*reach
+        -rest*((cat?.246:.126)+stage*.059-.016*breath);
+      head.rotation.z=.081*sin(cycle*1.79)+rest*(cat?.287:.39);
+      head.rotation.x=-.166-.048*cos(cycle*2)-.19*(pitch-.562)+rest*(cat?.29:.164);
       head.rotation.y=(cat?.218:.112)*sin(cycle*1.31);
+      if(reach){
+        head.rotation.y=lerp(head.rotation.y,plan.side*.106,reach);
+        head.rotation.z=lerp(head.rotation.z,-plan.side*(.114+.074*sin(phase)),reach);
+        head.rotation.x+=reach*(.061*cos(phase)-.046)
+      }
+      if(rest){
+        head.rotation.y=lerp(head.rotation.y,cat?.39:-.204,rest);
+        if(cat){
+          tail.rotation.x=lerp(tail.rotation.x,-.88,rest);
+          tail.rotation.z=lerp(tail.rotation.z,-.52,rest)
+        }else tail.rotation.x*=1-.82*rest
+      }
+      eat(pet,feed?progress:0,still);
       let pose;
       if(playing&&!still){
         const elapsed=time-rally.start;
@@ -1308,32 +1491,24 @@ function world(canvas) {
       }
       if(cat)stepCat(pet,dt,moving,pose);
       else {shadow.position.y=.195-actor.position.y;ripple.position.y=.198-actor.position.y}
-      eyes.forEach(eye=>eye.scale.y=!still&&(cycle%4.79<.144||sleep||wash||action==='pet')?.113:1);
-      if(action==='pet'||sleep){
+      if(reach)stroke(pet,plan,phase,reach);
+      if(wash&&plan)rinse(pet.face,plan.side,progress,still);
+      const eyesClosed=rest>.43||reach>.69||(!still&&cycle%4.79<.144);
+      eyes.forEach(eye=>eye.scale.y=eyesClosed?.113:1);
+      if((action==='pet'&&reach)||sleep){
         const h=head.getWorldPosition(v());
         (sleep?snores:hearts).forEach((q,i)=>{
-          const u=clamp(progress*1.44-.19*i,0,1);
+          const u=clamp((progress-.15)*1.76-.19*i,0,1);
           q.visible=true;
           q.scale.setScalar(still?.86:1.29*sin(Math.PI*u));
-          const r=.77+(still?.13*i:.15*sin(u*TAU+i));
+          const r=(plan?-plan.side:1)*(.77+(still?.13*i:.15*sin(u*TAU+i)));
           q.position.set(h.x+r*cos(yaw),h.y+.22+(still?.3*i:u*1.12),h.z-r*sin(yaw));
           q.rotation.y=yaw;q.rotation.x=-pitch
         })
       }
-      if(feed||wash) {
-        const item=feed?fish:spray;
-        item.visible=true;item.scale.setScalar(still?1:min(1,arc*6));
-        const h=head.getWorldPosition(v());
-        if(wash){
-          item.position.copy(h);spray.children.forEach((q,i)=>q.position.set(.71*cos(i*2.39),((progress*2.51+i/11)%1)*1.64-.74,.728*sin(i*2.39)))
-        } else {
-          item.position.set(h.x+sin(yaw)*.85+cos(yaw)*.13,h.y+.02+hop*.14,h.z+cos(yaw)*.85);
-          item.rotation.y=yaw;item.rotation.z=.15
-        }
-      }
     }
     ballFrame();updateCamera(k);renderer.render(scene,camera);
-    return current&&!rally?project(current.label):null
+    return current&&!rally&&!activity?project(current.label):null
   }
   function dispose() {
     remove(scene);geo.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());maps.forEach(m=>m.dispose());
