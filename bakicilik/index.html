@@ -11,7 +11,7 @@
 .code{font-size:clamp(1rem,4vw,1.8rem)}.farm-link{flex-wrap:wrap}
 #migrate{margin-top:1.2rem}#migrate p{margin-bottom:.6rem}
 </style>
-<link rel="stylesheet" href="./game.css?v=ada21">
+<link rel="stylesheet" href="./game.css?v=ada22-reset">
 </head>
 <body>
 <header><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">❋</span>Bakıcılık</a><span class="badge" id="mode">Yükleniyor…</span></header>
@@ -36,10 +36,26 @@
 <article class="card" id="claim-panel" hidden><h2>Bu çiftlik sana mı ait?</h2><p>Çiftlik sahibinin özel anahtarıyla yönetim erişimini geri alabilirsin.</p><form id="claim-form"><label for="recovery">Sahiplik anahtarı</label><div class="form-row"><div><input id="recovery" type="password" autocomplete="off" spellcheck="false" required></div><button>Çiftliğimi aç</button></div></form></article>
 </section>
 </main><footer><span>Bakıcılık · Deniz Bahçesi</span><span>Oyun ilerlemesi bu tarayıcıda tutulur.</span></footer>
-<script src="./config.js?v=ada21"></script>
-<script src="./farm-state.js"></script>
+<script>
+(()=> {
+  const marker = "bakicilik.reset.20261230-1145";
+  try {
+    if (localStorage.getItem(marker) === "done") return;
+    const gameKeys = [];
+    for (let i=0; i<localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && /^bakicilik[.:]/.test(key)) gameKeys.push(key);
+    }
+    for (const key of gameKeys) localStorage.removeItem(key);
+    localStorage.setItem(marker, "done");
+    if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+  } catch (err) { console.warn("Bakıcılık kayıt sıfırlaması tamamlanamadı.", err); }
+})();
+</script>
+<script src="./config.js?v=ada22-reset"></script>
+<script src="./farm-state.js?v=ada22-reset"></script>
 <script src="./three.min.js"></script>
-<script src="./pati.js?v=ada21"></script>
-<script src="./game.js?v=ada21"></script>
-<script src="./cloud.js?v=ada21"></script>
+<script src="./pati.js?v=ada22-reset"></script>
+<script src="./game.js?v=ada22-reset"></script>
+<script src="./cloud.js?v=ada22-reset"></script>
 </body></html>
