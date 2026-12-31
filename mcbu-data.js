@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "31 Aralık 2026 · 14:51",
+  "updatedAt": "31 Aralık 2026 · 16:20",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 47
+    "events": 48
   },
   "events": [
     {
@@ -667,6 +667,21 @@ window.MCBU_DATA = {
       "postUrl": "https://www.instagram.com/mcbu1992/p/Dhkfn8gsBBS/",
       "actionUrl": "https://fulbright.org.tr/turk-vatandaslarina-verilen-burslar",
       "actionLabel": "Burs Koşulları ve Başvuru"
+    },
+    {
+      "id": "mcbu-bir-kare-gercek-kisa-film-2027",
+      "title": "Bir Kare Gerçek — Kısa Film Yarışması",
+      "club": "İletişim Başkanlığı Dezenformasyonla Mücadele Merkezi · @mcbu1992",
+      "kind": "open",
+      "badge": "Yarışma · Kısa Film",
+      "dateText": "Son Başvuru: 28 Şubat 2027, 23:59",
+      "startIso": "2027-02-28T23:59:00+03:00",
+      "endIso": "2027-02-28T23:59:00+03:00",
+      "location": "Çevrim içi başvuru",
+      "details": "Ücretsiz; son başvuru günü 18 yaşını doldurmuş ve 35 yaşından gün almamış kişiler için. Öğrenci olma şartı yok. Dezenformasyon ve doğrulama temalı kurmaca, animasyon veya yapay zekâ kategorileri; en fazla 20 dakika, 1080p MP4, afiş, üç kare, özet. Yapay zekâ kullanılan bölümler beyan edilmeli. Kategori ödülleri sinema ekipmanı, kurgu bilgisayarı ve film festivali katılımı; tam koşullar resmî şartnamede.",
+      "postUrl": "https://www.instagram.com/mcbu1992/p/DhnPKxxMD_y/",
+      "actionUrl": "https://film.dmm.gov.tr/sartname",
+      "actionLabel": "Şartname ve Başvuru"
     }
   ],
   "accounts": [
