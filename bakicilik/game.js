@@ -13,7 +13,7 @@ const ages=['Yavru','Genç','Yetişkin'];
 const days=a=>max(0,Math.floor((Date.now()-new Date(a.createdAt).getTime())/86400000));
 const growth=a=>window.BakicilikState.computeAgeStage(a,Date.now());
 const age=a=>growth(a).stageIndex;
-const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç','Zeynep','Betül','Sörfçü','Taner','Sena','Deniz'];
+const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç','Zeynep','Betül','Sörfçü','Taner','Sena','Deniz','Ebru Abla'];
 const validOutfit=id=>typeof id==='string'&&avatarNames.some((_,i)=>String(i)===id);
 const landmarks=[
   {name:'Fener iskelesi',x:7.29,z:.67,icon:'home',hint:'Gün batınca deniz feneri teknelere yol gösterir.',stamp:'Fener ışığı'},
@@ -898,7 +898,139 @@ function world(canvas) {
     box(kerchief,lapel,0,-.009,.009,.094,.027,.018,true);
     return {rig,coat,legs,arms}
   }
+  // Ebru Abla. The eyes and smile are drawn directly on the sculpted face.
+  function ebruFace(head){
+    const key='ebru-face';
+    if(!mats.has(key)){
+      const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#f3b99c';ctx.fillRect(0,0,2048,1024);
+      ctx.translate(512,512);ctx.scale(2048/(380*TAU),1024/(398*Math.PI));
+      const oval=(x,y,w,h,ink)=>{
+        ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,TAU);ctx.fillStyle=ink;ctx.fill()
+      };
+      const blush=(x,y,w,h,ink)=>{
+        ctx.save();ctx.translate(x,y);ctx.scale(w,h);
+        const g=ctx.createRadialGradient(0,0,0,0,0,1);
+        g.addColorStop(0,ink);g.addColorStop(1,ink.slice(0,7)+'00');
+        oval(0,0,1,1,g);ctx.restore()
+      };
+      const draw=(ink,path)=>{ctx.fillStyle=ink;ctx.fill(new Path2D(path))};
+      for(const s of [-1,1]){
+        ctx.save();ctx.scale(s,1);
+        blush(219,82,116,86,'#d968658c');
+        blush(178,71,62,44,'#ffddbb70');
+        blush(142,-15,107,67,'#b16a555e');
+        blush(138,-61,97,27,'#fbd1ad93');
+        draw('#50352d','M64 -69 C67 -94 125 -112 154 -103 Q178 -99 221 -71 Q177 -89 157 -88 C114 -89 85 -66 64 -69');
+        draw('#8b554874','M76 5 C88 -51 169 -75 205 -20 C165 -68 94 -42 76 5');
+        ctx.translate(143,-2);
+        ctx.save();
+        ctx.clip(new Path2D('M-58 10 C-36 -46 25 -49 55 -4 C43 35 -20 43 -58 10'));
+        ctx.fillStyle='#fff2e0';ctx.fillRect(-64,-52,130,102);
+        oval(-5,-3,38,38,'#3d2d2b');
+        const iris=ctx.createLinearGradient(0,-28,0,32);
+        iris.addColorStop(0,'#473429');iris.addColorStop(.63,'#846136');iris.addColorStop(1,'#b89855');
+        oval(-5,-3,33,35,iris);oval(-5,-6,24,27,'#251c20');
+        oval(-5-12*s,-15,8.5,8.5,'#fff9ec');oval(-5+14*s,10,3.5,3.5,'#ffedc8');
+        ctx.restore();
+        draw('#442c30','M-59 12 C-45 -35 4 -52 41 -24 Q56 -13 68 -16 L57 -8 L68 -9 Q62 0 50 4 C23 -40 -29 -38 -59 12');
+        draw('#905548','M-58 11 C-24 36 27 34 54 -4 Q56 0 50 8 C25 39 -27 38 -58 11');
+        draw('#ae67593b','M-34 36 Q10 58 49 23 Q19 61 -34 36 M56 2 L85 -5 Q72 1 56 2 M55 7 L80 16 Q64 13 55 7');
+        ctx.restore()
+      }
+      blush(0,59,51,29,'#d4725c88');blush(-5,50,26,14,'#ffdcbdac');
+      for(const s of [-1,1]){
+        blush(26*s,69,11,6,'#ad664876');
+        blush(94*s,134,19,23,'#bb635b4e')
+      }
+      blush(0,173,75,22,'#b0614c5c');
+      draw('#b55454','M-87 123 C-41 131 -29 111 -3 125 C22 113 50 136 86 125 C56 159 -40 165 -87 123');
+      draw('#dd7770','M-84 126 Q-6 149 85 126 C59 169 -34 177 -84 126');
+      draw('#72363b','M-90 121 C-49 141 44 135 88 123 C64 144 -54 152 -90 121');
+      blush(-8,151,42,6,'#ffc9a982');
+      const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;maps.add(map);
+      mats.set(key,new T.MeshStandardMaterial({map,roughness:.87}))
+    }
+    const surface=geometry(key,()=>{
+      const g=new T.SphereGeometry(1,112,80),a=g.attributes.position;
+      for(let i=0;i<a.count;i++){
+        const x=a.getX(i),y=a.getY(i),z=a.getZ(i);
+        const spot=(u,v,w,h)=>Math.exp(-(((abs(x)-u)/w)**2+((y-v)/h)**2));
+        const eyes=spot(.367,.005,.17,.116),lid=spot(.37,.102,.195,.062);
+        const cheek=spot(.49,-.229,.325,.246),nose=spot(0,-.136,.097,.072);
+        const bridge=spot(0,-.055,.079,.19),chin=spot(0,-.59,.28,.21);
+        const relief=.04*cheek-.039*eyes+.009*lid+.066*nose+.025*bridge+.025*chin+.019*spot(0,-.34,.19,.084);
+        a.setXYZ(i,x*(1-.024*max(0,-y)),y,z>0?z*(1+relief):z)
+      }
+      g.computeVertexNormals();return g
+    });
+    mesh(head,surface,mats.get(key),0,0,.018,.38,.398,.355).receiveShadow=false
+  }
+  function ebru(parent){
+    const rig=group(parent),coat=group(rig),arms=[],legs=[];
+    const skin=0xf3b99c,wine=0x831c3d,trim=0x64142d,rose=0x9b3051,brass=0xe3b768;
+    const head=group(coat,0,1.282,.027);head.rotation.z=-.096;
+    ebruFace(head);
+    const ash=0x99764e,honey=0xc69a65,flax=0xe4c58d,root=0x86613f;
+    egg(head,root,0,.046,-.112,.427,.425,.349,48);
+    egg(head,ash,-.014,.232,-.083,.416,.25,.326,48);
+    // Fan the bob behind the ears. Tips curve inward above the shoulders.
+    for(let i=-5;i<=5;i++){
+      const a=i*.292,x=sin(a),z=-cos(a),y=-.417+.018*cos(i*2);
+      lock(head,[ash,0xb68755,0x9e744d][(i+6)%3],[[x*.23,.242,z*.218-.048],[x*.348,.117,z*.335-.046],[x*.365,-.09,z*.329-.046],[x*.394,-.287,z*.302-.042],[x*.351,y,z*.286-.052]],.101,.58);
+      egg(head,[ash,0xb68755,0x9e744d][(i+6)%3],x*.351,y,z*.286-.052,.059,.043,.059,24)
+    }
+    for(const s of [-1,1]){
+      egg(head,skin,s*.363,-.053,.037,.067,.088,.048,24);
+      egg(head,0xe9997b,s*.384,-.059,.079,.024,.041,.009);
+      const hoop=ring(head,brass,s*.386,-.156,.103,.035,.007,false);
+      hoop.rotation.y=.69*s;hoop.scale.y=.048;
+      egg(head,brass,s*.378,-.113,.111,.014);
+      lock(head,honey,[[s*.324,.167,.046],[s*.403,.031,.025],[s*.402,-.152,-.008],[s*.43,-.317,.002],[s*.381,-.43,.067],[s*.339,-.45,.06]],.063,.035);
+      lock(head,flax,[[s*.365,.122,.079],[s*.434,-.003,.061],[s*.449,-.173,.018],[s*.463,-.307,.041],[s*.422,-.397,.063]],.017,.11)
+    }
+    const strands=[
+      [ash,.11,[[.085,.332,.149],[-.092,.383,.17],[-.264,.284,.216],[-.37,.085,.14],[-.412,-.015,.022]]],
+      [honey,.082,[[.116,.309,.203],[.006,.346,.268],[-.184,.262,.303],[-.317,.111,.238],[-.39,.006,.113],[-.42,-.078,.026]]],
+      [0xb78656,.092,[[.114,.303,.167],[.238,.296,.2],[.321,.19,.17],[.377,.059,.098],[.392,-.025,.001]]],
+      [flax,.017,[[.144,.306,.218],[.078,.348,.321],[-.058,.31,.372],[-.197,.202,.357],[-.271,.116,.294],[-.318,.079,.246]]],
+      [0xd9ad73,.027,[[.114,.353,.178],[-.058,.401,.272],[-.23,.319,.299],[-.347,.18,.236],[-.404,.022,.124]]],
+      [flax,.019,[[.122,.334,.231],[.228,.303,.291],[.307,.217,.257],[.358,.105,.189],[.38,.017,.117]]],
+      [0xcaa36c,.016,[[.132,.366,.175],[.02,.442,.25],[-.178,.416,.282],[-.314,.286,.301],[-.389,.141,.189]]],
+      [0xd3aa72,.024,[[-.173,.29,.191],[-.29,.257,.211],[-.392,.087,.138],[-.429,-.06,.072],[-.459,-.268,.062],[-.4,-.409,.087]]],
+      [0xd3ae78,.026,[[.205,.31,.193],[.326,.228,.162],[.408,.067,.079],[.422,-.092,.049],[.441,-.239,.072],[.383,-.41,.078]]],
+      [0xddaf74,.018,[[.118,.367,.166],[.224,.369,.221],[.327,.269,.225],[.409,.091,.101]]]
+    ];
+    for(const [color,width,points] of strands)lock(head,color,points,width,.055);
+    cyl(coat,skin,0,.893,0,.126,.19,.146,36);
+    // A draped burgundy top, piping at the neckline and a fine pendant.
+    cyl(coat,wine,0,.592,0,.268,.457,.29,40);
+    egg(coat,wine,0,.748,.006,.271,.158,.259,36);
+    egg(coat,skin,0,.859,.125,.132,.055,.091,32);
+    for(const s of [-1,1]){
+      curve(coat,rose,.018,[[s*.16,.861,.105],[s*.13,.839,.197],[s*.072,.798,.255],[0,.755,.277]]);
+      curve(coat,0xf4dbac,.0048,[[s*.117,.885,.103],[s*.088,.86,.207],[s*.055,.824,.277],[0,.792,.29]]);
+      const leg=group(rig,s*.139,.478,0);legs.push(leg);
+      cyl(leg,0x293249,0,-.141,0,.119,.313,.104);
+      egg(leg,0x552035,0,-.353,.047,.129,.129,.181,24);
+      egg(leg,0xf2dcca,0,-.424,.053,.125,.057,.175,24);
+      curve(leg,wine,.017,[[-.094,-.31,.16],[0,-.283,.184],[.094,-.31,.16]]);
+      box(leg,brass,0,-.289,.201,.052,.023,.019,true);
+      const arm=group(coat,s*.245,.8,0);arms.push(arm);
+      const sleeve=group(arm,s*.073,-.119,0);sleeve.rotation.z=s*.431;
+      egg(sleeve,wine,0,.052,0,.131,.165,.137,24);
+      cyl(sleeve,wine,0,-.055,0,.115,.195,.089);
+      cyl(sleeve,trim,0,-.145,0,.093,.049);
+      cyl(sleeve,rose,0,-.122,0,.096,.014);
+      egg(arm,skin,s*.127,-.276,.031,.083,.101,.093)
+    }
+    egg(coat,brass,0,.783,.291,.017,.022,.011);
+    ring(coat,trim,0,.371,0,.283,.012);
+    return {rig,coat,legs,arms}
+  }
   function character(parent,index) {
+    if(index===13)return ebru(parent);
     if(index===12)return deniz(parent);
     if(index===10||index===11)return islandFriends(parent,index);
     if(index>=7)return tailored(parent,index);
@@ -2517,12 +2649,9 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       .bk-looks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0}
       .bk .bk-looks button{flex-direction:column;gap:0;padding:0 0 7px;width:calc(20% - 6.4px);font-size:clamp(10px,2.65vw,14px);overflow:hidden;border-radius:16px;background:#dff4ff}
       .bk .bk-looks button[aria-pressed=true]{box-shadow:0 0 0 3px #1681cf;background:#1467ad;color:white}
-      .bk .bk-looks button:nth-child(9){margin-right:10%}
-      .bk .bk-looks button:nth-child(6){margin-left:10%}
       @media(max-width:405px){
         .bk .bk-looks button{width:calc(25% - 6px);font-size:clamp(10px,2.85vw,12px)}
         .bk .bk-looks button:nth-child(9){margin-right:0;margin-left:11%}
-        .bk .bk-looks button:nth-child(6){margin-left:0}
         .bk .bk-looks button:nth-child(11){margin-right:11%}
       }
       .bk-looks img{width:100%;height:auto;margin-bottom:5px}
