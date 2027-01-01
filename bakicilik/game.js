@@ -14,7 +14,9 @@ const days=a=>max(0,Math.floor((Date.now()-new Date(a.createdAt).getTime())/8640
 const growth=a=>window.BakicilikState.computeAgeStage(a,Date.now());
 const age=a=>growth(a).stageIndex;
 const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç','Zeynep','Betül','Sörfçü','Taner','Sena','Deniz','Ebru Abla'];
-const validOutfit=id=>typeof id==='string'&&avatarNames.some((_,i)=>String(i)===id);
+// Retired avatars retain their old numeric and stable IDs for saved records and older clients.
+const selectableAvatars=avatarNames.map((_,i)=>i).filter(i=>i>=7);
+const validOutfit=id=>typeof id==='string'&&selectableAvatars.some(i=>String(i)===id);
 const avatarSlug=name=>String(name||'').toLocaleLowerCase('tr-TR').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32);
 const avatarIds=avatarNames.map((n,i)=>avatarSlug(n)||('avatar-'+i));
 const avatarIndexOf=(avatarId,look)=>{if(typeof avatarId==='string'&&avatarId){const i=avatarIds.indexOf(avatarId);if(i>=0)return i}return Number.isInteger(look)&&look>=0&&look<avatarNames.length?look:-1};
@@ -500,7 +502,7 @@ function world(canvas) {
   // original walker. Cloth and facial details move with the relevant joint.
   function tailored(parent,index) {
     const glasses=index===7,scarf=index<9;
-    const skin=glasses?0xe5a575:scarf?0xb76a43:0xe49460;
+    const skin=glasses?0xe5a575:index===8?0xc98b63:0xe49460;
     const cloth=glasses?0x79432f:scarf?0x142652:0x0c8290;
     const fold=glasses?0x995c42:0x2d4376;
     const ink=0x18141e,white=0xfffefa,denim=0x192f5c,pink=0xff88ac;
@@ -1138,14 +1140,14 @@ function world(canvas) {
   // Render the portraits together, using the game's own meshes and GPU.
   function gallery() {
     if(portraits)return portraits;
-    const rows=Math.ceil(avatarNames.length/4);
+    const rows=Math.ceil(selectableAvatars.length/4);
     const stage=new T.Scene(),lens=new T.OrthographicCamera(-4.4,4.4,1.1*rows,-1.1*rows,.1,20);
     stage.background=new T.Color(0xdff4ff);
     const lamp=new T.DirectionalLight(0xfff8ed,2.1);
     lamp.position.set(-3,5,6);stage.add(lamp,new T.HemisphereLight(0xfffaff,0xe1ecff,2.13));
     lens.position.z=8;
-    avatarNames.forEach((_,i)=>{
-      const {rig}=character(stage,i);
+    selectableAvatars.forEach((id,i)=>{
+      const {rig}=character(stage,id);
       rig.position.set((i%4-1.5)*2.2,1.1*rows-2.005-2.2*Math.floor(i/4),0);rig.rotation.y=i%2?-.265:.265;rig.rotation.x=.135
     });
     const s=Math.floor(min(224,canvas.width/4,canvas.height/rows)),ratio=renderer.getPixelRatio();
@@ -1153,9 +1155,9 @@ function world(canvas) {
     try{
       renderer.render(stage,lens);
       const pic=document.createElement('canvas');pic.width=pic.height=s;
-      portraits=avatarNames.map((_,i)=>{
+      portraits={};selectableAvatars.forEach((id,i)=>{
         pic.getContext('2d').drawImage(canvas,(i%4)*s,canvas.height-(rows-Math.floor(i/4))*s,s,s,0,0,s,s);
-        return pic.toDataURL()
+        portraits[id]=pic.toDataURL()
       })
     }finally{
       renderer.setViewport(0,0,canvas.width/ratio,canvas.height/ratio);
@@ -2016,12 +2018,13 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   const outfitIdKey='bakicilik.avatarId.v1.'+code;
   const selfOutfitKey='bakicilik.avatar.v1.self';
   const selfOutfitIdKey='bakicilik.avatarId.v1.self';
-  let costume=0,draft=0;
+  let costume=selectableAvatars[0],draft=costume,needsAvatarChoice=false;
   try{
     const storedId=localStorage.getItem(outfitIdKey)||localStorage.getItem(selfOutfitIdKey);
     const storedNum=localStorage.getItem(outfitKey)??localStorage.getItem(selfOutfitKey);
-    const resolved=avatarIndexOf(storedId,validOutfit(storedNum)?Number(storedNum):-1);
-    if(resolved>=0)costume=resolved;
+    const resolved=avatarIndexOf(storedId,typeof storedNum==='string'&&/^\d+$/.test(storedNum)?Number(storedNum):-1);
+    if(selectableAvatars.includes(resolved))costume=resolved;
+    else if(storedId||storedNum!==null)needsAvatarChoice=true;
   }catch{}
   const root=document.createElement('dialog');
   root.className='bk';root.setAttribute('aria-label','Bakıcılık · '+name);
@@ -2226,7 +2229,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   function wardrobe(first=false) {
     firstChoice=first;draft=costume;
     const portraits=view.gallery();
-    const cards=avatarNames.map((name,i)=>'<button type="button" data-do="try-'+i+'" aria-pressed="'+(draft===i)+'"><img width="100" height="100" alt="" src="'+portraits[i]+'"><span>'+name+'</span></button>').join('');
+    const cards=selectableAvatars.map(i=>'<button type="button" data-do="try-'+i+'" aria-pressed="'+(draft===i)+'"><img width="100" height="100" alt="" src="'+portraits[i]+'"><span>'+avatarNames[i]+'</span></button>').join('');
     panel('Karakterini seç','<small>Seçimini daha sonra üstteki karakter simgesinden değiştirebilirsin.</small><div class="bk-looks">'+cards+'</div>'+button('dress',first?'Adaya başla':'Seçimi kaydet',null,'primary'),'wardrobe')
   }
   function nameForm(type='rename'){
@@ -2594,10 +2597,11 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       case 'try':
         if(!validOutfit(arg))return;
         draft=Number(arg);
-        root.querySelectorAll('.bk-looks button').forEach((b,i)=>b.setAttribute('aria-pressed',i===draft));
+        root.querySelectorAll('.bk-looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.do==='try-'+draft));
         return;
       case 'dress':{
-        costume=draft;view.outfit(costume);dismiss();
+        if(!selectableAvatars.includes(draft))return;
+        costume=draft;needsAvatarChoice=false;view.outfit(costume);dismiss();
         try{
           localStorage.setItem(outfitKey,String(costume));
           localStorage.setItem(outfitIdKey,avatarIds[costume]);
@@ -2801,7 +2805,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     root.append(style);
     view.outfit(costume);view.resize();controls(get('canvas'));drawHUD();
     showTutorial=owner&&!state.tasks.completed.welcome&&!state.tasks.progress.totalCareActions;
-    if(showTutorial){view.control('intro');wardrobe(true)}else {view.control('home');get('canvas').focus()}
+    if(showTutorial){view.control('intro');wardrobe(true)}else {view.control('home');if(needsAvatarChoice)wardrobe(false);else get('canvas').focus()}
     last=performance.now();playing=true;if(session){pulse(true);if(session.pending)setTimeout(refresh,0)}raf=requestAnimationFrame(animate)
   }
   on(window,'storage',event=>{
