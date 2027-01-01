@@ -5,7 +5,7 @@ window.MCBU_DATA = {
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 50
+    "events": 51
   },
   "events": [
     {
@@ -709,6 +709,20 @@ window.MCBU_DATA = {
       "location": "Nox House, Manisa Prime AVM",
       "details": "Gazi Yaşar ve İlyas Altın'ın stand-up gösterisi. Davetiyeler sınırlı; rezervasyon 0531 630 45 58. Ücret ve bitiş saati açıklanmamış.",
       "postUrl": "https://www.instagram.com/maksatkoop/p/DhX-JaJt_X5/",
+      "scope": "manisa"
+    },
+    {
+      "id": "manisa-salihli-sanat-festivali-2027",
+      "title": "Salihli Sanat Festivali",
+      "club": "Salihli Belediyesi · Galerie D’Art Lumine",
+      "kind": "timed",
+      "badge": "Kültür ve Sanat",
+      "dateText": "4–18 Ocak 2027 · Açılış 4 Ocak 14:00",
+      "startIso": "2027-01-04T14:00:00+03:00",
+      "endIso": "2027-01-18T23:59:00+03:00",
+      "location": "Salihli Belediyesi Zafer Keskiner Tiyatro Salonu",
+      "details": "4 Ocak 14:00 karma sergi açılışı; 5 Ocak 14:00 tarih ve felsefe anlatımları, 20:00 İskenderiyeli Hypatia tiyatrosu; 6 Ocak 19:00 Zamana Dokunmak belgeseli, 20:30 söyleşi ve imza; 8 Ocak 19:30 Anadolu’nun Masalları; 12 Ocak 14:00 çevre söyleşisi; 18 Ocak 19:30 Moris Şinasi belgeseli, imza ve soru-cevap. Ücret ve rezervasyon bilgisi açıklanmamış.",
+      "postUrl": "https://www.instagram.com/salihlibelediyesietkinlik/p/Dhh5wXKjpWr/",
       "scope": "manisa"
     }
   ],
