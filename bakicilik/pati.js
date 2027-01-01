@@ -18,13 +18,60 @@ function earn(old,next,tag,amount,now){
   next.coins=plus(old.coins,amount,999999);
   return amount
 }
-function care(old,id,action,now=Date.now()){
+// The v1 task map already stores per-slot care timestamps. Animals are append-only.
+// Display-only projection: no ticking writes, no trust/XP loss or repeated offline charge.
+const minute=60000;
+function rhythm(state,i,now=Date.now()){
+  const a=state.animals[i],m=state.tasks.completed,created=Date.parse(a.createdAt);
+  const when=key=>Date.parse(m[key+'_'+i])||created;
+  const start=when('pp_rest'),until=Date.parse(m['nap_'+i])||0,base=m['bed_'+i];
+  const end=[10,20,30].includes((until-start)/minute)&&start<=now+minute?until:0;
+  const nap=end!==0&&Number.isInteger(base)&&base>=0&&base<=100;
+  const sleeping=nap&&now<end;
+  const age=key=>Math.min(1440,Math.max(0,(now-Math.max(when('pp_'+key),
+    key==='feed'?when('treat'):key==='play'?when('fun'):key==='rest'&&nap?end:created))/minute));
+  const ramp=(v,low,high)=>Math.max(0,Math.min(1,(v-low)/(high-low)));
+  const fade=(raw,elapsed,grace,slope,min)=>Math.max(Math.min(raw,min),raw-Math.floor(Math.max(0,elapsed-grace)*slope));
+  const love=ramp(age('pet'),28,56),play=ramp(age('play'),40,76);
+  const needs={
+    hunger:fade(a.needs.hunger,age('feed'),12,1.1,35),
+    cleanliness:fade(a.needs.cleanliness,age('clean'),20,.85,35),
+    happiness:fade(a.needs.happiness,age('play')+age('pet'),48,.45,40),
+    energy:sleeping?Math.round(base+(a.needs.energy-base)*ramp(now,start,end)):fade(a.needs.energy,age('rest'),30,.65,35)
+  };
+  const hunger=1-ramp(needs.hunger,35,61),dirt=1-ramp(needs.cleanliness,35,62);
+  const wishes=[];
+  if(hunger>.12)wishes.push('feed');
+  if(dirt>.12)wishes.push('wash');
+  if(love>.1)wishes.push('pet');
+  if(play>.1)wishes.push('play');
+  if(needs.energy<50)wishes.push('rest');
+  return {needs,sleeping,end,start,wishes,hunger,dirt,love,play,
+    minutes:10*(api.computeAgeStage(a,now).stageIndex+1)}
+}
+function care(old,id,action,now=Date.now(),wake=null){
+  const slot=old.animals.findIndex(a=>a.id===id);
+  if(slot<0)return {ok:false};
+  const r=rhythm(old,slot,now);
+  if((action==='rest'&&now<r.end)||(r.sleeping&&wake!==r.end))return {ok:false};
+  if(r.sleeping){
+    old=structuredClone(old);
+    old.animals[slot].needs.energy=r.needs.energy;
+    delete old.tasks.completed['bed_'+slot]
+  }
   const result=api.applyCareAction(old,id,action,now);
   if(!result.ok)return result;
   const i=old.animals.findIndex(a=>a.id===id);
-  const full=old.animals[i].needs[kind[action]]>=100;
+  if(action==='rest'){
+    const marks=result.state.tasks.completed;
+    marks['nap_'+i]=new Date(now+r.minutes*minute).toISOString();
+    marks['bed_'+i]=r.needs.energy;
+    result.state.animals[i].needs.energy=plus(r.needs.energy,35)
+  }
+  const full=(action==='rest'?r.needs:old.animals[i].needs)[kind[action]]>=100;
   const reward=full?Math.ceil(rewards[action]/2):rewards[action];
   const amount=earn(old,result.state,action+'_'+i,reward,now);
+  if(action==='rest')result.state.tasks.completed['pp_rest_'+i]=new Date(now).toISOString();
   if(amount){
     const items=result.state.inventory.items;
     const item={feed:'fish',clean:'kelp',play:'grain',pet:'grain',rest:'kelp'}[action];
@@ -32,9 +79,12 @@ function care(old,id,action,now=Date.now()){
   }
   return result
 }
-function treat(s,id,item){
+function treat(s,id,item,now=Date.now()){
   const pet=s.animals.find(a=>a.id===id),items=s.inventory.items;
   if(!pet||!Object.hasOwn(recipes,item)||!items[item])return {ok:false};
+  const slot=s.animals.indexOf(pet);
+  if(rhythm(s,slot,now).sleeping)return {ok:false};
+  s.tasks.completed['treat_'+slot]=new Date(now).toISOString();
   const [,,food,xp,energy]=recipes[item];
   items[item]--;pet.needs.hunger=plus(pet.needs.hunger,food);
   pet.needs.happiness=plus(pet.needs.happiness,8);pet.needs.energy=plus(pet.needs.energy,energy);
@@ -43,7 +93,9 @@ function treat(s,id,item){
 function game(s,id,key,score,now=Date.now()){
   const pet=s.animals.find(a=>a.id===id);
   if(!pet||!['rings','wool','light'].includes(key))return {ok:false};
-  const marks=s.tasks.completed;
+  const marks=s.tasks.completed,slot=s.animals.indexOf(pet);
+  if(rhythm(s,slot,now).sleeping)return {ok:false};
+  marks['fun_'+slot]=new Date(now).toISOString();
   marks['best_'+key]=Math.max(marks['best_'+key]||0,score);
   if(earn(s,s,key,12+Math.min(6,score)*3,now)){
     pet.careXp=plus(pet.careXp,key==='light'?12:8,1000000);
@@ -69,5 +121,5 @@ function checkpoint(code,s){
   if(s.farmCode!==code||!api.validate(s).valid)return;
   localStorage.setItem(key,JSON.stringify({...record,seq:record.seq+1,latest:raw}))
 }
-window.Pati=Object.freeze({care,treat,game,recipes,level,checkpoint})
+window.Pati=Object.freeze({rhythm,care,treat,game,recipes,level,checkpoint})
 })();
