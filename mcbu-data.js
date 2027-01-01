@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "1 Ocak 2027 · 14:49",
+  "updatedAt": "1 Ocak 2027 · 16:22",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 48
+    "events": 50
   },
   "events": [
     {
@@ -682,6 +682,34 @@ window.MCBU_DATA = {
       "postUrl": "https://www.instagram.com/mcbu1992/p/DhnPKxxMD_y/",
       "actionUrl": "https://film.dmm.gov.tr/sartname",
       "actionLabel": "Şartname ve Başvuru"
+    },
+    {
+      "id": "manisa-gediz-ocak-doga-yuruyusleri-2027",
+      "title": "Gediz Dağcılık — Ocak Ayı Doğa Yürüyüşleri",
+      "club": "@manisagedizdagcilik",
+      "kind": "timed",
+      "badge": "Doğa Yürüyüşü",
+      "dateText": "3, 10, 17, 24 ve 31 Ocak 2027 · Saat belirtilmedi",
+      "startIso": "2027-01-03T00:00:00+03:00",
+      "endIso": "2027-01-31T23:59:00+03:00",
+      "location": "Manisa ve çevresi (etaplara göre)",
+      "details": "Ocak programı: 3 Ocak tarihi afişte var ancak parkur belirtilmemiş; 10 Ocak Spil Atalanı–Mavigöl, 17 Ocak Pelitalan–Sarma, 24 Ocak Kaynaklar–Gürlek Şelalesi, 31 Ocak Çukurköy–Dumanlı Dağ. Ücret, saat ve hareket noktası duyurulmamış; katılım bilgisi için organizatörle 0532 367 87 83 üzerinden görüşülmesi gerekiyor.",
+      "postUrl": "https://www.instagram.com/manisagedizdagcilik/p/Dhikjp8xQDg/",
+      "scope": "manisa"
+    },
+    {
+      "id": "manisa-maksat-koop-standup-2027-01-13",
+      "title": "Maksat Koop Stand Up Gecesi",
+      "club": "@maksatkoop",
+      "kind": "timed",
+      "badge": "Stand-up",
+      "dateText": "13 Ocak 2027, Çarşamba · 20:00",
+      "startIso": "2027-01-13T20:00:00+03:00",
+      "endIso": null,
+      "location": "Nox House, Manisa Prime AVM",
+      "details": "Gazi Yaşar ve İlyas Altın'ın stand-up gösterisi. Davetiyeler sınırlı; rezervasyon 0531 630 45 58. Ücret ve bitiş saati açıklanmamış.",
+      "postUrl": "https://www.instagram.com/maksatkoop/p/DhX-JaJt_X5/",
+      "scope": "manisa"
     }
   ],
   "accounts": [
