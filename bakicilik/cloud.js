@@ -136,6 +136,9 @@ class SharedStore {
         body,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:timeout.signal});
       if(!reply.ok)throw Error();
       value=await reply.json();
+      if(Number.isSafeInteger(value?.serverMs)&&value.rhythm===1){
+        this.serverOffset=value.serverMs-Date.now()
+      }
     }catch{
       throw Object.assign(Error('Sunucuya ulaşılamadı. Bağlantını kontrol edip yeniden dene.'),{kind:'network'});
     }finally{clearTimeout(timer)}
@@ -194,6 +197,7 @@ class SharedStore {
     const result=await this.change('create',code,token,{name,state,revision:0});
     return result;
   }
+  now(){return Date.now()+(this.serverOffset||0)}
   actorFor(code){
     const playerKey=this.prefix+'.'+code+'.actor';
     let player=localStorage.getItem(playerKey);
@@ -259,21 +263,21 @@ class SharedStore {
     const finish=async(row,delayed)=>{
       const {request,animal,action,at}=row;
       const allowed=!!token||(team&&approved&&row.generation===generation);
-      if(row.owner!==!!token||!allowed||Date.now()-Date.parse(at)>7*86400000){
+      if(row.owner!==!!token||!allowed||db.now()-Date.parse(at)>7*86400000){
         localStorage.removeItem(out+request);
         return {skipped:true};
       }
       try{
         const saved=await db.call('care',code,token,{revision:row.revision,request,
-          state:{animal,action,player,generation:row.generation,at,delayed}});
+          state:{animal,action,player,generation:row.generation,at,delayed,wake:row.wake||null}});
         if(saved.revision<revision)throw Error('Eski yanıt.');
         const next=apply(saved);localStorage.removeItem(out+request);
         rt?.broadcast('farm_updated',{revision:saved.revision,lastCare:saved.lastCare||null,actor:selfActor});
         return {ok:true,state:next,duo:saved.duo,earned:saved.earned||0,repeat:saved.repeat,lastCare:saved.lastCare||null};
       }catch(err){
-        if(['denied','expired','invalid'].includes(err.kind)){
+        if(['denied','expired','invalid','sleeping'].includes(err.kind)){
           localStorage.removeItem(out+request);
-          return {skipped:true};
+          return {skipped:true,sleeping:err.kind==='sleeping'};
         }
         throw err;
       }
@@ -306,6 +310,8 @@ class SharedStore {
       },
       receive:apply,
       get revision(){return revision},
+      now:()=>db.now(),
+      get timedCare(){return Number.isFinite(db.serverOffset)},
       get team(){return team},
       get generation(){return generation},
       get approved(){return approved},
@@ -369,14 +375,14 @@ class SharedStore {
       async replay(){return locked(async()=>{
         const row=queue()[0];return row?finish(row,true):null;
       })},
-      async care(animal,action){
+      async care(animal,action,wake=null){
         if(!(token||(team&&approved)))throw Object.assign(Error('Bakım için sahip onayı veya ayrı bakım daveti gerekiyor.'),{kind:'denied'});
         return locked(async()=>{
           const prior=queue();
           if(prior.length>=48)throw Object.assign(Error('Kuyruk dolu.'),{kind:'queue'});
           const order=Math.max(Date.now(),serial+1,(prior.at(-1)?.order||0)+1);serial=order;
           const row={request:crypto.randomUUID(),code,animal,action,player,order,
-            owner:!!token,generation,revision,at:new Date().toISOString()};
+            owner:!!token,generation,revision,wake,at:new Date(db.now()).toISOString()};
           try{write(out+row.request,row)}catch{throw Object.assign(Error('Cihazda yer kalmadı.'),{kind:'queue'})}
           if(prior.length||!navigator.onLine)return {queued:true};
           try{return await finish(row,false)}
