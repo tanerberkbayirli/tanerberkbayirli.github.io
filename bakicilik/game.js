@@ -26,7 +26,7 @@ const landmarks=[
   {name:'Yonca tarlası',x:2.26,z:-6.42,icon:'pet',hint:'En uzun yoncanın dört yaprağı var.',stamp:'Dört yaprak'}
 ];
 
-function world(canvas) {
+function world(canvas,clock) {
   const T=window.Bakicilik3D;
   const v=(...p)=>new T.Vector3(...p);
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
@@ -420,6 +420,51 @@ function world(canvas) {
       depth+.43*approach+sin(angle)*front-.13*swallow)
   }
   // Each animal has its own skeleton of hinged primitive groups.
+  // Camera-facing thought bubbles, shared material per wish, no external assets.
+  function thought(key){
+    const name='thought-'+key;
+    if(!mats.has(name)){
+      const c=document.createElement('canvas');c.width=c.height=192;
+      const a=c.getContext('2d');
+      const oval=(x,y,rx,ry,color)=>{a.fillStyle=color;a.beginPath();a.ellipse(x,y,rx,ry,0,0,TAU);a.fill()};
+      const path=(d,color)=>{a.fillStyle=color;a.fill(new Path2D(d))};
+      oval(96,78,88,72,'#216387');oval(96,76,83,66,'#fffdf4');
+      oval(62,155,13,12,'#fffdf4');oval(42,177,7,7,'#fffdf4');
+      if(key==='feed'){
+        for(let i=0;i<5;i++)oval(63+i*16,67-15*sin(i*.78),14,13,i%2?'#a24d2c':'#e39035');
+        path('M35 69H157Q148 117 96 117Q44 117 35 69','#f47945');
+        path('M35 69H157V78H35','#c1472e');oval(96,95,10,9,'#fff5ce')
+      }else if(key==='wash'){
+        path('M96 23Q43 84 69 108Q96 131 123 108Q149 84 96 23','#1689d8');oval(81,86,6,11,'white')
+      }else if(key==='pet'){
+        path('M96 122C-8 55 64 10 96 53C129 10 200 55 96 122','#ee4a6b')
+      }else if(key==='play'){
+        oval(96,75,47,47,'#007fc9');path('M49 75A47 47 0 0 1 96 28Q119 62 49 75','#ff8050');
+        path('M96 28A47 47 0 0 1 143 75Q102 90 96 28M49 75Q100 46 105 121Q61 126 49 75','#ffda66');
+        oval(96,66,9,8,'white')
+      }else path('M62 35H133V53L88 96H134V114H59V96L105 53H62Z','#295699');
+      const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;maps.add(map);
+      mats.set(name,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+    }
+    return mats.get(name)
+  }
+  function expression(actor,face,cat){
+    const bubble=mesh(actor,geometry('plane',()=>new T.PlaneGeometry()),thought('feed'),0,0,0);
+    bubble.visible=false;bubble.rotation.order='YXZ';
+    const brows=[],spots=[];
+    for(const side of [-1,1]){
+      const brow=group(face,side*.294,.205,.557);
+      brow.rotation.order='YXZ';brow.rotation.y=side*.41;
+      egg(brow,cat?0x77371d:0x42506a,0,0,0,.139,.026,.023,12);
+      brows.push(brow);
+      for(const [u,vv,r] of (side<0?[[.54,.36,.082],[.67,.23,.039],[.78,-.22,.071]]:[[.21,.55,.075],[.38,.59,.046],[.79,.08,.043],[.65,-.37,.055]])){
+        const z=Math.sqrt(1-u*u-vv*vv),spot=egg(face,cat?0x91502e:0xaf8463,side*u*.745,vv*.659,z*.65,r,r*.7,.018,12);
+        spot.quaternion.setFromUnitVectors(v(0,0,1),v(side*u,vv,z));spot.rotateZ(u*6);
+        spots.push({spot,r})
+      }
+    }
+    return {bubble,brows,spots}
+  }
   function model(animal) {
     const cat=animal.species==='cat',stage=age(animal),size=[1,1.13,1.24][stage];
     const actor=group(scene),body=group(actor),head=group(body,0,(cat?1.04: .795)+stage*.12,.32);
@@ -492,7 +537,7 @@ function world(canvas) {
     const shadow=shade(actor,0,-.091,2.03,2.34,.023);
     const ripple=ring(actor,foam,0,.19,0,.79,.02);
     const label=group(actor,0,size*(cat?2.52:2.12)+stage*.14,0);
-    return {actor,cat,stage,size,body,head,face,mouth:makeMouth(face,cat,fur),tail,eyes,paws,flukes,shadow,ripple,label}
+    return {...expression(actor,face,cat),actor,cat,stage,size,body,head,face,mouth:makeMouth(face,cat,fur),tail,eyes,paws,flukes,shadow,ripple,label}
   }
   const walker=group(scene,1.515,0,2.27);
   let coat,legs,arms;
@@ -1345,13 +1390,11 @@ function world(canvas) {
   }
   spray.visible=false;
   // Hearts and sleepy letters float beside the face in camera space.
-  const hearts=[],snores=[];
+  const hearts=[];
   for(let i=0;i<3;i++) {
-    const heart=group(scene),sleep=group(scene);
+    const heart=group(scene);
     for(let s of [-1,1])egg(heart,paint(0xff5d85,true),s*.049,.014,0,.068,.104,.05).rotation.z=-s*.67;
-    for(let s of [-1,1])box(sleep,light,0,s*.076,0,.154,.035,.029);
-    box(sleep,light,0,0,0,.2,.035,.029).rotation.z=.79;
-    hearts.push(heart);snores.push(sleep)
+    hearts.push(heart)
   }
   const people=new Map(),furniture=new Map(),center={x:-.42,z:-.42};
   const obstacles=[[-4.05,-3.45,1.99],[4.16,-2.18,1.08],[-6.6,-1.5,.66],[-6,-3.9,.65],[-2,-6.5,.68],[-.6,-6.89,.66],[1,-6.54,.62],[5,-4.8,.78],[6.7,-2.5,.61],[6.75,-.8,.65],[-6.36,2.42,.69],[5.93,3.32,.68]];
@@ -1372,6 +1415,7 @@ function world(canvas) {
     if(d.type==='toy'){ball(q,0,.378,0,.378);shade(q,0,0,1.08,1.1)}
     batch(q);return q
   }
+  let nextMood=0;
   function sync(state,id) {
     selected=id;
     state.animals.forEach((a,i)=>{
@@ -1386,6 +1430,7 @@ function world(canvas) {
         if(pet.cat&&blocked(pet.actor.position,.4)){const spot=nearest(pet.actor.position);if(spot)pet.actor.position.set(spot.x,0,spot.z)}
         people.set(a.id,pet)
       }
+      pet.slot=i;pet.farm=state;nextMood=0;
       pet.tempo=1+(Array.from(a.personality||'').reduce((s,c)=>s+c.charCodeAt(0),0)%5-2)*.079
     });
     for(let [key,value] of furniture) {
@@ -2001,25 +2046,55 @@ function world(canvas) {
     clouds.forEach((c,i)=>{const u=(i/3+t*.23)%1;c.position.y=3.84+u*1.54;c.position.x=-3.31+.94*u*u;c.scale.setScalar(.25*sin(u*Math.PI))});
     spray.visible=false;
     let current;
-    for(const q of [...hearts,...snores])q.visible=false;
+    for(const q of hearts)q.visible=false;
+    const now=clock(),update=now>=nextMood||now<nextMood-500;
+    if(update)nextMood=now+500;
     for(let pet of people.values()){
       const {actor,body,head,cat,stage,tempo,eyes,tail,paws,shadow,ripple}=pet;
+      if(update||!pet.mood)pet.mood=Pati.rhythm(pet.farm,pet.slot,now);
+      const mood=pet.mood,asleep=mood.sleeping&&now<mood.end;
       const active=pet.id===selected,action=activity?.id===pet.id?activity.type:'';
       const cycle=t*tempo+pet.offset;
       const progress=action?clamp((time-activity.start)/(rally?finish:activity.duration),0,1):0;
-      const playing=action==='play',sleep=action==='rest',wash=action==='wash',feed=action==='feed';
+      // The persisted deadline survives focus changes, idle tabs and simultaneous naps.
+      const playing=action==='play',sleep=asleep||(!action&&pet.drowse>.005),wash=action==='wash',feed=action==='feed';
       const plan=action&&activity.touch;
       const reach=plan?ease(progress/.205)*(1-ease((progress-.785)/.215)):0;
       const phase=still?0:TAU*progress*(wash?3.59:2.78);
-      const rest=sleep?ease(progress/.28)*(1-ease((progress-.69)/.31)):0;
-      const breath=still?0:sin(progress*TAU*2.15);
+      if(pet.drowse==null)pet.drowse=asleep?1:0;
+      pet.drowse=lerp(pet.drowse,asleep?1:0,still?1:k*.56);
+      const rest=sleep?pet.drowse:0,breath=still?0:sin(cycle*2.1);
+      const idle=!sleep&&!action,wan=idle?max(mood.love,mood.play):0;
+      pet.frown=lerp(pet.frown||0,wan,k*.72);
+      pet.grime=lerp(pet.grime??mood.dirt,mood.dirt,still?1:wash&&progress<.38?0:k*.63);
+      pet.spots.forEach(({spot,r})=>{
+        const size=pet.grime*r;
+        spot.visible=size>.002;spot.scale.set(size,size*.7,.017*pet.grime)
+      });
+      pet.brows.forEach((brow,i)=>{
+        const side=i?1:-1;
+        brow.visible=pet.frown>.025;
+        brow.scale.setScalar(Math.sqrt(pet.frown));
+        brow.rotation.z=side*(.36+.09*sin(cycle*2.5));
+        brow.position.y=.219+.02*cos(cycle*2.5)
+      });
+      const wish=asleep?'rest':idle&&mood.wishes.length?mood.wishes[(still?0:Math.floor(now/4000))%mood.wishes.length]:null;
+      const bubble=pet.bubble;
+      bubble.visible=!!wish&&(!arrival||asleep);
+      if(bubble.visible){
+        bubble.material=thought(wish);
+        const side=pet.slot%2?-1:1,theta=yaw-actor.rotation.y;
+        bubble.rotation.y=theta;bubble.rotation.x=-pitch;
+        bubble.position.set(side*.74*cos(theta),pet.label.position.y-(cat?.46:.34)+.07*sin(2.8*cycle),-side*.74*sin(theta));
+        bubble.scale.setScalar((asleep?.58:.76)*(still?1:.94+.06*cos(3*cycle)))
+      }
       if(plan&&!cat){
         const swim=ease((time-plan.begin)/plan.travel);
         actor.position.lerpVectors(plan.from,plan.to,swim)
       }
       let moving=false,angle=yaw,base=.214,fit=0;
       if(cat){
-        const u=(cycle*.61) % TAU,fast=u<2.43&&(!active||cameraMode==='home')&&!action&&!preview&&!pickup;
+        const u=(cycle*.61) % TAU,fast=!sleep&&u<2.43&&(!active||cameraMode==='home')&&!action&&!preview&&!pickup;
         if(fast&&!still) {
           const xx=2.75+1.12*cos(cycle*.89),zz=2.28+1.04*sin(cycle*.89);
           const stride=min(k*.48,1.32*dt/max(.001,hypot(xx-actor.position.x,zz-actor.position.z)));
@@ -2033,7 +2108,7 @@ function world(canvas) {
 
       } else {
         const u=t*(.39-stage*.025)+({0:0,2:4.18,3:2.09}[pet.slot]??pet.offset);
-        const swimming=!action&&!activity?.touch&&!still&&!preview&&!pickup&&(!active||cameraMode==='home')&&time>6;
+        const swimming=!sleep&&!action&&!activity?.touch&&!still&&!preview&&!pickup&&(!active||cameraMode==='home')&&time>6;
         if(swimming){
           const r=1.54;
           const xx=center.x+r*sin(u),zz=center.z+r*cos(u);
@@ -2049,6 +2124,7 @@ function world(canvas) {
         tail.rotation.x=.043+.132*sin(cycle*(3.41-stage*.22))+stage*.067;
         paws.forEach((fin,i)=>{fin.rotation.z=(i?1:-1)*.27*sin(cycle*(moving?5:2));fin.rotation.y=.37*cos(cycle*4)});
       }
+      if(sleep)angle=actor.rotation.y;
       if(plan)angle=plan.facing;
       if(active)current=pet;
       actor.position.y=base;actor.rotation.y=turn(actor.rotation.y,angle,plan?1-(1-k)**2:k*.7);
@@ -2063,12 +2139,23 @@ function world(canvas) {
       head.rotation.z=.081*sin(cycle*1.79)+rest*(cat?.287:.39);
       head.rotation.x=-.166-.048*cos(cycle*2)-.19*(pitch-.562)+rest*(cat?.29:.164);
       head.rotation.y=(cat?.218:.112)*sin(cycle*1.31);
+      if(idle){
+        const rumble=mood.hunger*max(0,cos(cycle*1.52))**4;
+        head.rotation.x+=.19*rumble+.07*wan;
+        head.position.y-=.067*rumble+.044*wan;
+        head.rotation.z+=.081*rumble*sin(cycle*14);
+        tail.rotation.x+=.14*mood.play*sin(cycle*5)
+      }
       if(reach){
         head.rotation.y=lerp(head.rotation.y,plan.side*.106,reach);
         head.rotation.z=lerp(head.rotation.z,-plan.side*(.114+.074*sin(phase)),reach);
         head.rotation.x+=reach*(.061*cos(phase)-.046)
       }
       if(rest){
+        // Leave a slow breathing motion and let the ears, tail and flippers settle.
+        head.rotation.z-=.071*sin(cycle*1.79)*rest;
+        head.rotation.x+=.043*cos(cycle*2)*rest;
+        if(!cat)paws.forEach(fin=>{fin.rotation.y*=1-.92*rest;fin.rotation.z*=1-.94*rest});
         head.rotation.y=lerp(head.rotation.y,cat?.39:-.204,rest);
         if(cat){
           tail.rotation.x=lerp(tail.rotation.x,-.88,rest);
@@ -2098,10 +2185,10 @@ function world(canvas) {
       if(reach)stroke(pet,plan,phase,reach);
       if(wash&&plan)rinse(pet.face,plan.side,progress,still);
       const eyesClosed=rest>.43||reach>.69||(!still&&cycle%4.79<.144);
-      eyes.forEach(eye=>eye.scale.y=eyesClosed?.113:1);
-      if((action==='pet'&&reach)||sleep){
+      eyes.forEach(eye=>eye.scale.y=eyesClosed?.113:1-.15*pet.frown);
+      if(action==='pet'&&reach){
         const h=head.getWorldPosition(v());
-        (sleep?snores:hearts).forEach((q,i)=>{
+        hearts.forEach((q,i)=>{
           const u=clamp((progress-.15)*1.76-.19*i,0,1);
           q.visible=true;
           q.scale.setScalar(still?.86:1.29*sin(Math.PI*u));
@@ -2361,6 +2448,32 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   }
   const active=()=>state.animals.find(a=>a.id===selected);
   const mayCare=()=>owner||!!session?.canCare;
+  const clock=()=>session?session.now():Date.now();
+  const statusOf=a=>Pati.rhythm(state,state.animals.indexOf(a),clock());
+  const wishes={feed:'Acıktı',wash:'Yıkanmak istiyor',play:'Top istiyor',pet:'Sevgi istiyor',rest:'Uykusu var'};
+  const remaining=end=>{
+    const s=max(0,Math.ceil((end-clock())/1000));
+    return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+  };
+  const feeling=r=>r.sleeping?'Uyuyor · '+remaining(r.end):r.wishes.map(w=>wishes[w]).join(' · ');
+  let lastSecond=-1,wakePrompt=null;
+  function updateNeeds(){
+    const a=active(),r=statusOf(a),summary=get('.bk-profile small');
+    if(!summary)return;
+    const wish=r.wishes[(reduced.matches?0:Math.floor(clock()/4000))%r.wishes.length];
+    summary.textContent=r.sleeping?feeling(r):(wishes[wish]||animalIntro(a))+' ›';
+    const rest=get('[data-do="care-rest"]');
+    if(rest){
+      const label=r.sleeping?'Uyuyor':r.end>clock()?remaining(r.end):'Dinlendir';
+      rest.lastChild.textContent=label;
+      rest.title=r.sleeping?feeling(r):r.end>clock()?'Sonraki uykuya '+label:'Dinlendir · '+r.minutes+' dk';
+      rest.setAttribute('aria-label',rest.title)
+    }
+    root.querySelectorAll('.bk-stats meter').forEach((bar,i)=>{
+      const val=r.needs[Object.keys(needs)[i]];
+      if(bar.value!==val){bar.value=val;bar.previousElementSibling.lastChild.textContent=val}
+    })
+  }
   function drawHUD(){
     const a=active(),quest=mission(state);
     const stats=Object.entries(needs).map(([key,label])=>'<div><span>'+label+' <b>'+Math.round(a.needs[key])+'</b></span><meter min="0" max="100" aria-label="'+label+'" value="'+a.needs[key]+'"></meter></div>').join('');
@@ -2377,7 +2490,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     visitorDock+='</div>';
     get('.bk-dock').innerHTML='<div class="bk-summary">'+profile+'<div class="bk-stats">'+stats+'</div></div>'+
       (mayCare()?'<div class="bk-care">'+Object.entries(careTitles).map(([key,label])=>button('care-'+key,label,key,quest.hint===key?'suggest':'')).join('')+'</div>':visitorDock);
-    view.sync(state,a.id)
+    view.sync(state,a.id);updateNeeds()
   }
   function panel(title,body,kind=''){
     stopRound();
@@ -2414,8 +2527,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     const progress=state.tasks.progress,completed=state.tasks.completed;
     const badges=[progress.totalCareActions&&'İlk Bağ',progress.cleans>=3&&'Köpük Ustası',state.decorations.length>=5&&'Ada Ustası',completed.best_light&&'Fener Bekçisi'].filter(Boolean);
     const next=state.animals.map((a,i)=>{
-      const k=Object.keys(needs).sort((x,y)=>a.needs[x]-a.needs[y])[0];
-      const mood=a.needs[k]>=75?'Keyfi yerinde':({hunger:'Acıktı',cleanliness:'Banyo zamanı',energy:'Uykusu var',happiness:'Oyun istiyor'})[k];
+      const mood=feeling(statusOf(a))||'Keyfi yerinde';
       return button('pick-'+i,a.name+' · '+mood+' · Bağ '+a.trust,speciesIcon(a))
     }).join('');
     panel('Ada kulübü','<p>Çiftlik seviyesi '+Pati.level(state)+' / 15 · '+state.coins+' Pati Puanı</p><div class="bk-stack">'+
@@ -2430,6 +2542,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   }
   let mixing=null;
   function mix(key){
+    if(statusOf(active()).sleeping){dismiss();notify('Şimdi uyuyor. Uyandığında ona ikram hazırlayabilirsin.');return}
     if(!Object.hasOwn(Pati.recipes,key)||!state.inventory.items[key])return kitchen();
     mixing={key,count:0,id:selected};
     panel(Pati.recipes[key][0],'<p>Kaşığı üç kez çevir. İkram hazır olunca dostuna ver.</p><div class="bk-bowl">'+icon('feed')+'<i></i></div>'+button('mix','Karıştır · 0/3',null,'primary'))
@@ -2442,7 +2555,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       b.textContent=mixing.count===3?'İkramı ver':'Karıştır · '+mixing.count+'/3';b.setAttribute('aria-label',b.textContent);return
     }
     const {key,id}=mixing;
-    commit(copy=>Pati.treat(copy,id,key),()=>{
+    commit(copy=>Pati.treat(copy,id,key,clock()),()=>{
       mixing=null;dismiss();view.act(id,'feed');notify('Afiyet olsun! +'+Pati.recipes[key][3]+' bağ deneyimi')
     })
   }
@@ -2453,6 +2566,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   let round=null,miniFrame=0;
   function stopRound(){cancelAnimationFrame(miniFrame);round=null}
   function beginRound(key){
+    if(statusOf(active()).sleeping){dismiss();notify('Dostun uyuyor. Başka bir dost seçebilir ya da onu uyandırabilirsin.');return}
     if(!Object.hasOwn(miniNames,key))return;
     const light=key==='light',rings=key==='rings';
     const help=light?'Parlayan feneri hatırla. Işık sönünce dostunun saklandığı yeri seç.':rings?'Fok turuncu halkaya gelince halkayı bırak.':'Yumak yeşil bölgeye geldiğinde usulca çek.';
@@ -2502,7 +2616,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       if(r!==round)return;
       if(++r.step<6){nextRound();return}
       const {score,key,id}=r;
-      commit(copy=>Pati.game(copy,id,key,score),before=>{
+      commit(copy=>Pati.game(copy,id,key,score,clock()),before=>{
         panel('Birlikte başardınız','<p>'+miniNames[key]+' · '+score+'/6 isabet</p><p>+'+(state.coins-before.coins)+' Pati Puanı</p>'+button('round-'+key,'Tekrar oyna','play','primary')+button('games','Başka oyun','turn'));
       })
     },650)
@@ -2547,10 +2661,11 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   function profile() {
     const a=active(),stage=age(a);
     const type=({curious:'Meraklı',playful:'Oyuncu',gentle:'Nazik',calm:'Sakin',shy:'Utangaç',friendly:'Cana yakın',cheerful:'Neşeli',sleepy:'Uykucu',brave:'Cesur',energetic:'Enerjik',affectionate:'Sevecen'})[a.personality]||a.personality;
-    panel(a.name,'<p>'+animalIntro(a)+' · '+escapeText(type)+' · '+(days(a)+1)+'. gün</p><div class="bk-facts"><b>Güven '+a.trust+'/100</b><b>'+a.careXp+' bakım puanı</b></div><p>'+(stage===2?'Artık yetişkin. Birlikte oynayıp güveninizi artırabilirsiniz.':ages[stage+1]+' evresine ilerleme %'+Math.floor(growth(a).progressToNext*100)+'. Bakım puanlarına her gün 15 büyüme puanı eklenir. Sen yokken de dostun güvende.')+'</p><div class="bk-stack">'+button('focus','Yanına git','pet')+(owner?button('rename','Adını değiştir',speciesIcon(a))+button('wear','Aksesuarlar','hat'):'')+'</div>')
+    const r=statusOf(a);
+    panel(a.name,'<p>'+(feeling(r)||'Keyfi yerinde')+' · Uyku süresi '+r.minutes+' dk</p><p>'+animalIntro(a)+' · '+escapeText(type)+' · '+(days(a)+1)+'. gün</p><div class="bk-facts"><b>Güven '+a.trust+'/100</b><b>'+a.careXp+' bakım puanı</b></div><p>'+(stage===2?'Artık yetişkin. Birlikte oynayıp güveninizi artırabilirsiniz.':ages[stage+1]+' evresine ilerleme %'+Math.floor(growth(a).progressToNext*100)+'. Bakım puanlarına her gün 15 büyüme puanı eklenir. Sen yokken de dostun güvende.')+'</p><div class="bk-stack">'+button('focus','Yanına git','pet')+(owner?button('rename','Adını değiştir',speciesIcon(a))+button('wear','Aksesuarlar','hat'):'')+'</div>')
   }
   function list(){
-    panel('Ada dostları','<p>Yanına gitmek istediğin dostunu seç.</p><div class="bk-stack">'+state.animals.map((a,i)=>button('pick-'+i,a.name+' · '+animalIntro(a),speciesIcon(a),selected===a.id?'done':'')).join('')+'</div>'+(owner&&mission(state).species?button('tasks','Yeni bir dost edin','tasks','primary'):''))
+    panel('Ada dostları','<p>Yanına gitmek istediğin dostunu seç.</p><div class="bk-stack">'+state.animals.map((a,i)=>button('pick-'+i,a.name+' · '+(feeling(statusOf(a))||animalIntro(a)),speciesIcon(a),selected===a.id?'done':'')).join('')+'</div>'+(owner&&mission(state).species?button('tasks','Yeni bir dost edin','tasks','primary'):''))
   }
   function shop(accessories=false){
     const inventory=state.inventory.accessories;
@@ -2634,7 +2749,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
             if(replay.lastCare?.revision>lastSeenCareRev)lastSeenCareRev=replay.lastCare.revision;
             drawHUD();
             notify('Bekleyen bakım kayda geçti.')
-          }else if(replay?.skipped)notify('Bir bakım uygulanamadı. Süre veya oda izni değişti.');
+          }else if(replay?.skipped)notify(replay.sleeping?'Bekleyen bakım uykuyu bölmedi.':'Bir bakım uygulanamadı. Süre veya oda izni değişti.');
           if(session.pending>0)setTimeout(refresh,200)
         }finally{busy=false}
       }
@@ -2666,14 +2781,14 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       const result=edit(copy);
       if(result?.ok===false)throw Error('rule');
       const next=result?.state||copy;
-      const saved=session?(request?await session.care(request.id,request.action):await session.save(next)):await api.save(code,next);
+      const saved=session?(request?await session.care(request.id,request.action,request.wake):await session.save(next)):await api.save(code,next);
       if(signal.aborted)return;
       if(saved?.queued||saved?.skipped){
         if(saved.queued){
-          view.act(request.id,request.action==='clean'?'wash':request.action);
+          if(request.action!=='rest'&&!statusOf(active()).sleeping)view.act(request.id,request.action==='clean'?'wash':request.action);
           offline=!navigator.onLine;
           notify('Bakım sırada. Bağlantı gelince kayda geçecek.',4600)
-        }else notify('Bakım kaydedilmedi. Oda iznini kontrol et.');
+        }else notify(saved.sleeping?'Uyku saati değişti. Dostunu kontrol et.':'Bakım kaydedilmedi. Oda iznini kontrol et.');
         label();setTimeout(refresh,900);return
       }
       if(request&&session){
@@ -2699,18 +2814,28 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     }finally{busy=false}
     if(!signal.aborted){after?.(before);drawHUD()}
   }
-  function care(type) {
+  function care(type,wake=null) {
     dismiss();
-    const id=selected;
-    const request={id,action:type==='wash'?'clean':type};
+    const id=selected,r=statusOf(active());
+    if(session&&!session.timedCare&&type==='rest'){notify('Uyku için sunucu güncellemesi gerekiyor.');return}
+    if(type==='rest'&&r.end>clock()){
+      notify(r.sleeping?'Mışıl mışıl uyuyor. Kalan süre '+remaining(r.end):'Sonraki uykuya '+remaining(r.end)+' kaldı.');return
+    }
+    if(r.sleeping&&wake!==r.end){
+      wakePrompt={id,type,end:r.end};
+      panel('Uyandıralım mı?', '<p>'+escapeText(active().name)+' uyuyor. Uyanmasına '+remaining(r.end)+' kaldı. Erken kalkarsa yalnızca dinlendiği kadar enerji kazanır.</p><div class="bk-stack">'+
+        button('close','Uyumaya devam etsin','rest')+button('wake','Uyandır ve devam et',type,'primary')+'</div>');
+      return
+    }
+    const request={id,action:type==='wash'?'clean':type,wake};
     let item;
     const apply=()=>commit(copy=>{
-      const result=Pati.care(copy,id,type==='wash'?'clean':type);
+      const result=Pati.care(copy,id,request.action,clock(),wake);
       item=result.item;return result
     },before=>{
       view.act(id,type);
       const a=state.animals.find(a=>a.id===id);
-      const text={feed:'Afiyet olsun, '+a.name+'!',play:a.species==='cat'?'Hadi, patinle yakala!':'Hadi, topu sektir!',pet:'Sana iyice sokuldu.',rest:'Küçük bir uyku molası…',wash:'Tertemiz oldu!'}[type];
+      const text={feed:'Afiyet olsun, '+a.name+'!',play:a.species==='cat'?'Hadi, patinle yakala!':'Hadi, topu sektir!',pet:'Sana iyice sokuldu.',rest:'Tatlı rüyalar! '+r.minutes+' dakikalık uyku başladı.',wash:'Tertemiz oldu!'}[type];
       const grew=age(a)>age(before.animals.find(animal=>animal.id===id));
       const gain=request.earned??(state.coins-before.coins),unlocked=owner&&mission(state).ready&&!mission(before).ready;
       if(request.duo){notify('Birlikte bakım! Çiftliğe +20 PP ve dostuna +20 bağ deneyimi',4600);return}
@@ -2752,6 +2877,12 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     if(!command||busy)return;
     const [kind,arg]=command.split('-');
     switch(kind){
+      case 'wake':{
+        const prompt=wakePrompt;wakePrompt=null;
+        if(prompt&&prompt.id===selected&&mayCare())care(prompt.type,prompt.end);
+        else dismiss();
+        return
+      }
       case 'retry':close();open();return;
       case 'exit':close();return;
       case 'gohome':if(homeCode&&onNavigate)onNavigate(homeCode);return;
@@ -2916,6 +3047,8 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     const dt=(now-last)/1000;
     if(dt<1/61)return;
     last=now;
+    const second=Math.floor(clock()/1000);
+    if(second!==lastSecond){lastSecond=second;updateNeeds()}
     const pos=view.frame(min(dt,.12)),tag=get('.bk-tag');
     if(entering){if(view.greeted())finishEntry();return}
     if(destination>=0)explore();
@@ -2952,7 +3085,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       '<div class="bk-skip" hidden><b>Adaya hoş geldin!</b>'+button('skip','Atla',null)+'</div>'+
       '<div class="bk-overlay" hidden></div><div class="bk-toast" hidden role="status" aria-live="polite"></div>';
     get('.bk-top b').textContent=name;label();
-    try{view=world(get('canvas'))}catch{failure('Bu cihaz 3B görüntüyü açamadı. WebGL 2 destekleyen güncel bir tarayıcıda tekrar dene.');return}
+    try{view=world(get('canvas'),clock)}catch{failure('Bu cihaz 3B görüntüyü açamadı. WebGL 2 destekleyen güncel bir tarayıcıda tekrar dene.');return}
     const style=document.createElement('style');
     style.textContent=`
       .bk-top button[data-do=avatar]{padding:6px;border-radius:50%}
