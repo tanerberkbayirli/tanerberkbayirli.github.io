@@ -13,7 +13,7 @@ const ages=['Yavru','Genç','Yetişkin'];
 const days=a=>max(0,Math.floor((Date.now()-new Date(a.createdAt).getTime())/86400000));
 const growth=a=>window.BakicilikState.computeAgeStage(a,Date.now());
 const age=a=>growth(a).stageIndex;
-const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç','Zeynep','Betül','Sörfçü','Taner','Sena','Deniz','Ebru Abla'];
+const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç','Zeynep','Betül','Sörfçü','Taner','Sena','Deniz','Ebru Abla','Halil Dede'];
 // Retired avatars retain their old numeric and stable IDs for saved records and older clients.
 const selectableAvatars=avatarNames.map((_,i)=>i).filter(i=>i>=7);
 const validOutfit=id=>typeof id==='string'&&selectableAvatars.some(i=>String(i)===id);
@@ -1034,7 +1034,174 @@ function world(canvas) {
     ring(coat,trim,0,.371,0,.283,.012);
     return {rig,coat,legs,arms}
   }
+  // One sculpted surface from the brow to the jaw. Eyes follow its UVs.
+  function halilFace(head){
+    const key='halil-face';
+    if(!mats.has(key)){
+      const c=document.createElement('canvas');c.width=2048;c.height=1024;
+      const a=c.getContext('2d');
+      a.fillStyle='#eab393';a.fillRect(0,0,2048,1024);
+      a.translate(512,512);a.scale(2048/(387*TAU),1024/(406*Math.PI));
+      function oval(x,y,w,h,ink){
+        a.beginPath();a.ellipse(x,y,w,h,0,0,TAU);a.fillStyle=ink;a.fill()
+      }
+      function tint(x,y,w,h,ink){
+        a.save();a.translate(x,y);a.scale(w,h);
+        const g=a.createRadialGradient(0,0,0,0,0,1);
+        g.addColorStop(0,ink);g.addColorStop(1,ink.slice(0,7)+'00');
+        oval(0,0,1,1,g);a.restore()
+      }
+      const draw=(ink,path)=>{a.fillStyle=ink;a.fill(new Path2D(path))};
+      let seed=763;
+      const noise=()=>((seed=seed*16807%2147483647)/2147483647);
+      for(const s of [-1,1]){
+        a.save();a.scale(s,1);
+        tint(202,83,124,88,'#cb665571');
+        tint(153,8,112,82,'#91483f56');
+        tint(145,56,89,17,'#ffd9b188');
+        tint(82,118,105,29,'#775b5135');
+        tint(146,240,156,85,'#fff7e875');
+        tint(253,153,78,158,'#faeee856');
+        for(let i=0;i<3600;i++){
+          const x=noise()*346,y=70+noise()*260;
+          const lip=y>95+.12*x&&y<130+.035*x&&x<114;
+          if(!lip&&(y<225-.002*x*x||y>325-.00115*x*x))continue;
+          if(x<128&&y>127&&y<177)continue;
+          a.fillStyle=noise()<.77?'#fff6e66f':'#64595224';a.fillRect(x,y,1.5,noise()*4+1)
+        }
+        draw('#995c4837','M1 -170 Q71 -186 208 -150 Q84 -178 1 -165 M0 -139 Q79 -149 166 -127 Q72 -142 0 -135 M22 -53 Q15 -89 35 -100 Q23 -78 26 -55');
+        draw('#a2614c45','M63 80 Q128 109 134 173 Q118 112 63 80');
+        draw('#ffe0b954','M72 80 Q135 109 142 161 Q125 118 72 80');
+        draw('#534945','M53 -65 C68 -97 128 -117 168 -102 Q203 -91 227 -62 L203 -74 L211 -63 Q175 -84 144 -81 Q116 -83 71 -60 L74 -68 L56 -58 Z');
+        draw('#b9af9a97','M60 -72 Q104 -108 162 -98 Q119 -103 60 -72 M81 -66 Q104 -84 138 -84 Q102 -81 81 -66');
+        a.translate(141,2);
+        draw('#92534466','M-63 -4 Q-20 -68 61 -26 Q-14 -61 -63 -4');
+        a.save();a.clip(new Path2D('M-56 6 C-44 -40 32 -45 57 1 C43 41 -29 43 -56 6'));
+        a.fillStyle='#fff1da';a.fillRect(-64,-48,130,98);
+        oval(-3,-2,37,37,'#38211e');
+        const iris=a.createLinearGradient(0,-32,0,32);
+        iris.addColorStop(0,'#39241e');iris.addColorStop(.58,'#674331');iris.addColorStop(1,'#ac7345');
+        oval(-3,-1,32,32,iris);oval(-3,-6,23,25,'#231920');
+        oval(-3-11*s,-12,8,8,'#fffcef');oval(-3+13*s,10,3,3,'#f6dcc3');
+        a.restore();
+        draw('#4a3430','M-56 9 C-50 -35 30 -56 60 3 Q54 -1 50 0 C24 -35 -36 -30 -56 9');
+        draw('#9e5f4f','M-55 6 Q-7 53 57 0 Q52 10 40 18 Q-13 49 -55 6');
+        draw('#9c574656','M-42 32 Q15 61 58 17 Q19 68 -42 32 M59 3 L97 -6 Q75 4 59 3 M58 9 Q83 13 93 26 L58 9 M54 17 L73 37 L53 20');
+        a.restore()
+      }
+      tint(0,65,59,38,'#c76c5477');tint(-5,54,28,19,'#ffdec485');
+      for(const s of [-1,1]){
+        tint(31*s,79,14,7,'#91493598');tint(108*s,146,22,15,'#ac695452')
+      }
+      tint(0,175,88,21,'#99574551');
+      draw('#c97c69','M-96 134 Q-43 145 -14 140 Q1 145 21 141 Q63 144 96 130 Q3 198 -96 134');
+      draw('#793e36','M-102 133 Q-7 159 103 129 Q9 171 -102 133');
+      tint(0,160,49,6,'#fcccac79');
+      const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;maps.add(map);
+      mats.set(key,new T.MeshStandardMaterial({map,roughness:.89}))
+    }
+    const face=geometry(key,()=>{
+      const g=new T.SphereGeometry(1,112,84),a=g.attributes.position;
+      for(let i=0;i<a.count;i++){
+        const x=a.getX(i),y=a.getY(i),z=a.getZ(i);
+        const bump=(u,v,w,h)=>Math.exp(-(((abs(x)-u)/w)**2+((y-v)/h)**2));
+        const eyes=bump(.35,0,.18,.118),brow=bump(.35,.16,.22,.09),cheek=bump(.47,-.24,.25,.21);
+        const nose=.089*bump(0,-.145,.112,.085)+.045*bump(0,-.025,.083,.2)+.028*bump(.099,-.175,.047,.048);
+        const dz=nose-.04*eyes+.016*brow+.033*cheek+.02*bump(0,-.37,.225,.12)+.053*bump(0,-.63,.36,.222);
+        a.setXYZ(i,x*(1+.041*bump(.64,-.56,.37,.228)),y,z>0?z*(1+dz):z)
+      }
+      g.computeVertexNormals();return g
+    });
+    mesh(head,face,mats.get(key),0,0,.018,.387,.406,.358).receiveShadow=false
+  }
+  function halil(parent){
+    const rig=group(parent),coat=group(rig),arms=[],legs=[];
+    const skin=0xeab393,vest=0x404957,edge=0x555e68,pearl=0xe6ecf0,ink=0x2e3540;
+    const head=group(coat,0,1.291,.018);head.rotation.z=-.091;
+    halilFace(head);
+    // A high hairline, silver at the temples, finer on the crown.
+    const hair=geometry('halil-hair',()=>{
+      // Preserve both triangles along the tucked edge, which is an open ring.
+      const g=new T.SphereGeometry(1,112,32,0,TAU,0,3),a=g.attributes.position;
+      for(let i=0;i<a.count;i++){
+        const angle=TAU*g.attributes.uv.getX(i),v=1-g.attributes.uv.getY(i),t=Math.min(1,v*32/31);
+        const front=sin(angle),limit=1.52-.84*front-.16*front*front+.08*sin(angle*5+.8);
+        const theta=t*limit,r=1.035+.074*sin(theta)*Math.pow(cos(angle),2)+.016*cos(7*angle)*sin(theta);
+        const hem=v===1 ? .925 : 1;
+        a.setXYZ(i,-cos(angle)*sin(theta)*r*hem,cos(theta)*1.044*hem,sin(angle)*sin(theta)*r*hem)
+      }
+      g.computeVertexNormals();return g
+    });
+    mesh(head,hair,0xc9c8c2,0,0,.018,.387,.406,.358);
+    for(const s of [-1,1]){
+      egg(head,skin,s*.373,-.054,.012,.064,.103,.055,28);
+      egg(head,0xd68f74,s*.398,-.049,.057,.024,.052,.012,24);
+      lock(head,0xddded9,[[s*.301,.24,.081],[s*.366,.175,.099],[s*.384,.07,.096],[s*.37,-.028,.094]],.031,.105);
+      for(let j=0;j<3;j++)lock(head,j===1?0xc0c1c3:0xe4e3da,
+        [[s*.318,.226,.024-j*.034],[s*.386,.168,.052-j*.038],[s*.402,.046,.041-j*.04]],.015,.08)
+    }
+    for(let i=0;i<6;i++){
+      const x=i*.044-.176;
+      lock(head,[0xdedfd9,0xf1eee2,0xd7d8d2][i%3],[[x-.055,.348-.7*x*x,.128],[x,.388-.6*x*x,.154],[x+.085,.411-.48*x*x,.133],[x+.139,.424-.83*x*x,.092]],.019,.02)
+    }
+    // Woven blue checks, generated once for each UV scale.
+    function cotton(id,u,v){
+      if(!mats.has(id)){
+        const c=document.createElement('canvas');c.width=c.height=128;
+        const a=c.getContext('2d');a.fillStyle='#f5faff';a.fillRect(0,0,128,128);
+        for(let i=0;i<2;i++){
+          a.fillStyle='#94b9df66';a.fillRect(31,0,64,128);
+          a.fillStyle='#577aa19c';a.fillRect(28,0,5,128);a.fillRect(93,0,5,128);
+          a.fillStyle='#3c648165';a.fillRect(20,0,2,128);a.fillRect(104,0,2,128);
+          a.translate(128,0);a.rotate(Math.PI/2)
+        }
+        const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(u,v);map.colorSpace=T.SRGBColorSpace;
+        maps.add(map);mats.set(id,new T.MeshStandardMaterial({map,roughness:.92}))
+      }
+      return mats.get(id)
+    }
+    const shirt=cotton('halil-shirt',11,3.5),sleeve=cotton('halil-sleeve',5,2);
+    cyl(coat,skin,0,.887,0,.148,.17);
+    cyl(coat,shirt,0,.623,0,.27,.507,.282,48);
+    const jacket=geometry('halil-vest',()=>{
+      const g=new T.CylinderGeometry(.305,.314,.535,54,10,true);
+      const a=g.attributes.position,uv=g.attributes.uv;
+      for(let i=0;i<a.count;i++){
+        const t=uv.getY(i),gap=.339+.199*t*t,angle=gap+(TAU-2*gap)*uv.getX(i);
+        const r=.314-.009*t+.011*sin(t*Math.PI)-.043*Math.max(0,10*t-9);
+        a.setXYZ(i,r*sin(angle),a.getY(i),r*cos(angle))
+      }
+      g.computeVertexNormals();return g
+    });
+    mesh(coat,jacket,vest,0,.621,0);
+    for(let i=0;i<4;i++)egg(coat,pearl,0,.439+i*.119,.282,.015,.015,.008);
+    for(const s of [-1,1]){
+      const collar=box(coat,0xd9e8f6,s*.085,.851,.236,.11,.129,.048,true);
+      collar.rotation.z=s*-.48;collar.rotation.y=s*.24;
+      curve(coat,edge,.012,[[s*.104,.359,.296],[s*.122,.6,.292],[s*.143,.886,.224]]);
+      const trim=group(coat,s*.185,.794,.248);trim.rotation.y=s*.59;
+      box(trim,edge,0,0,0,.084,.169,.027,true).rotation.z=-s*.19;
+      box(trim,vest,s*.041,.055,-.004,.069,.077,.032,true).rotation.z=s*.52;
+      const pocket=group(coat,s*.206,.524,.246);pocket.rotation.y=s*.706;
+      box(pocket,ink,0,0,0,.135,.037,.024,true);
+      box(pocket,edge,0,.013,.007,.132,.021,.023,true);
+      const leg=group(rig,s*.139,.478,0);legs.push(leg);
+      cyl(leg,ink,0,-.141,0,.121,.313,.112);
+      egg(leg,0x613d30,0,-.353,.047,.13,.129,.18,28);
+      egg(leg,0x3c3233,0,-.424,.052,.128,.057,.177,24);
+      curve(leg,0x96634a,.012,[[-.083,-.312,.181],[0,-.3,.216],[.083,-.312,.181]]);
+      const arm=group(coat,s*.245,.8,0);arms.push(arm);
+      const cuff=group(arm,s*.073,-.119,0);cuff.rotation.z=s*.431;
+      egg(cuff,vest,0,.102,0,.127,.134,.139,24);
+      cyl(cuff,sleeve,0,-.034,0,.12,.237,.099,32);
+      cyl(cuff,0xc4dcf3,0,-.145,0,.102,.056);
+      egg(cuff,pearl,s*.087,-.144,.055,.013);
+      egg(arm,skin,s*.127,-.276,.031,.083,.101,.093)
+    }
+    return {rig,coat,legs,arms}
+  }
   function character(parent,index) {
+    if(index===14)return halil(parent);
     if(index===13)return ebru(parent);
     if(index===12)return deniz(parent);
     if(index===10||index===11)return islandFriends(parent,index);
