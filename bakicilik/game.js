@@ -15,6 +15,9 @@ const growth=a=>window.BakicilikState.computeAgeStage(a,Date.now());
 const age=a=>growth(a).stageIndex;
 const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç','Zeynep','Betül','Sörfçü','Taner','Sena','Deniz','Ebru Abla'];
 const validOutfit=id=>typeof id==='string'&&avatarNames.some((_,i)=>String(i)===id);
+const avatarSlug=name=>String(name||'').toLocaleLowerCase('tr-TR').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32);
+const avatarIds=avatarNames.map((n,i)=>avatarSlug(n)||('avatar-'+i));
+const avatarIndexOf=(avatarId,look)=>{if(typeof avatarId==='string'&&avatarId){const i=avatarIds.indexOf(avatarId);if(i>=0)return i}return Number.isInteger(look)&&look>=0&&look<avatarNames.length?look:-1};
 const landmarks=[
   {name:'Fener iskelesi',x:7.29,z:.67,icon:'home',hint:'Gün batınca deniz feneri teknelere yol gösterir.',stamp:'Fener ışığı'},
   {name:'Kayalık kıyı',x:-7.08,z:1.33,icon:'seal',hint:'Dalgaların taşıdığı pembe kabukları gördün mü?',stamp:'İnci kabuğu'},
@@ -1676,13 +1679,14 @@ function world(canvas) {
   // desired pose only; the local path and sole solvers still own the terrain.
   const visitors=new Map();
   function presence(look,mode){
-    return {look,mode,x:Math.round((walker.position.x+8)*1000),z:Math.round((walker.position.z+8)*1000),
+    return {look,avatarId:avatarIds[look]||null,mode,x:Math.round((walker.position.x+8)*1000),z:Math.round((walker.position.z+8)*1000),
       yaw:Math.round(((walker.rotation.y%TAU+TAU)%TAU)*1000)}
   }
   function peers(list){
     const keep=new Set();
     for(const row of list){
-      if(!Number.isInteger(row.look)||row.look<0||row.look>=avatarNames.length||row.mode==='away')continue;
+      const lookIdx=avatarIndexOf(row.avatarId,row.look);
+      if(lookIdx<0||row.mode==='away')continue;
       const target=v(row.x/1000-8,0,row.z/1000-8);
       if(!Number.isFinite(target.x+target.z+row.yaw)||hypot(target.x,target.z)>7.9)continue;
       if(blocked(target,.286))continue;
@@ -1693,11 +1697,11 @@ function world(canvas) {
         if(!blocked(q)&&!close(q)){target.copy(q);break}
       }
       let guest=visitors.get(row.id);
-      if(guest&&guest.look!==row.look){remove(guest.actor);visitors.delete(row.id);guest=null}
+      if(guest&&guest.look!==lookIdx){remove(guest.actor);visitors.delete(row.id);guest=null}
       if(!guest){
         const actor=group(scene,target.x,0,target.z);shade(actor,0,0,1.2,.92);
         const marker=ring(actor,paint(0x69f8ff,true),0,.045,0,.49,.034);
-        guest={actor,...character(actor,row.look),marker,look:row.look,walk:0};visitors.set(row.id,guest)
+        guest={actor,...character(actor,lookIdx),marker,look:lookIdx,walk:0};visitors.set(row.id,guest)
       }
       keep.add(row.id);guest.to=target;guest.angle=row.yaw/1000;guest.seen=performance.now()
     }
@@ -2000,16 +2004,25 @@ function mission(state) {
   return {title:'Birlikte büyüyoruz',steps:[],ready:false}
 }
 let teardown=()=>{},renameFarm=()=>{};
-function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=null}){
+function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=null,homeCode=null,onNavigate=null}){
   teardown();
   const api=window.BakicilikState;
   const abort=new AbortController(),signal=abort.signal;
   const on=(el,key,fn,opts={})=>el.addEventListener(key,fn,{...opts,signal});
   let view,state,selected,raf,timer,last=0,playing=false,busy=false,placing=null,showTutorial=false;
   // A cosmetic preference in this browser. Never changes a farm save or its version.
+  // Resolve stable avatarId first (falling back to numeric index and player-level choice across visits).
   const outfitKey='bakicilik.avatar.v1.'+code;
+  const outfitIdKey='bakicilik.avatarId.v1.'+code;
+  const selfOutfitKey='bakicilik.avatar.v1.self';
+  const selfOutfitIdKey='bakicilik.avatarId.v1.self';
   let costume=0,draft=0;
-  try{const stored=localStorage.getItem(outfitKey);if(validOutfit(stored))costume=Number(stored)}catch{}
+  try{
+    const storedId=localStorage.getItem(outfitIdKey)||localStorage.getItem(selfOutfitIdKey);
+    const storedNum=localStorage.getItem(outfitKey)??localStorage.getItem(selfOutfitKey);
+    const resolved=avatarIndexOf(storedId,validOutfit(storedNum)?Number(storedNum):-1);
+    if(resolved>=0)costume=resolved;
+  }catch{}
   const root=document.createElement('dialog');
   root.className='bk';root.setAttribute('aria-label','Bakıcılık · '+name);
   const openButton=document.createElement('button');
@@ -2017,6 +2030,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   holder.replaceChildren(openButton,root);
   renameFarm=next=>{name=next;if(get('.bk-top b'))get('.bk-top b').textContent=next;root.setAttribute('aria-label','Bakıcılık · '+next)};
   let entering=false,firstChoice=false,destination=-1,others=[],inbox=0,draftMail=null,sending=false;
+  let lastSeenCareRev=session?.lastCare?.revision||0;
   function enter(){
     firstChoice=false;
     if(reduced.matches){finishEntry();return}
@@ -2041,6 +2055,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     destination=-1
   }
   const modes={island:'adada',kitchen:'mutfakta',play:'oyunda',away:'uzakta'};
+  const peerLabel=p=>{const i=avatarIndexOf(p.avatarId,p.look);return (i>=0?avatarNames[i]:'Misafir')+' '+(modes[p.mode]||'adada')};
   function island(){
     const dot=(p,color,r=4)=>'<circle cx="'+(100+10*p.x)+'" cy="'+(91+10*p.z)+'" r="'+r+'" fill="'+color+'" stroke="white" stroke-width="2"/>';
     const map='<svg class="bk-atlas" viewBox="0 0 200 182" role="img" aria-label="Sen mavi, dostların pembe, diğer oyuncular mor">'+
@@ -2048,45 +2063,89 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       landmarks.map((p,i)=>dot(p,'#166453',10)+'<text text-anchor="middle" x="'+(100+p.x*10)+'" y="'+(95+p.z*10)+'" fill="white" font-size="12">'+(i+1)+'</text>').join('')+
       view.dots().map(p=>dot(p,'#e43d67',5)).join('')+others.map(p=>dot({x:p.x/1000-8,z:p.z/1000-8},'#8736a6',6)).join('')+dot(view.here(),'#1647cd',7)+'</svg>';
     const list=landmarks.map((p,i)=>button('trail-'+i,(i+1)+' · '+p.name+(collected(i)?' ✓':''),p.icon)).join('');
-    panel('Ada haritası',map+'<small>Mavi nokta sensin. Pembe noktalar dostların. Bir durak seç, birlikte yürüyelim.</small><div class="bk-stack">'+list+'</div>'+
-      (session?.team?button('letters','Hediye kutusu'+(inbox?' · '+inbox:''),'gift','primary')+'<small class="bk-company"></small><small>Birlikte bakım açık. Kodu bilenler karakterini, konumunu ve oda hediyelerini görebilir.</small>':''),'atlas');
+    let social='';
+    if(session&&code.length===20){
+      social+='<small class="bk-company"></small>';
+      if(mayCare())social+=button('letters','Hediye kutusu'+(inbox?' · '+inbox:''),'gift','primary');
+      if(!owner&&!session.canCare){
+        social+=session.memberStatus==='pending'
+          ?'<small>Bakım izni isteğin gönderildi · Sahip onayı bekleniyor.</small>'
+          :button('reqcare','Bakım izni iste','pet','primary');
+      }
+      if(owner&&session.members?.length){
+        social+='<div class="bk-stack">'+session.members.map(m=>
+          m.status==='approved'
+            ?button('revoke-'+m.actor,'Onaylı misafir #'+m.actor.slice(0,6)+' · İzni kaldır','close')
+            :button('approve-'+m.actor,'Bakım isteği #'+m.actor.slice(0,6)+' · Onayla','check','primary')
+        ).join('')+'</div>';
+      }
+      social+='<small>'+(mayCare()?'Onaylı birlikte bakım etkin. Konumun, karakterin ve bakımlar canlı eşleşir.':'Ziyaret modundasın. Konumun ve karakterin paylaşılır; bakım için sahip onayı veya ayrı davet gerekir.')+'</small>';
+    }
+    let nav='';
+    if(homeCode&&onNavigate)nav+=button('gohome','Kendi çiftliğime dön','home','primary');
+    if(onNavigate){
+      nav+='<form data-kind="visit-code"><label for="bk-visit-code">Başka bir çiftliği kodla ziyaret et</label><div class="bk-input"><input id="bk-visit-code" maxlength="128" placeholder="Paylaşım kodu" autocomplete="off" spellcheck="false" required><button>Ziyaret et</button></div></form>';
+    }
+    panel('Ada haritası',map+'<small>Mavi nokta sensin. Pembe noktalar dostların. Mor noktalar adadaki arkadaşların.</small><div class="bk-stack">'+list+'</div>'+social+nav,'atlas');
     company()
   }
   function company(){
     const node=get('.bk-company');
-    if(node)node.textContent=others.length?others.map(p=>avatarNames[p.look]+' '+modes[p.mode]).join(' · '):'Şimdilik adada yalnızsın.';
+    if(node)node.textContent=others.length?others.map(peerLabel).join(' · '):'Şimdilik adada yalnızsın.';
     const b=get('.bk-mapbtn');if(!b)return;
-    b.dataset.count=inbox?String(inbox):'';
-    b.setAttribute('aria-label','Ada haritası'+(inbox?' · '+inbox+' yeni hediye':''))
+    const badgeCount=inbox+(owner?(session?.pendingRequests||0):0);
+    b.dataset.count=badgeCount?String(badgeCount):'';
+    b.setAttribute('aria-label','Ada haritası'+(badgeCount?' · '+badgeCount+' bildirim':''))
   }
   const gifts={star:'Deniz yıldızı',leaf:'Şans yoncası',shell:'İnci kabuğu'};
-  let sampling=false,due=0,epoch=0;
+  let sampling=false,due=0,epoch=0,unsubRt=null;
   function sample(){
     return view.presence(costume,round?'play':get('.bk-bowl')?'kitchen':'island')
   }
   function leave(){
     epoch++;others=[];inbox=0;draftMail=null;view?.peers([]);
-    if(session?.team)session.room('leave').catch(()=>{})
+    if(session&&code.length===20){
+      if(session.selfActor)session.broadcastRealtime('presence_leave',{id:session.selfActor});
+      session.room('leave').catch(()=>{});
+    }
   }
-  async function pulse(){
-    if(!session?.team||!playing||!view||signal.aborted||document.hidden||!navigator.onLine||sampling||performance.now()<due)return;
+  function mergePeerSample(row){
+    if(!row||typeof row.id!=='string'||!row.id||row.id===session?.selfActor)return;
+    if(row.mode==='away'){
+      others=others.filter(p=>p.id!==row.id);
+    }else if(avatarIndexOf(row.avatarId,row.look)>=0){
+      const next=others.filter(p=>p.id!==row.id);
+      next.push(row);
+      others=next;
+    }
+    view?.peers(others);company();
+  }
+  async function pulse(force=false){
+    if(!session||code.length!==20||!playing||!view||signal.aborted||document.hidden||!navigator.onLine||sampling)return;
+    if(!force&&performance.now()<due)return;
     sampling=true;
     const at=epoch;
+    const snap=sample();
+    if(session.selfActor)session.broadcastRealtime('presence_update',{id:session.selfActor,...snap});
     try{
-      const ans=await session.room('presence',sample());
+      const prevCanCare=session.canCare,prevPending=session.pendingRequests,prevRev=session.revision;
+      const ans=await session.room('presence',snap);
       if(at!==epoch||signal.aborted||!view||!playing)return;
-      others=ans.peers.filter(p=>p.mode!=='away'&&Number.isInteger(p.look)&&avatarNames[p.look]);
+      others=ans.peers.filter(p=>p.mode!=='away'&&avatarIndexOf(p.avatarId,p.look)>=0);
       view.peers(others);
       if(ans.inbox>inbox&&get('.bk-overlay').hidden)notify('Bir hediyen var! Haritadan kutuyu aç.');
+      if(owner&&ans.pendingRequests>prevPending&&get('.bk-overlay').hidden)notify('Bir ziyaretçi bakım izni istiyor! Haritadan onaylayabilirsin.',4600);
       inbox=ans.inbox;company();
-      due=performance.now()+(view.here().moving?235:others.length?720:2200)
+      if(session.canCare!==prevCanCare){drawHUD();label()}
+      if(ans.revision>prevRev)setTimeout(refresh,0);
+      due=performance.now()+(view.here().moving?220:others.length?650:1800)
     }catch{
-      due=performance.now()+3600;
+      due=performance.now()+3200;
       if(at===epoch&&!signal.aborted&&view){others=[];view.peers([]);company()}
     }finally{sampling=false}
   }
   async function letters(action='presence',request=null){
-    if(!session?.team||sending||!get('.atlas,.post'))return;
+    if(!mayCare()||!session||sending||!get('.atlas,.post'))return;
     const at=epoch,overlay=get('.bk-overlay'),heading=get('#bk-heading');
     sending=true;
     const note=get('#bk-note')?.value.trim()||'',kind=get('#bk-gift')?.value||'star';
@@ -2096,7 +2155,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     }
     try{
       const ans=await session.room(action,action==='presence'?{...sample(),mail:true}:action==='send'?{note,kind}:{},request);
-      if(at!==epoch||signal.aborted||!playing||!session.team||!heading?.isConnected||overlay.hidden)return;
+      if(at!==epoch||signal.aborted||!playing||!mayCare()||!heading?.isConnected||overlay.hidden)return;
       if(action==='send')draftMail=null;
       inbox=ans.inbox;company();
       const rows=ans.letters.filter(m=>Object.hasOwn(gifts,m.kind)&&/^[a-f0-9-]{36}$/.test(m.id)).map(m=>{
@@ -2118,7 +2177,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   }
 
   const close=()=>{leave();stopRound();playing=false;cancelAnimationFrame(raf);view?.control('exit');root.close();document.documentElement.classList.remove('bk-active')};
-  teardown=()=>{if(signal.aborted)return;abort.abort();clearTimeout(timer);close();view?.dispose();holder.replaceChildren()};
+  teardown=()=>{if(signal.aborted)return;abort.abort();unsubRt?.();unsubRt=null;clearTimeout(timer);close();view?.dispose();holder.replaceChildren()};
   const get=s=>root.querySelector(s);
   function failure(message) {
     playing=false;cancelAnimationFrame(raf);view?.dispose();view=null;
@@ -2131,16 +2190,23 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     timer=setTimeout(()=>box.hidden=true,duration)
   }
   const active=()=>state.animals.find(a=>a.id===selected);
-  const mayCare=()=>owner||!!session?.team;
+  const mayCare=()=>owner||!!session?.canCare;
   function drawHUD(){
     const a=active(),quest=mission(state);
     const stats=Object.entries(needs).map(([key,label])=>'<div><span>'+label+' <b>'+Math.round(a.needs[key])+'</b></span><meter min="0" max="100" aria-label="'+label+'" value="'+a.needs[key]+'"></meter></div>').join('');
     get('.bk-balance').innerHTML=icon('coins')+'<strong>'+state.coins+'</strong><small aria-label="Pati Puanı">PP</small>';
-    get('.bk-side').innerHTML=(owner&&quest.species?button('tasks',quest.ready?'Sahiplen':'Görevler','tasks',quest.ready?'ready':''):'')+button('list','Dostlar','friends')+(owner?button('club','Kulüp','home')+button('shop','Kulübe','shop'):'');
+    get('.bk-side').innerHTML=(owner&&quest.species?button('tasks',quest.ready?'Sahiplen':'Görevler','tasks',quest.ready?'ready':''):'')+button('list','Dostlar','friends')+(owner?button('club','Kulüp','home')+button('shop','Kulübe','shop'):'')+(homeCode&&onNavigate?button('gohome','Çiftliğim','home'):'');
     get('.bk-tag').textContent=a.name;
     const profile='<button class="bk-profile" data-do="profile" aria-label="Dost kartı">'+icon(speciesIcon(a))+'<span><b>'+escapeText(a.name)+'</b><small>'+animalIntro(a)+' ›</small></span></button>';
+    let visitorDock='<div class="bk-visitor">Ziyaretçisin · Adayı canlı gezebilirsin.';
+    if(session&&code.length===20){
+      visitorDock+=session.memberStatus==='pending'
+        ?' <b>Bakım onayı bekleniyor…</b>'
+        :' '+button('reqcare','Bakım izni iste','pet','primary');
+    }
+    visitorDock+='</div>';
     get('.bk-dock').innerHTML='<div class="bk-summary">'+profile+'<div class="bk-stats">'+stats+'</div></div>'+
-      (mayCare()?'<div class="bk-care">'+Object.entries(careTitles).map(([key,label])=>button('care-'+key,label,key,quest.hint===key?'suggest':'')).join('')+'</div>':'<div class="bk-visitor">Misafirsin · Adayı gezebilir, dostlarla tanışabilirsin.</div>');
+      (mayCare()?'<div class="bk-care">'+Object.entries(careTitles).map(([key,label])=>button('care-'+key,label,key,quest.hint===key?'suggest':'')).join('')+'</div>':visitorDock);
     view.sync(state,a.id)
   }
   function panel(title,body,kind=''){
@@ -2348,23 +2414,45 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   let checking=false,offline=false;
   function label(){
     const node=get('.bk-top button:first-child small');if(!node)return;
-    node.textContent=(cloud?(offline?'Bağlantı yok':owner?'Ortak çiftlik':session?.team?'Birlikte bakım':'Misafir'):owner?'Yerel oyun':'Misafir')+' · '+(session?.pending?(session.pending<0?'Sıra okunamadı':session.pending+' sırada'):cloud&&code.length>6?code.slice(0,5)+'…':code)
+    const roleText=cloud
+      ?(offline?'Bağlantı yok':owner?'Ortak çiftlik':session?.canCare?'Onaylı bakım':session?.memberStatus==='pending'?'Onay bekleniyor':'Ziyaretçi')
+      :(owner?'Yerel oyun':'Misafir');
+    node.textContent=roleText+' · '+(session?.pending?(session.pending<0?'Sıra okunamadı':session.pending+' sırada'):cloud&&code.length>6?code.slice(0,5)+'…':code)
   }
   async function refresh(){
     if(!session||checking||signal.aborted||!playing||busy||document.hidden||!view)return;
     checking=true;
     try{
+      const prevCanCare=session.canCare,prevStatus=session.memberStatus;
       const snapshot=await session.poll();
       if(signal.aborted||busy||!playing||!view)return;
       if(snapshot){
         state=session.receive(snapshot);
         if(!active())selected=state.animals[0].id;
         if(placing)cancelPlace();
-        if(!session.team){epoch++;view.peers([]);others=[];inbox=0;draftMail=null;company()}
-        if(!get('.bk-overlay').hidden&&!get('.wardrobe,.welcome')&&!round&&!(session.team&&get('.post,.atlas')))dismiss();
+        if(!mayCare()){inbox=0;draftMail=null;company()}
+        if(!get('.bk-overlay').hidden&&!get('.wardrobe,.welcome')&&!round&&!get('.atlas')&&!(mayCare()&&get('.post')))dismiss();
         drawHUD();
-        notify('Çiftlik güncellendi.')
-      }else if(offline)notify('Bağlantı geri geldi.');
+        const lc=snapshot.lastCare;
+        if(lc&&lc.revision>lastSeenCareRev){
+          lastSeenCareRev=lc.revision;
+          if(lc.actor&&lc.actor!==session.selfActor&&state.animals.some(a=>a.id===lc.animal)){
+            view.act(lc.animal,lc.action==='clean'?'wash':lc.action);
+            notify(lc.duo?'Birlikte bakım! +20 PP ve bağ deneyimi!':'Arkadaşın bir bakım yaptı!',3400);
+          }else{
+            notify('Çiftlik güncellendi.');
+          }
+        }else{
+          notify('Çiftlik güncellendi.');
+        }
+      }else{
+        if(session.canCare!==prevCanCare||session.memberStatus!==prevStatus){
+          drawHUD();
+          if(session.canCare&&!prevCanCare)notify('Bakım iznin onaylandı! Artık birlikte bakım yapabilirsin.',4200);
+          else if(!session.canCare&&prevCanCare)notify('Bakım izni kapatıldı. Salt okunur ziyaret modundasın.',4200);
+        }
+        if(offline)notify('Bağlantı geri geldi.');
+      }
       offline=false;
       if(session.pending>0){
         busy=true;
@@ -2372,7 +2460,9 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
           const replay=await session.replay();
           if(signal.aborted||!view)return;
           if(replay?.ok){
-            state=replay.state;drawHUD();
+            state=replay.state;
+            if(replay.lastCare?.revision>lastSeenCareRev)lastSeenCareRev=replay.lastCare.revision;
+            drawHUD();
             notify('Bekleyen bakım kayda geçti.')
           }else if(replay?.skipped)notify('Bir bakım uygulanamadı. Süre veya oda izni değişti.');
           if(session.pending>0)setTimeout(refresh,200)
@@ -2384,11 +2474,17 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     }finally{checking=false;if(!signal.aborted)label()}
   }
   if(session){
-    const poll=setInterval(refresh,5000),ticker=setInterval(pulse,190);
+    const poll=setInterval(refresh,4000),ticker=setInterval(()=>pulse(false),190);
+    unsubRt=session.subscribeRealtime((event,payload)=>{
+      if(signal.aborted||!playing||!view)return;
+      if(event==='presence_update')mergePeerSample(payload);
+      else if(event==='presence_leave'&&payload?.id){others=others.filter(p=>p.id!==payload.id);view.peers(others);company()}
+      else if(event==='farm_updated'||event==='member_updated')refresh();
+    });
     signal.addEventListener('abort',()=>clearInterval(ticker),{once:true});
-    on(document,'visibilitychange',()=>document.hidden?leave():pulse());
+    on(document,'visibilitychange',()=>document.hidden?leave():pulse(true));
     signal.addEventListener('abort',()=>clearInterval(poll),{once:true});
-    on(window,'online',refresh);on(document,'visibilitychange',refresh);
+    on(window,'online',()=>{refresh();pulse(true)});on(document,'visibilitychange',refresh);
     on(window,'offline',()=>{offline=true;label();notify('Bağlantı kesildi. Son kaydı görüyorsun.')})
   }
   async function commit(edit,after,request=null){
@@ -2410,18 +2506,21 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
         }else notify('Bakım kaydedilmedi. Oda iznini kontrol et.');
         label();setTimeout(refresh,900);return
       }
-      if(request&&session){request.duo=saved.duo;request.earned=saved.earned}
+      if(request&&session){
+        request.duo=saved.duo;request.earned=saved.earned;
+        if(saved.lastCare?.revision>lastSeenCareRev)lastSeenCareRev=saved.lastCare.revision;
+      }
       if(signal.aborted)return;
       if(!saved?.ok||!saved.state)throw Error('save');
       state=saved.state;
       if(!session)try{Pati.checkpoint(code,state)}catch{notify('Oyun kaydedildi. Yedek için cihazda yer kalmamış olabilir.')}
-      if(session){offline=false;label()}
+      if(session){offline=false;label();pulse(true)}
     }catch(error){
       if(session&&error.message!=='rule'){
         if(signal.aborted)return;
         if(error.kind==='queue'){label();notify('Bekleyen bakımlar korunuyor. Tarayıcıda yer ve bağlantı durumunu kontrol et.');return}
         const conflict=error.kind==='conflict';
-        notify(conflict?'Çiftlik başka bir cihazda değişti. Güncellenince işlemi yeniden yap.':'İşlem doğrulanamadı. Devam etmeden önce son kaydı kontrol et.',6500);
+        notify(conflict?'Çiftlik başka bir cihazda değişti. Güncellenince işlemi yeniden yap.':error.kind==='denied'?'Bakım için sahip onayı veya ayrı davet gerekiyor.':'İşlem doğrulanamadı. Devam etmeden önce son kaydı kontrol et.',6500);
         if(error.kind==='network'){offline=true;label()}
         setTimeout(refresh,0);return
       }
@@ -2452,8 +2551,16 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     else apply()
   }
   function submit(e) {
-    e.preventDefault();if(!owner||busy)return;
-    const value=get('#bk-name').value.trim(),kind=e.target.dataset.kind;
+    e.preventDefault();
+    const kind=e.target.dataset.kind;
+    if(kind==='visit-code'){
+      const target=get('#bk-visit-code')?.value.trim();
+      if(!target||!onNavigate)return;
+      if(!onNavigate(target))notify('Geçerli bir paylaşım kodu gir.');
+      return;
+    }
+    if(!owner||busy)return;
+    const value=get('#bk-name').value.trim();
     if(!value){notify('Önce bir isim yaz.');return}
     const adding=['cat','seal'].includes(kind);
     if(adding&&(!mission(state).ready||mission(state).species!==kind))return;
@@ -2477,6 +2584,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     switch(kind){
       case 'retry':close();open();return;
       case 'exit':close();return;
+      case 'gohome':if(homeCode&&onNavigate)onNavigate(homeCode);return;
       case 'close':dismiss();return;
       case 'profile':profile();return;
       case 'list':list();return;
@@ -2490,11 +2598,43 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
         return;
       case 'dress':{
         costume=draft;view.outfit(costume);dismiss();
-        try{localStorage.setItem(outfitKey,String(costume))}
-        catch{if(!firstChoice){notify('Karakterin bu oyun boyunca seninle. Tarayıcın seçimi kaydedemedi.');return}}
+        try{
+          localStorage.setItem(outfitKey,String(costume));
+          localStorage.setItem(outfitIdKey,avatarIds[costume]);
+          localStorage.setItem(selfOutfitKey,String(costume));
+          localStorage.setItem(selfOutfitIdKey,avatarIds[costume]);
+        }catch{if(!firstChoice){notify('Karakterin bu oyun boyunca seninle. Tarayıcın seçimi kaydedemedi.');return}}
+        if(session)pulse(true);
         if(firstChoice){enter();return}
         notify(state.tasks.progress.totalCareActions?'Karakterin hazır!':'İlk balık hazır! Alttaki Besle düğmesine dokun.',3400);
         return
+      }
+      case 'reqcare':{
+        if(!session||owner)return;
+        session.requestCare(costume,avatarIds[costume]).then(()=>{
+          if(signal.aborted)return;
+          drawHUD();label();if(get('.atlas'))island();
+          notify('Bakım izni isteği çiftlik sahibine gönderildi!',4000);
+        }).catch(()=>notify('İstek gönderilemedi. Bağlantını kontrol et.'));
+        return;
+      }
+      case 'approve':{
+        if(!session||!owner||!arg)return;
+        session.approveGuest(arg).then(()=>{
+          if(signal.aborted)return;
+          company();if(get('.atlas'))island();
+          notify('Ziyaretçiye bakım izni verildi!',3400);
+        }).catch(()=>notify('Onay tamamlanamadı. Yeniden dene.'));
+        return;
+      }
+      case 'revoke':{
+        if(!session||!owner||!arg)return;
+        session.revokeGuest(arg).then(()=>{
+          if(signal.aborted)return;
+          company();if(get('.atlas'))island();
+          notify('Ziyaretçinin bakım izni kaldırıldı.',3400);
+        }).catch(()=>notify('İşlem tamamlanamadı. Yeniden dene.'));
+        return;
       }
       case 'skip':if(entering)finishEntry();return;
       case 'island':island();return;
@@ -2621,7 +2761,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   async function open(){
     if(root.open)return;
     root.showModal();document.documentElement.classList.add('bk-active');
-    if(view){playing=true;view.resize();if(session)refresh();last=performance.now();raf=requestAnimationFrame(animate);return}
+    if(view){playing=true;view.resize();if(session){refresh();pulse(true)}last=performance.now();raf=requestAnimationFrame(animate);return}
     root.innerHTML='<div class="bk-fail" role="status">Ada hazırlanıyor…</div>';
     try{
       if(!api)throw Error();
@@ -2662,7 +2802,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     view.outfit(costume);view.resize();controls(get('canvas'));drawHUD();
     showTutorial=owner&&!state.tasks.completed.welcome&&!state.tasks.progress.totalCareActions;
     if(showTutorial){view.control('intro');wardrobe(true)}else {view.control('home');get('canvas').focus()}
-    last=performance.now();playing=true;if(session){pulse();if(session.pending)setTimeout(refresh,0)}raf=requestAnimationFrame(animate)
+    last=performance.now();playing=true;if(session){pulse(true);if(session.pending)setTimeout(refresh,0)}raf=requestAnimationFrame(animate)
   }
   on(window,'storage',event=>{
     // A different tab modified this farm. Do not let an older view overwrite it.

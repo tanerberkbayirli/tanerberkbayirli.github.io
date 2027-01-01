@@ -1,3 +1,2 @@
-// Leave empty for clearly labeled local preview.
-// Set HTTPS Supabase project URL and public publishable key after backend setup.
-window.BAKICILIK_CONFIG = { url: "", publishableKey: "" };
+// Public client configuration. Never put service-role or secret keys here.
+window.BAKICILIK_CONFIG = { url: "https://amauuyiufyhjwvsgknnr.supabase.co", publishableKey: "sb_publishable_MAtjzuEx113_PgJ8oKFSzw_5tTbBw6F" };
