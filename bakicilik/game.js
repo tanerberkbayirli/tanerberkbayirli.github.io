@@ -13,7 +13,7 @@ const ages=['Yavru','Genç','Yetişkin'];
 const days=a=>max(0,Math.floor((Date.now()-new Date(a.createdAt).getTime())/86400000));
 const growth=a=>window.BakicilikState.computeAgeStage(a,Date.now());
 const age=a=>growth(a).stageIndex;
-const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç','Zeynep','Betül','Sörfçü','Taner','Sena'];
+const avatarNames=['Bahçıvan','Çiçekçi','Kaptan','Kaşif','Müzisyen','Dağcı','Dalgıç','Zeynep','Betül','Sörfçü','Taner','Sena','Deniz'];
 const validOutfit=id=>typeof id==='string'&&avatarNames.some((_,i)=>String(i)===id);
 const landmarks=[
   {name:'Fener iskelesi',x:7.29,z:.67,icon:'home',hint:'Gün batınca deniz feneri teknelere yol gösterir.',stamp:'Fener ışığı'},
@@ -763,7 +763,143 @@ function world(canvas) {
     }
     return {rig,coat,legs,arms}
   }
+  // One gently sculpted surface, including the eye sockets and lids.
+  // The iris, gaze and expression follow its UVs at every viewing angle.
+  function denizFace(head){
+    const key='deniz-face';
+    if(!mats.has(key)){
+      const c=document.createElement('canvas');c.width=2048;c.height=1024;
+      const a=c.getContext('2d');
+      a.fillStyle='#f4bd94';a.fillRect(0,0,c.width,c.height);
+      a.translate(512,512);a.scale(2048/(376*TAU),1024/(369*Math.PI));
+      function oval(x,y,w,h,color){
+        a.beginPath();a.ellipse(x,y,w,h,0,0,TAU);a.fillStyle=color;a.fill()
+      }
+      function tint(x,y,w,h,color){
+        a.save();a.translate(x,y);a.scale(w,h);
+        const g=a.createRadialGradient(0,0,0,0,0,1);
+        g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');
+        oval(0,0,1,1,g);a.restore()
+      }
+      function fill(path,color){a.fillStyle=color;a.fill(new Path2D(path))}
+      for(const s of [-1,1]){
+        a.save();a.scale(s,1);
+        tint(206,93,99,56,'#e96d607d');
+        tint(148,6,98,72,'#ab58493b');
+        tint(147,-40,77,33,'#ffddad66');
+        // A soft tapered brow with no heavy inner corner.
+        fill('M77 -65 C69 -72 103 -88 136 -88 Q179 -88 207 -63 Q175 -76 143 -74 C109 -74 87 -56 77 -65','#a16c46');
+        a.translate(144,13);
+        const opening=new Path2D('M-50 5 C-48 -43 -8 -54 25 -37 Q50 -25 51 1 C50 28 30 40 0 40 C-29 40 -46 30 -50 5');
+        a.save();a.clip(opening);
+        a.fillStyle='#f9eee1';a.fillRect(-55,-55,110,110);
+        oval(-3,-2,40,45,'#29313f');
+        const iris=a.createLinearGradient(0,-34,0,40);
+        iris.addColorStop(0,'#2e3b4b');iris.addColorStop(.58,'#496278');iris.addColorStop(1,'#89a7b7');
+        oval(-3,0,35,39,iris);
+        oval(-3,-5,26,32,'#19202b');
+        const lid=a.createLinearGradient(0,-39,0,-6);
+        lid.addColorStop(0,'#33232d80');lid.addColorStop(1,'#33232d00');
+        a.fillStyle=lid;a.fillRect(-55,-45,110,40);
+        oval(-4-12*s,-16,9.3,9.3,'#fffdf6');
+        oval(-3+13*s,12,3.6,3.6,'#ecf7fc');
+        a.restore();
+        fill('M-51 8 C-58 -52 22 -73 51 -13 Q54 -5 51 6 C43 -45 -37 -54 -51 8','#51322d');
+        fill('M-48 15 Q-42 37 -2 39 Q37 40 50 10 C42 51 -39 53 -48 15','#b27359');
+        a.restore()
+      }
+      tint(0,69,34,21,'#cd795184');
+      tint(1,161,79,24,'#cc69484a');
+      fill('M-70 118 Q-35 130 -11 126 Q-4 126 0 129 Q5 126 12 126 Q38 130 70 118 C45 159 -38 161 -70 118','#b96251');
+      fill('M-68 120 Q0 160 68 120 C37 174 -33 174 -68 120','#e48a77');
+      fill('M-73 114 Q-9 144 72 114 C56 141 -42 154 -73 114','#723a34');
+      tint(1,148,26,4,'#ffc4a3b0');
+      const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;maps.add(map);
+      mats.set(key,new T.MeshStandardMaterial({map,roughness:.89}))
+    }
+    const shape=geometry(key,()=>{
+      const g=new T.SphereGeometry(1,112,80),p=g.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+        if(z<=0)continue;
+        const soft=(u,v,w,h)=>Math.exp(-(((abs(x)-u)/w)**2+((y-v)/h)**2));
+        const socket=soft(.374,-.034,.166,.142),lid=soft(.374,.091,.18,.064);
+        const cheek=soft(.48,-.266,.26,.21),nose=soft(0,-.154,.067,.053);
+        p.setZ(i,z*(1-.033*socket+.007*lid+.021*cheek+.042*nose+.009*soft(0,-.08,.073,.145)))
+      }
+      g.computeVertexNormals();return g
+    });
+    mesh(head,shape,mats.get(key),0,0,.015,.376,.369,.355).receiveShadow=false;
+    for(const s of [-1,1]){
+      egg(head,0xf4bd94,.356*s,-.024,.011,.059,.078,.053,24);
+      egg(head,0xe29876,.379*s,-.026,.054,.022,.04,.009)
+    }
+  }
+  // Deniz uses the existing shoulder, palm and shoe anchors so care and
+  // locomotion can use the same contact solver as the other islanders.
+  function deniz(parent){
+    const rig=group(parent),coat=group(rig),arms=[],legs=[];
+    const skin=0xf4bd94,hair=0xa5754f,shadow=0x865637;
+    const linen=0xffedce,lapel=0xfff7e6,seam=0xdabf93,tee=0xfffefe,navy=0x1c3158;
+    const head=group(coat,0,1.264,.009);
+    head.rotation.z=-.042;
+    denizFace(head);
+    // Layered, gently waved side part. Each lock narrows at its temple.
+    egg(head,shadow,0,.086,-.09,.399,.352,.336,40);
+    egg(head,hair,-.018,.226,-.055,.398,.238,.345,40);
+    for(const s of [-1,1]){
+      egg(head,hair,.335*s,.159,.025,.072,.186,.178,24).rotation.z=s*.2;
+      lock(head,shadow,[[s*.33,.25,.128],[s*.358,.138,.136],[s*.352,.025,.13]],.038,.28)
+    }
+    egg(head,hair,-.202,.281,.173,.192,.119,.143,40);
+    egg(head,hair,.173,.263,.173,.179,.123,.147,40);
+    const waves=[
+      [[.097,.298,.104],[.024,.385,.203],[-.156,.37,.241],[-.303,.272,.211],[-.369,.201,.148],[-.419,.221,.105]],
+      [[.124,.283,.17],[.045,.32,.28],[-.088,.277,.329],[-.219,.2,.314],[-.309,.197,.242],[-.362,.241,.168]],
+      [[.117,.274,.14],[.202,.297,.227],[.289,.242,.209],[.345,.16,.162],[.388,.12,.105]],
+      [[.147,.28,.193],[.089,.292,.306],[.016,.214,.347],[-.057,.174,.343],[-.114,.19,.327]],
+      [[-.218,.321,.179],[-.16,.384,.263],[-.047,.428,.21],[.033,.475,.095],[.126,.473,.031]],
+      [[.102,.305,.238],[.039,.361,.334],[-.072,.33,.386],[-.179,.257,.381],[-.263,.222,.323]],
+      [[.105,.276,.168],[.148,.319,.27],[.245,.284,.299],[.317,.201,.243],[.346,.158,.196]]
+    ];
+    waves.forEach((path,i)=>lock(head,[hair,0xb58456,hair,0xbf8f61,0xb4835a,0xc49364,0xb98557][i],
+      path,[.117,.081,.091,.037,.063,.015,.028][i],.04));
+    cyl(coat,skin,0,.918,0,.12,.17);
+    cyl(coat,tee,0,.654,0,.236,.482,.224,36);
+    ring(coat,0xe4e6e7,0,.871,0,.157,.017);
+    const body=mesh(coat,geometry('deniz-jacket',()=>new T.CylinderGeometry(.302,.268,.51,48,1,true,.38,TAU-.76)),linen,0,.624,0);
+    body.scale.z=.95;
+    for(const s of [-1,1]){
+      const panel=group(coat,s*.107,.625,.248);
+      box(panel,seam,0,-.038,.002,.017,.343,.021,true).rotation.z=-s*.047;
+      box(panel,lapel,s*.033,.095,-.004,.092,.248,.041,true).rotation.z=-s*.443;
+      box(panel,lapel,s*.058,.201,-.01,.099,.107,.038,true).rotation.z=s*.612;
+      const pocket=group(coat,s*.191,.492,.184);pocket.rotation.y=s*.76;
+      box(pocket,seam,0,0,0,.119,.023,.019,true);
+      box(pocket,lapel,0,.012,.004,.12,.021,.02,true);
+      const leg=group(rig,s*.139,.478,0);legs.push(leg);
+      cyl(leg,navy,0,-.141,0,.119,.313,.104);
+      cyl(leg,0x2c4266,0,-.256,0,.109,.044);
+      egg(leg,linen,0,-.353,.047,.129,.129,.181,24);
+      egg(leg,0xc1c7ce,0,-.424,.053,.125,.057,.175,24);
+      curve(leg,navy,.013,[[-.081,-.312,.181],[0,-.3,.216],[.081,-.312,.181]]);
+      for(let j=0;j<2;j++)box(leg,tee,0,-.278+j*.023,.196-j*.029,.092,.016,.019,true);
+      const arm=group(coat,s*.245,.8,0);arms.push(arm);
+      const sleeve=group(arm,s*.073,-.119,0);sleeve.rotation.z=s*.431;
+      egg(sleeve,linen,0,.03,0,.127,.205,.132,24);
+      cyl(sleeve,linen,0,-.075,0,.112,.151,.092);
+      cyl(sleeve,tee,0,-.162,0,.088,.032);
+      for(let j=0;j<2;j++)egg(sleeve,0xb88448,s*.081,-.121+j*.038,.058,.014);
+      egg(arm,skin,s*.127,-.276,.031,.083,.101,.093)
+    }
+    for(const y of [.475,.577])egg(coat,0xbf8846,-.135,y,.248,.019,.019,.012);
+    const kerchief=group(coat,.205,.698,.19);kerchief.rotation.y=.784;
+    box(kerchief,0x4e90be,0,.011,0,.065,.038,.015,true).rotation.z=.25;
+    box(kerchief,lapel,0,-.009,.009,.094,.027,.018,true);
+    return {rig,coat,legs,arms}
+  }
   function character(parent,index) {
+    if(index===12)return deniz(parent);
     if(index===10||index===11)return islandFriends(parent,index);
     if(index>=7)return tailored(parent,index);
     const [skin,hair,shirt,pants,shoe]=[
@@ -2377,10 +2513,18 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     const style=document.createElement('style');
     style.textContent=`
       .bk-top button[data-do=avatar]{padding:6px;border-radius:50%}
-      .bk .wardrobe section{width:min(100%,490px);padding:clamp(14px,4vw,23px)}
+      .bk .wardrobe section{width:min(100%,540px);padding:clamp(14px,4vw,23px)}
       .bk-looks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0}
-      .bk .bk-looks button{flex-direction:column;gap:0;padding:0 0 7px;width:calc(25% - 6px);font-size:clamp(10px,2.8vw,14px);overflow:hidden;border-radius:16px;background:#dff4ff}
+      .bk .bk-looks button{flex-direction:column;gap:0;padding:0 0 7px;width:calc(20% - 6.4px);font-size:clamp(10px,2.65vw,14px);overflow:hidden;border-radius:16px;background:#dff4ff}
       .bk .bk-looks button[aria-pressed=true]{box-shadow:0 0 0 3px #1681cf;background:#1467ad;color:white}
+      .bk .bk-looks button:nth-child(9){margin-right:10%}
+      .bk .bk-looks button:nth-child(6){margin-left:10%}
+      @media(max-width:405px){
+        .bk .bk-looks button{width:calc(25% - 6px);font-size:clamp(10px,2.85vw,12px)}
+        .bk .bk-looks button:nth-child(9){margin-right:0;margin-left:11%}
+        .bk .bk-looks button:nth-child(6){margin-left:0}
+        .bk .bk-looks button:nth-child(11){margin-right:11%}
+      }
       .bk-looks img{width:100%;height:auto;margin-bottom:5px}
       @media(max-width:380px){.bk .bk-top{gap:3px}.bk .bk-balance{padding:5px;gap:1px}.bk .bk-balance svg{width:23px}}
       @media(max-height:500px){.bk .wardrobe section{gap:7px;padding:12px}.bk-looks img{width:60px}.bk .bk-looks button{padding-bottom:3px}}
