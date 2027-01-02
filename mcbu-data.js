@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "2 Ocak 2027 · 05:50",
+  "updatedAt": "2 Ocak 2027 · 07:19",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 51
+    "events": 52
   },
   "events": [
     {
@@ -724,6 +724,19 @@ window.MCBU_DATA = {
       "details": "4 Ocak 14:00 karma sergi açılışı; 5 Ocak 14:00 tarih ve felsefe anlatımları, 20:00 İskenderiyeli Hypatia tiyatrosu; 6 Ocak 19:00 Zamana Dokunmak belgeseli, 20:30 söyleşi ve imza; 8 Ocak 19:30 Anadolu’nun Masalları; 12 Ocak 14:00 çevre söyleşisi; 18 Ocak 19:30 Moris Şinasi belgeseli, imza ve soru-cevap. Ücret ve rezervasyon bilgisi açıklanmamış.",
       "postUrl": "https://www.instagram.com/salihlibelediyesietkinlik/p/Dhh5wXKjpWr/",
       "scope": "manisa"
+    },
+    {
+      "id": "celalbayar-tob-evde-tek-basina-2027-01-06",
+      "title": "Evde Tek Başına — Film İzleme Etkinliği",
+      "club": "@celalbayar.tob",
+      "kind": "timed",
+      "badge": "Film ve Sosyal Etkinlik",
+      "dateText": "6 Ocak 2027, Çarşamba · 17:00",
+      "startIso": "2027-01-06T17:00:00+03:00",
+      "endIso": null,
+      "location": "Amfi Binası, zemin kat Müzik Odası",
+      "details": "Celal Bayar Tıp Öğrencileri Birliği gönüllülerine duyurulan etkinlik: sıcak çikolata eşliğinde Home Alone filmi, ardından bingo ve gelecekteki kendine mektup yazma. Katılım formu zorunlu; doğrudan form bağlantısı duyuruda belirtilmemiş. Katılım ayrıntıları için organizatörün paylaşımını kontrol edin.",
+      "postUrl": "https://www.instagram.com/celalbayar.tob/p/DhqaAtMI4-r/"
     }
   ],
   "accounts": [
