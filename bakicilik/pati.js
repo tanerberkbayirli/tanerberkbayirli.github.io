@@ -5,135 +5,755 @@ const api=window.BakicilikState;
 const kind={feed:'hunger',clean:'cleanliness',pet:'happiness',play:'happiness',rest:'energy'};
 // Small in-game rewards only. The numbers are fantasy game stats, not portions.
 const menu={
-  "seal": {
-    "fish": [
-      "Balık",
-      28,
-      6
-    ],
-    "herring": [
-      "Ringa",
-      32,
-      6
-    ],
-    "mackerel": [
-      "Uskumru",
-      36,
-      6
-    ],
-    "squid": [
-      "Kalamar",
-      24,
-      6
-    ],
-    "anchovy": [
-      "Hamsi",
-      15,
-      10
-    ],
-    "sardine": [
-      "Sardalya",
-      22,
-      8
-    ],
-    "salmon": [
-      "Somon",
-      45,
-      5
-    ],
-    "cod": [
-      "Morina",
-      42,
-      6
-    ],
-    "sprat": [
-      "Çaça ikilisi",
-      26,
-      9
-    ],
-    "octopus": [
-      "Ahtapot",
-      30,
-      8
-    ],
-    "flounder": [
-      "Pisi balığı",
-      34,
-      7
-    ],
-    "prawn": [
-      "Karides",
-      18,
-      9
-    ]
-  },
-  "cat": {
-    "fish": [
-      "Balık",
-      28,
-      6
-    ],
-    "chicken": [
-      "Tavuk",
-      34,
-      6
-    ],
-    "kibble": [
-      "Kedi maması",
-      31,
-      6
-    ],
-    "treat": [
-      "Ödül lokması",
-      18,
-      6
-    ],
-    "turkey": [
-      "Hindi dilimi",
-      36,
-      7
-    ],
-    "fillet": [
-      "Somon fileto",
-      40,
-      6
-    ],
-    "beef": [
-      "Dana küpleri",
-      42,
-      5
-    ],
-    "mousse": [
-      "Ton püresi",
-      25,
-      9
-    ],
-    "wet": [
-      "Yaş mama",
-      45,
-      5
-    ],
-    "duck": [
-      "Ördek eti",
-      32,
-      8
-    ],
-    "crunch": [
-      "Pati bisküvisi",
-      15,
-      10
-    ],
-    "tuna": [
-      "Ton dilimi",
-      29,
-      8
-    ]
-  }
+ "seal": {
+  "fish": [
+   "Balık",
+   28,
+   6
+  ],
+  "herring": [
+   "Ringa",
+   32,
+   6
+  ],
+  "mackerel": [
+   "Uskumru",
+   36,
+   6
+  ],
+  "squid": [
+   "Kalamar",
+   24,
+   6
+  ],
+  "anchovy": [
+   "Hamsi",
+   15,
+   10
+  ],
+  "sardine": [
+   "Sardalya",
+   22,
+   8
+  ],
+  "salmon": [
+   "Somon",
+   45,
+   5
+  ],
+  "cod": [
+   "Morina",
+   42,
+   6
+  ],
+  "sprat": [
+   "Çaça ikilisi",
+   26,
+   9
+  ],
+  "octopus": [
+   "Ahtapot",
+   30,
+   8
+  ],
+  "flounder": [
+   "Pisi balığı",
+   34,
+   7
+  ],
+  "prawn": [
+   "Karides",
+   18,
+   9
+  ]
+ },
+ "cat": {
+  "fish": [
+   "Balık",
+   28,
+   6
+  ],
+  "chicken": [
+   "Tavuk",
+   34,
+   6
+  ],
+  "kibble": [
+   "Kedi maması",
+   31,
+   6
+  ],
+  "treat": [
+   "Ödül lokması",
+   18,
+   6
+  ],
+  "turkey": [
+   "Hindi dilimi",
+   36,
+   7
+  ],
+  "fillet": [
+   "Somon fileto",
+   40,
+   6
+  ],
+  "beef": [
+   "Dana küpleri",
+   42,
+   5
+  ],
+  "mousse": [
+   "Ton püresi",
+   25,
+   9
+  ],
+  "wet": [
+   "Yaş mama",
+   45,
+   5
+  ],
+  "duck": [
+   "Ördek eti",
+   32,
+   8
+  ],
+  "crunch": [
+   "Pati bisküvisi",
+   15,
+   10
+  ],
+  "tuna": [
+   "Ton dilimi",
+   29,
+   8
+  ]
+ },
+ "panda": {
+  "panda0": [
+   "Bambu filizi",
+   41,
+   5
+  ],
+  "panda1": [
+   "Genç bambu",
+   38,
+   6
+  ],
+  "panda2": [
+   "Bambu yaprağı",
+   36,
+   6
+  ],
+  "panda3": [
+   "Dağ bambusu",
+   32,
+   6
+  ],
+  "panda4": [
+   "Bambu özü",
+   42,
+   5
+  ],
+  "panda5": [
+   "Taze sürgün",
+   38,
+   6
+  ],
+  "panda6": [
+   "Bambu demeti",
+   36,
+   6
+  ],
+  "panda7": [
+   "Elma dilimi",
+   18,
+   8
+  ],
+  "panda8": [
+   "Havuç",
+   21,
+   8
+  ],
+  "panda9": [
+   "Armut",
+   15,
+   9
+  ],
+  "panda10": [
+   "Bambu lifi",
+   36,
+   6
+  ],
+  "panda11": [
+   "Bambu lokması",
+   45,
+   5
+  ]
+ },
+ "flamingo": {
+  "flamingo0": [
+   "Spirulina",
+   32,
+   6
+  ],
+  "flamingo1": [
+   "Minik karides",
+   26,
+   7
+  ],
+  "flamingo2": [
+   "Yeşil alg",
+   38,
+   6
+  ],
+  "flamingo3": [
+   "Artemia",
+   22,
+   8
+  ],
+  "flamingo4": [
+   "Kril",
+   42,
+   5
+  ],
+  "flamingo5": [
+   "Plankton",
+   29,
+   7
+  ],
+  "flamingo6": [
+   "Göl yosunu",
+   35,
+   6
+  ],
+  "flamingo7": [
+   "Su piresi",
+   18,
+   8
+  ],
+  "flamingo8": [
+   "Lagün tanesi",
+   24,
+   7
+  ],
+  "flamingo9": [
+   "Tuzlu su algi",
+   15,
+   9
+  ],
+  "flamingo10": [
+   "Mikro kabuklu",
+   31,
+   7
+  ],
+  "flamingo11": [
+   "Flamingo yemi",
+   45,
+   5
+  ]
+ },
+ "otter": {
+  "otter0": [
+   "Alabalık",
+   32,
+   6
+  ],
+  "otter1": [
+   "Nehir balığı",
+   26,
+   7
+  ],
+  "otter2": [
+   "Midye",
+   38,
+   6
+  ],
+  "otter3": [
+   "Tatlı su karidesi",
+   22,
+   8
+  ],
+  "otter4": [
+   "Yengeç",
+   42,
+   5
+  ],
+  "otter5": [
+   "Kerevit",
+   29,
+   7
+  ],
+  "otter6": [
+   "Kum midyesi",
+   35,
+   6
+  ],
+  "otter7": [
+   "Sazan",
+   18,
+   8
+  ],
+  "otter8": [
+   "Levrek",
+   24,
+   7
+  ],
+  "otter9": [
+   "Nehir salyangozu",
+   15,
+   9
+  ],
+  "otter10": [
+   "Gümüş balığı",
+   31,
+   7
+  ],
+  "otter11": [
+   "Balık fileto",
+   45,
+   5
+  ]
+ },
+ "dog": {
+  "dog0": [
+   "Köpek maması",
+   32,
+   6
+  ],
+  "dog1": [
+   "Hindi",
+   26,
+   7
+  ],
+  "dog2": [
+   "Tavuk",
+   38,
+   6
+  ],
+  "dog3": [
+   "Kabak püresi",
+   22,
+   8
+  ],
+  "dog4": [
+   "Dana eti",
+   42,
+   5
+  ],
+  "dog5": [
+   "Somon fileto",
+   29,
+   7
+  ],
+  "dog6": [
+   "Kuzu lokması",
+   35,
+   6
+  ],
+  "dog7": [
+   "Havuç",
+   18,
+   8
+  ],
+  "dog8": [
+   "Pati ödülü",
+   21,
+   8
+  ],
+  "dog9": [
+   "Yeşil fasulye",
+   15,
+   9
+  ],
+  "dog10": [
+   "Pirinçli mama",
+   31,
+   7
+  ],
+  "dog11": [
+   "Yaş mama",
+   45,
+   5
+  ]
+ },
+ "fox": {
+  "fox0": [
+   "Böğürtlen",
+   15,
+   9
+  ],
+  "fox1": [
+   "Tavuk",
+   26,
+   7
+  ],
+  "fox2": [
+   "Yaban mersini",
+   21,
+   8
+  ],
+  "fox3": [
+   "Yumurta",
+   22,
+   8
+  ],
+  "fox4": [
+   "Hindi",
+   42,
+   5
+  ],
+  "fox5": [
+   "Elma",
+   21,
+   8
+  ],
+  "fox6": [
+   "Kriket böceği",
+   35,
+   6
+  ],
+  "fox7": [
+   "Dana eti",
+   18,
+   8
+  ],
+  "fox8": [
+   "Ahududu",
+   21,
+   8
+  ],
+  "fox9": [
+   "Un kurdu",
+   15,
+   9
+  ],
+  "fox10": [
+   "Balık",
+   31,
+   7
+  ],
+  "fox11": [
+   "Ördek",
+   45,
+   5
+  ]
+ },
+ "hamster": {
+  "hamster0": [
+   "Darı",
+   32,
+   6
+  ],
+  "hamster1": [
+   "Yulaf",
+   26,
+   7
+  ],
+  "hamster2": [
+   "Kabak çekirdeği",
+   21,
+   8
+  ],
+  "hamster3": [
+   "Brokoli",
+   22,
+   8
+  ],
+  "hamster4": [
+   "Tane yem",
+   42,
+   5
+  ],
+  "hamster5": [
+   "Kabak",
+   29,
+   7
+  ],
+  "hamster6": [
+   "Salatalık",
+   35,
+   6
+  ],
+  "hamster7": [
+   "Ay çekirdeği",
+   18,
+   8
+  ],
+  "hamster8": [
+   "Haşlanmış yumurta",
+   24,
+   7
+  ],
+  "hamster9": [
+   "Havuç",
+   15,
+   9
+  ],
+  "hamster10": [
+   "Buğday",
+   31,
+   7
+  ],
+  "hamster11": [
+   "Bezelye",
+   45,
+   5
+  ]
+ },
+ "hedgehog": {
+  "hedgehog0": [
+   "Kirpi yemi",
+   32,
+   6
+  ],
+  "hedgehog1": [
+   "Un kurdu",
+   18,
+   8
+  ],
+  "hedgehog2": [
+   "Cırcır böceği",
+   38,
+   6
+  ],
+  "hedgehog3": [
+   "Yumurta",
+   22,
+   8
+  ],
+  "hedgehog4": [
+   "Tavuk",
+   42,
+   5
+  ],
+  "hedgehog5": [
+   "İpek böceği",
+   21,
+   8
+  ],
+  "hedgehog6": [
+   "Çekirge",
+   35,
+   6
+  ],
+  "hedgehog7": [
+   "Hindi",
+   18,
+   8
+  ],
+  "hedgehog8": [
+   "Böcekli mama",
+   24,
+   7
+  ],
+  "hedgehog9": [
+   "Dana lokması",
+   15,
+   9
+  ],
+  "hedgehog10": [
+   "Larva",
+   18,
+   8
+  ],
+  "hedgehog11": [
+   "Küçük böcek",
+   45,
+   5
+  ]
+ },
+ "rabbit": {
+  "rabbit0": [
+   "Çayır otu",
+   41,
+   5
+  ],
+  "rabbit1": [
+   "Timothy otu",
+   38,
+   6
+  ],
+  "rabbit2": [
+   "Marul",
+   36,
+   6
+  ],
+  "rabbit3": [
+   "Karahindiba",
+   22,
+   8
+  ],
+  "rabbit4": [
+   "Kişniş",
+   42,
+   5
+  ],
+  "rabbit5": [
+   "Çayır peleti",
+   29,
+   7
+  ],
+  "rabbit6": [
+   "Dereotu",
+   35,
+   6
+  ],
+  "rabbit7": [
+   "Fesleğen",
+   32,
+   6
+  ],
+  "rabbit8": [
+   "Yonca yaprağı",
+   24,
+   7
+  ],
+  "rabbit9": [
+   "Havuç dilimi",
+   15,
+   9
+  ],
+  "rabbit10": [
+   "Salatalık",
+   31,
+   7
+  ],
+  "rabbit11": [
+   "Taze çimen",
+   32,
+   6
+  ]
+ },
+ "squirrel": {
+  "squirrel0": [
+   "Fındık",
+   32,
+   6
+  ],
+  "squirrel1": [
+   "Ceviz",
+   26,
+   7
+  ],
+  "squirrel2": [
+   "Meşe palamudu",
+   38,
+   6
+  ],
+  "squirrel3": [
+   "Kozalak tohumu",
+   15,
+   9
+  ],
+  "squirrel4": [
+   "Kabak çekirdeği",
+   18,
+   8
+  ],
+  "squirrel5": [
+   "Elma",
+   21,
+   8
+  ],
+  "squirrel6": [
+   "Böğürtlen",
+   15,
+   9
+  ],
+  "squirrel7": [
+   "Filiz",
+   18,
+   8
+  ],
+  "squirrel8": [
+   "Yaban mersini",
+   21,
+   8
+  ],
+  "squirrel9": [
+   "Çam fıstığı",
+   15,
+   9
+  ],
+  "squirrel10": [
+   "Armut",
+   18,
+   8
+  ],
+  "squirrel11": [
+   "Taze tomurcuk",
+   45,
+   5
+  ]
+ },
+ "beaver": {
+  "beaver0": [
+   "Söğüt dalı",
+   32,
+   6
+  ],
+  "beaver1": [
+   "Kavak kabuğu",
+   26,
+   7
+  ],
+  "beaver2": [
+   "Nilüfer kökü",
+   21,
+   8
+  ],
+  "beaver3": [
+   "Titrek kavak",
+   22,
+   8
+  ],
+  "beaver4": [
+   "Su yoncası",
+   42,
+   5
+  ],
+  "beaver5": [
+   "Kamış",
+   29,
+   7
+  ],
+  "beaver6": [
+   "Huş dalı",
+   35,
+   6
+  ],
+  "beaver7": [
+   "Söğüt yaprağı",
+   18,
+   8
+  ],
+  "beaver8": [
+   "Elma dilimi",
+   21,
+   8
+  ],
+  "beaver9": [
+   "Su bitkisi",
+   15,
+   9
+  ],
+  "beaver10": [
+   "Kızılağaç",
+   31,
+   7
+  ],
+  "beaver11": [
+   "Taze filiz",
+   45,
+   5
+  ]
+ }
 };
 function offers(a){
   const list=Object.entries(menu[a.species]);
   const favourite=Array.from(a.id).reduce((n,k)=>n+k.codePointAt(0),0)%4;
-  return list.map(([key,[label,amount,joy]],i)=>({key,label,amount,slot:(a.species==="seal"?0:12)+i,joy:i===favourite?12:joy,favourite:i===favourite}))
+  return list.map(([key,[label,amount,joy]],i)=>({key,label,amount,slot:Object.keys(menu).indexOf(a.species)*12+i,joy:i===favourite?12:joy,favourite:i===favourite}))
 }
 function extraXp(s,slot,tag,value,now){
   const m=s.tasks.completed,k='bonus_'+tag+'_'+slot;

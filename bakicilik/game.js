@@ -9,6 +9,7 @@ const turn = (a,b,k)=>a+Math.atan2(sin(b-a),cos(b-a))*k;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const colors = {cream:0xfff3d7, brown:0x925339, dark:0x3b2632, gold:0xffae29, coral:0xff574c, aqua:0x079b9d, mint:0x70d9ae,leaf:0x4eb449};
 const {cream,brown,dark,gold,coral,aqua,mint,leaf}=colors;
+const newcomers={"panda": ["Panda", "Bambu"], "flamingo": ["Flamingo", "Mercan"], "otter": ["Su samuru", "Çakıl"], "dog": ["Köpek", "Karamel"], "fox": ["Tilki", "Kıvılcım"], "hamster": ["Hamster", "Fındık"], "hedgehog": ["Kirpi", "Kestane"], "rabbit": ["Tavşan", "Ponpon"], "squirrel": ["Sincap", "Palamut"], "beaver": ["Kunduz", "Kütük"]};
 const ages=['Bebek','Çocuk','Genç','Yetişkin','Yaşlı'];
 let growthClock=()=>Date.now();
 const days=a=>Math.floor(growth(a).elapsedDays);
@@ -167,7 +168,7 @@ function world(canvas,clock) {
   }
   function remove(o) {
     if(!o)return;
-    o.removeFromParent();o.traverse(m=>{if(m.isInstancedMesh)m.dispose()})
+    o.removeFromParent();o.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.userData.coat)m.geometry.dispose()})
   }
   const land=group(scene), foam=paint(0xe2fff7,true), light=paint(0xfffbe1,true);
   let sea=mesh(land,geometry('plane',()=>new T.PlaneGeometry()),ocean,0,-.86,0,72,72,1);
@@ -534,10 +535,80 @@ function world(canvas,clock) {
     }else return false;
     return true
   }
+  const pantry={"panda0": ["shoot", 0], "panda1": ["cane", 1], "panda2": ["leaf", 2], "panda3": ["cane", 3], "panda4": ["mix", 4], "panda5": ["shoot", 5], "panda6": ["bundle", 6], "panda7": ["apple", 7], "panda8": ["carrot", 8], "panda9": ["pear", 9], "panda10": ["bundle", 10], "panda11": ["cube", 11], "flamingo0": ["mix", 1], "flamingo1": ["prawn", 2], "flamingo2": ["leaf", 3], "flamingo3": ["shrimp", 4], "flamingo4": ["shrimp", 5], "flamingo5": ["roe", 6], "flamingo6": ["bundle", 7], "flamingo7": ["roe", 8], "flamingo8": ["grain", 9], "flamingo9": ["leaf", 10], "flamingo10": ["shell", 11], "flamingo11": ["grain", 12], "otter0": ["salmon", 2], "otter1": ["fish", 3], "otter2": ["shell", 4], "otter3": ["prawn", 5], "otter4": ["crab", 6], "otter5": ["shrimp", 7], "otter6": ["shell", 8], "otter7": ["cod", 9], "otter8": ["flounder", 10], "otter9": ["snail", 11], "otter10": ["herring", 12], "otter11": ["fillet", 13], "dog0": ["kibble", 3], "dog1": ["turkey", 4], "dog2": ["chicken", 5], "dog3": ["mix", 6], "dog4": ["beef", 7], "dog5": ["fillet", 8], "dog6": ["cube", 9], "dog7": ["carrot", 10], "dog8": ["crunch", 11], "dog9": ["cane", 12], "dog10": ["bowl", 13], "dog11": ["wet", 14], "fox0": ["berry", 4], "fox1": ["chicken", 5], "fox2": ["blue", 6], "fox3": ["egg", 7], "fox4": ["turkey", 8], "fox5": ["apple", 9], "fox6": ["insect", 10], "fox7": ["beef", 11], "fox8": ["red", 12], "fox9": ["worm", 13], "fox10": ["fish", 14], "fox11": ["duck", 15], "hamster0": ["bundle", 5], "hamster1": ["grain", 6], "hamster2": ["seed", 7], "hamster3": ["tree", 8], "hamster4": ["grain", 9], "hamster5": ["round", 10], "hamster6": ["round", 11], "hamster7": ["seed", 12], "hamster8": ["egg", 13], "hamster9": ["carrot", 14], "hamster10": ["bundle", 15], "hamster11": ["pea", 16], "hedgehog0": ["kibble", 6], "hedgehog1": ["worm", 7], "hedgehog2": ["insect", 8], "hedgehog3": ["egg", 9], "hedgehog4": ["chicken", 10], "hedgehog5": ["worm", 11], "hedgehog6": ["insect", 12], "hedgehog7": ["turkey", 13], "hedgehog8": ["bowl", 14], "hedgehog9": ["beef", 15], "hedgehog10": ["worm", 16], "hedgehog11": ["insect", 17], "rabbit0": ["bundle", 7], "rabbit1": ["bundle", 8], "rabbit2": ["leaf", 9], "rabbit3": ["bloom", 10], "rabbit4": ["sprig", 11], "rabbit5": ["grain", 12], "rabbit6": ["sprig", 13], "rabbit7": ["leaf", 14], "rabbit8": ["sprig", 15], "rabbit9": ["carrot", 16], "rabbit10": ["round", 17], "rabbit11": ["bundle", 18], "squirrel0": ["nut", 8], "squirrel1": ["walnut", 9], "squirrel2": ["acorn", 10], "squirrel3": ["seed", 11], "squirrel4": ["seed", 12], "squirrel5": ["apple", 13], "squirrel6": ["berry", 14], "squirrel7": ["shoot", 15], "squirrel8": ["blue", 16], "squirrel9": ["nut", 17], "squirrel10": ["pear", 18], "squirrel11": ["bloom", 19], "beaver0": ["stick", 9], "beaver1": ["bark", 10], "beaver2": ["carrot", 11], "beaver3": ["stick", 12], "beaver4": ["sprig", 13], "beaver5": ["bundle", 14], "beaver6": ["stick", 15], "beaver7": ["leaf", 16], "beaver8": ["apple", 17], "beaver9": ["leaf", 18], "beaver10": ["bark", 19], "beaver11": ["shoot", 20]};
+  function harvest(p,k){
+    const [shape,j]=pantry[k],green=[0x459851,0x79b94a,0x2e9c63,0xb3cd4a][j%4];
+    const seed=0xf3c66e,peach=0xf99161, cocoa=0x8c4937;
+    const dot=(c,x,y,z,w,h=w,d=w,r=0)=>{const m=egg(p,c,x,y,z,w,h,d,12);m.rotation.z=r;return m};
+    const stem=(x,y)=>{dot(cocoa,x,y,0,.016,.07,.013,-.3);dot(green,x+.055,y+.026,0,.072,.032,.016,.5)};
+    if(['leaf','sprig','bloom'].includes(shape)){
+      for(let i=-1;i<=1;i++){
+        dot(green,i*.103,0,.012*(1-abs(i)),.088,.184,.042,-i*.74);
+        dot(0xd5ef84,i*.077,-.029,.052,.009,.131,.009,-i*.74)
+      }
+      if(shape==='bloom')for(let i=0;i<9;i++)dot(0xffc325,.061*cos(i*.7),.061*sin(i*.7),.093,.037)
+    }else if(['stick','shoot','cane','bundle','bark'].includes(shape)){
+      const wood=shape==='bark'||shape==='stick',c=wood?cocoa:green;
+      const count=shape==='bundle'?6:shape==='shoot'?1:2;
+      for(let i=0;i<count;i++){
+        const y=(i-(count-1)*.5)*.207/count,rad=shape==='shoot'?.133:.108/count;
+        const rod=cyl(p,c,0,y,i*.006,rad,.46+(i%3)*.044,shape==='shoot'?.018:rad,10);
+        rod.rotation.z=1.5+i*.046;
+        if(count<=2)for(let t of [-1,0,1])dot(wood?seed:0xbddd69,t*.145,y,.01,.012,rad+.008,rad+.008,.09)
+      }
+      if(shape!=='bark')dot(0x93d348,.123,.12,.028,.1,.04,.024,.55)
+    }else if(['round','carrot'].includes(shape)){
+      if(shape==='round'){
+        for(let i=-1;i<=1;i++){dot(green,i*.113,i*.026,i*.047,.117,.134,.033);dot(0xe0f79b,i*.113,i*.026,i*.047+.015,.095,.112,.03)}
+      }else{
+        cyl(p,0xff8d2f,-.034,0,0,.118,.407,.014).rotation.z=-1.42;
+        for(let i=-1;i<=1;i++)dot(green,.209,.068*i+.03,0,.1,.036,.027,i*.61);
+        for(let i=0;i<3;i++)dot(0xd66125,.107-i*.08,.011,.105-.018*i,.008,.037,.007,.24)
+      }
+    }else if(['red','blue','berry','pea','tree'].includes(shape)){
+      const c=({red:0xe83d52,blue:0x4d64c5,berry:0x5a377b,pea:0x87c635,tree:0x439e36})[shape];
+      if(shape==='tree')dot(0x93ce54,0,-.079,-.033,.072,.155,.065);
+      for(let i=0;i<6;i++){let x=.129*cos(i*2.4),y=.091*sin(i*2.4);
+        dot(c,x,y,i*.016,.085);dot(0xffffff,x-.022,y+.039,i*.016+.071,.012)}
+      if(shape!=='tree')dot(green,.078,.146,.067,.086,.042,.021,.23)
+    }else if(['apple','pear','nut','walnut','acorn','egg'].includes(shape)){
+      const c=({apple:0xf4534b,pear:0xc7d950,nut:0xe09b51,walnut:0xbc733d,acorn:0xe1a25b,egg:0xfffdf0})[shape];
+      dot(c,0,-.02,0,.177,.169,.13);
+      if(shape==='apple'||shape==='pear'){dot(c,0,.069,0,shape==='pear'?.098:.175,.114,.111);stem(0,.19)}
+      else if(shape==='egg')dot(0xfdb32f,0,-.02,.112,.092,.096,.059);
+      else if(shape==='acorn'){dot(cocoa,0,.106,0,.187,.082,.152);stem(0,.173)}
+      else for(let i=-1;i<=1;i++)dot(seed,i*.081,0,.121-.019*abs(i),.013,.116,.012,i*.21)
+    }else if(['worm','insect','snail','shrimp','shell','crab'].includes(shape)){
+      const shell=shape==='shell'||shape==='snail',c=shell?0x835488:shape==='insect'?cocoa:shape==='worm'?seed:peach;
+      if(shell){
+        dot(c,0,0,0,.226,.147,.113);
+        for(let i=-2;i<=2;i++)dot(0xffbb9a,i*.057,0,.106-i*i*.009,.015,.118,.015,-i*.23);
+        if(shape==='snail')dot(seed,0,-.127,.01,.239,.062,.074)
+      }else{
+        for(let i=-3;i<=3;i++)dot(c,i*.068,.076-.019*i*i,0,.057,.079-.008*abs(i),.061);
+        if(shape==='crab'||shape==='insect')for(const t of [-1,1]){
+          dot(c,t*.229,.093,0,.065,.092,.06,-t*.52);
+          for(let i=0;i<3;i++)dot(c,t*(.069+.042*i),-.09,.013,.015,.089,.016,t*.52)
+        }
+        dot(dark,-.173,-.02,.059,.014)
+      }
+    }else if(shape==='cube'){
+      for(let i=-1;i<=1;i++)box(p,[0xb4b94c,0xad5840][+(k.startsWith('dog'))],i*.139,i===0?.064:-.046,0,.173,.134,.146,true).rotation.z=.18*i
+    }else{
+      const color=shape==='mix'?(k.startsWith('dog')?0xff9c34:green):seed;
+      if(shape==='bowl'||shape==='mix')cyl(p,0x4cb4b4,0,-.058,0,.213,.128,.147);
+      for(let i=0;i<9;i++)dot(i%2?color:shape==='seed'?0x926347:0xffe4aa,.153*cos(2.4*i),.046+.068*sin(2.4*i),.038+.012*i,.039,shape==='seed'?.09:.057,.043,i)
+    }
+  }
   function serve(m,key){
     if(m.dish===key)return;
     const p=m.food;
     p.clear();m.dish=key;
+    if(Object.hasOwn(pantry,key)){
+      const shape=pantry[key][0];
+      if(['salmon','fish','cod','herring','flounder','fillet','kibble','turkey','chicken','beef','crunch','wet','duck','prawn'].includes(shape))key=shape;
+      else return harvest(p,key)
+    }
     if(seaCatch(p,key)||catBites(p,key))return;
     if(key==='chicken'){
       egg(p,0xffcc80,-.068,0,0,.235,.16,.137);
@@ -657,7 +728,184 @@ function world(canvas,clock) {
     }
     return {bubble,brows,spots}
   }
+  // Bake the rigid coat and mask separately. Blinking, ears, jaw, tail and feet remain articulated.
+  function knit(root){
+    const vertices=[],normals=[],colors=[],indices=[];
+    root.updateWorldMatrix(true,true);
+    const inv=root.matrixWorld.clone().invert(),q=v();
+    root.traverse(m=>{
+      if(!m.isMesh)return;
+      const tx=inv.clone().multiply(m.matrixWorld),normal=m.normalMatrix.clone().getNormalMatrix(tx);
+      const {position:a,normal:n}=m.geometry.attributes,idx=m.geometry.index,offset=vertices.length/3;
+      for(let j=0;j<a.count;j++){
+        q.fromBufferAttribute(a,j).applyMatrix4(tx).toArray(vertices,vertices.length);
+        q.fromBufferAttribute(n,j).applyMatrix3(normal).normalize().toArray(normals,normals.length);
+        m.material.color.toArray(colors,colors.length)
+      }
+      for(let j=0;j<(idx?.count??a.count);j++)indices.push(offset+(idx?idx.getX(j):j))
+    });
+    if(!vertices.length)return;
+    const coat=new T.Mesh().geometry;
+    for(const [k,a] of [['position',vertices],['normal',normals],['color',colors]])coat.setAttribute(k,new (geometry('plane',()=>new T.PlaneGeometry()).attributes.position.constructor)(a,3));
+    coat.setIndex(indices);
+    if(!mats.has('pelage'))mats.set('pelage',new T.MeshStandardMaterial({vertexColors:true,roughness:.88}));
+    root.clear();const piece=mesh(root,coat,mats.get('pelage'),0,0,0);piece.userData.coat=true
+  }
+  function meadowPet(animal){
+    const kind=animal.species,life=age(animal),stage=[0,.5,1,2,2][life];
+    const [baseColor,accent,scale,width,length,height]={
+      panda:[0xfffaf1,0x28273c,1.06,.56,.66,1.05],
+      flamingo:[0xff9baf,0xe24866,.944,.371,.571,1.914],
+      otter:[0xa56744,0x633830,.86,.38,.79,.9],
+      dog:[0xeab16b,0x8a4936,1,.46,.7,1.08],
+      fox:[0xf27332,0x482a32,.93,.422,.72,1.04],
+      hamster:[0xf3ba65,0xbe763e,.69,.55,.56,.91],
+      hedgehog:[0xffdaaf,0x744032,.77,.53,.635,.88],
+      rabbit:[0xe3e5f5,0x9c8fac,.84,.47,.6,1],
+      squirrel:[0xcd6d34,0x873c29,.78,.39,.57,1.05],
+      beaver:[0xae6940,0x633632,.94,.51,.68,1]
+    }[kind];
+    const bird=kind==='flamingo',bear=kind==='panda',bunny=kind==='rabbit',fox=kind==='fox',dog=kind==='dog',hog=kind==='hedgehog',chip=kind==='squirrel',otter=kind==='otter',ham=kind==='hamster',dam=kind==='beaver';
+    const ink=0x242337,milk=0xfff5df,blush=0xff9a93;
+    const fur=life===4?new T.Color(baseColor).lerp(new T.Color(0xd6d1ce),.26):baseColor;
+    const size=scale*[1,1.067,1.13,1.24,1.24][life],headY=height+stage*.12;
+    const actor=group(scene),body=group(actor),head=group(body,0,headY,bird?.38:.32);
+    const face=group(head),mask=group(face),coat=group(body),eyes=[],paws=[],ears=[];
+    body.scale.setScalar(size);
+    face.scale.setScalar([1,.968,.93,.864,.864][life]*(bird?.63:otter?.84:ham?.96:.91));
+    const dark=0x37242d,pink=0xf89c9d;
+    egg(mask,fur,0,0,0,.745,.659,.65,24);
+    const y=(bird?.806:.548)+stage*.073,z=-.124;
+    egg(coat,fur,0,y,z,width,(bird?.337:.496)+stage*.073,length+stage*.133,18);
+    if(!bird)egg(coat,milk,0,y-.059,.301+stage*.102,width*.68,.306,.285);
+    if(bear)egg(coat,accent,0,y+.079,.119,.592,.422,.317);
+    if(hog){
+      egg(coat,accent,0,y+.041,-.27,.62,.545,.69+stage*.128);
+      for(let j=0;j<28;j++){
+        const u=j*2.4,w=Math.acos((j+.4)/28),nx=cos(u)*sin(w),ny=cos(w),nz=sin(u)*sin(w);
+        const spike=cyl(coat,[0x99583d,0x69382c,0xc58351][j%3],nx*.594,y+.04+ny*.526,-.27+nz*(.645+stage*.128),.033,.35,.152,7);
+        spike.quaternion.setFromUnitVectors(v(0,1,0),v(nx,ny,nz))
+      }
+      for(let i=-4;i<=4;i++){
+        const a=i*.32;
+        egg(mask,accent,.674*sin(a),.619*cos(a),-.11,.138,.172,.19,10).rotation.z=-a
+      }
+    }
+    let neck;
+    if(bird){
+      neck=group(body,0,y,.08);
+      curve(neck,fur,.114,[[0,0,0],[0,.269,.141],[0,.584,.112],[0,.807,.264],[0,1.108,.30]]);
+      for(let j=-1;j<=1;j++)egg(mask,accent,j*.098,.632,.014,.083,.17,.084).rotation.x=-.4;
+      egg(mask,0xffeddb,0,-.076,.694,.212,.149,.26);
+      egg(mask,ink,0,-.128,.932,.137,.119,.126)
+    }
+    const tail=group(body,0,y,-length-stage*.13);
+    if(chip||fox){
+      const plume=group(tail,.14,.026,0);plume.rotation.z=-.48;
+      egg(plume,fur,.08,.42,-.295,.339,.664,.327).rotation.x=-.58;
+      if(chip){
+        egg(plume,fur,.136,.989,-.419,.437,.579,.412);
+        egg(plume,0xf89a46,.154,1.287,-.235,.39,.339,.34);
+        egg(plume,cream,.197,1.206,-.006,.29,.246,.201)
+      }else egg(plume,milk,.084,.93,-.641,.25,.398,.241).rotation.x=-.6
+    }else if(dam){
+      egg(tail,accent,.082,-.12,-.417,.33,.099,.614).rotation.x=-.18;
+      for(let j=-2;j<=2;j++){
+        const dz=j*.141;
+        egg(tail,0x935645,.082,-.125+.099*Math.sqrt(1-(dz/.614)**2)+.18*dz,-.417+dz,.231,.016,.02,10)
+      }
+    }else if(otter){
+      curve(tail,fur,.123,[[0,0,0],[.24,-.147,-.36],[.605,-.173,-.64],[.763,-.116,-.777]]);
+      egg(tail,accent,.765,-.117,-.78,.123)
+    }else if(dog){
+      curve(tail,fur,.118,[[0,0,0],[.136,.3,-.332],[.065,.582,-.302],[-.172,.622,-.158]]);
+      egg(tail,milk,-.172,.62,-.16,.147)
+    }else if(bird)egg(tail,accent,0,.037,-.199,.172,.109,.335).rotation.x=.4;
+    else egg(tail,bear?accent:milk,0,.065,-.064,bunny?.257:.139);
+    for(const s of [-1,1]){
+      const ear=group(face,s*(bunny?.286:.505),dog?.329:bunny?.483:.442,-.022);
+      ears.push(ear);
+      if(bunny||fox||chip){
+        const r=bunny?.55:chip?.235:.309;
+        if(!bunny){
+          cyl(ear,fox?fur:accent,0,.12,0,.025,.638,.27,12).scale.z*=.66;
+          cyl(ear,pink,0,.121,.078,.014,.389,.171,10).scale.z*=.61;
+          if(fox)egg(ear,accent,0,.38,.002,.061,.107,.044)
+        }else{
+          egg(ear,fur,0,.362,0,.187,r,.153);
+          egg(ear,pink,0,.39,.051,.124,r*.77,.127)
+        }
+      }else if(dog){
+        egg(ear,accent,s*.123,-.205,.066,.211,.466,.205);
+        egg(ear,0x9e5636,s*.15,-.451,.071,.204,.213,.185)
+      }else if(!bird){
+        const r=bear?.239:hog||otter?.123:.177;
+        egg(ear,bear||dam||otter?accent:fur,0,0,0,r,r,.124);
+        if(!bear)egg(ear,pink,0,0,.054,r*.68,r*.67,.079)
+      }
+      if(bear||dog&&s<0){
+        const patch=egg(mask,accent,.339*s,.03,.528,.226,.265,.086);
+        patch.rotation.order='YXZ';patch.rotation.y=s*.439;patch.rotation.z=s*.49
+      }
+      if(ham||chip||fox||otter||dam){
+        const puff=egg(mask,milk,s*.365,-.219,.435,ham?.34:.314,ham?.259:.182,.142);
+        puff.rotation.y=s*.52;puff.rotation.z=s*.21
+      }
+      if(fox)for(let j=0;j<2;j++)egg(mask,milk,s*(.534-j*.04),-.164-j*.086,.342,.226,.085,.148).rotation.z=s*.31;
+      const eye=group(face,s*.306,.035,(bear||dog&&s<0)?.617:.59);
+      egg(eye,ink,0,0,0,.098,.122,.061);
+      if(bear)egg(eye,0x61444a,0,-.038,.024,.078,.071,.047);
+      egg(eye,paint(0xffffff,true),-.024,.043,.053,.034);
+      egg(eye,paint(0xade4ff,true),.027,-.047,.058,.014);
+      eyes.push(eye);
+      egg(mask,blush,s*.459,-.112,bear||dog&&s<0?.566:.526,.093,.046,.028).rotation.y=s*.68;
+      if(!bird){
+        egg(mask,milk,s*.106,-.144,.634,.174,.142,.103);
+        if(otter||dam||chip)for(let j=0;j<2;j++)
+          curve(mask,dark,.009,[[s*.184,-.114-.043*j,.699],[s*.361,-.108-.073*j,.674],[s*.538,-.094-.109*j,.593]]);
+        if(dam||bunny)box(mask,0xfffcf1,s*.047,-.216,.731,.082,dam?.157:.091,.044,true);
+        curve(mask,dark,.012,[[0,-.107,.74],[s*.066,-.164,.746],[s*.128,-.141,.735]])
+      }
+      if(life===1)egg(mask,milk,s*.215,.425,.458,.056,.087,.04).rotation.x=-.72;
+      if(life===4){
+        curve(mask,0xfff8eb,.033,[[s*.21,.214,.592],[s*.303,.244,.573],[s*.414,.195,.521]]);
+        for(let a=0;a<3;a++)egg(mask,0xf7f4ea,s*(.435+.05*a),-.27+.043*a,.449-.036*a,.125,.047,.055).rotation.z=.43*s
+      }
+      for(const j of [-1,1]){
+        const wing=bird&&j===1;
+        const hip=v(s*(wing?.345:bird?.146:width*.52),wing?y+.057:bird?y:.421+stage*.067,wing?-.196:bird?-.119:j*(length*.46+stage*.096)-.136);
+        const legs=fox||bear||dam?accent:bird?0xf7736a:fur;
+        const shin=egg(actor,wing?fur:legs,0,0,0,(wing?.145:bird?.042:.148)*size,.222*size,(wing?.19:bird?.042:.145)*size,12);
+        const pad=egg(actor,wing?accent:bird?0xff9175:bear||dam?accent:milk,0,0,0,(wing?.15:.151)*size,(wing?.208:.115)*size,(wing?.318:bunny?.226:.18)*size,12);
+        paws.push({hip,shin,pad,wing})
+      }
+    }
+    if(ham||chip||dog){
+      for(let i=-1;i<=1;i++)egg(mask,ham?milk:dog?0xf9d5a2:0xe9984c,.113*i,.504,.405,.055,.145,.035).rotation.x=-.81
+    }
+    if(!bird)egg(mask,ham||bunny?0xda7b84:dark,0,-.073,.735,dog||hog?.13:.089,.063,.069);
+    if(animal.accessory==='hat'){
+      const hat=group(mask,0,.615,.145);
+      cyl(hat,0x295797,0,0,0,.423,.071);cyl(hat,0x51b7e8,0,.134,0,.265,.201,.327);
+      cyl(hat,milk,0,.084,0,.329,.055)
+    }else if(animal.accessory==='bow'){
+      for(const s of [-1,1])egg(mask,coral,-.399+.114*s,.475,.36,.117,.104,.082);
+      egg(mask,gold,-.399,.475,.415,.063)
+    }else if(animal.accessory==='scarf'){
+      ring(coat,0x2557aa,0,headY-(bird?.341:.418),.233,bird?.201:.477,.099);
+      box(coat,0x5297ef,.172,headY-.58,bird?.454:.668,.161,.343,.1,true).rotation.z=.28
+    }
+    knit(mask);knit(coat);knit(tail);
+    const mouth=makeMouth(face,true,fur);
+    if(bird){mouth.depth=.982;mouth.jaw.position.z=.982;mouth.hinge.children[0].material=paint(ink)}
+    const exp=expression(actor,face,true);
+    if(bear||dog)for(const b of exp.brows){b.position.z=.623;b.children[0].material=paint(0xac714f)}
+    const shadow=shade(actor,0,-.1,size*1.94,size*2.22,.016),ripple=group(actor);
+    const label=group(actor,0,size*(headY+(bunny?1.65:1.234)),0);
+    return {...exp,actor,body,head,face,tail,size,stage,life,paws,eyes,ears,mouth,shadow,ripple,label,kind,headY,neck,cat:true,flukes:[]}
+  }
   function model(animal) {
+    if(Object.hasOwn(newcomers,animal.species))return meadowPet(animal);
     const cat=animal.species==='cat',life=age(animal),stage=[0,.5,1,2,2][life],size=[1,1.067,1.13,1.24,1.24][life];
     const actor=group(scene),body=group(actor),head=group(body,0,(cat?1.04: .795)+stage*.12,.32);
     const eyes=[],paws=[],flukes=[],fur=cat?(life===4?0xe3ad76:0xffa44b):[0xfffcf6,0xeff6ff,0xddebf7,0xb0cae2,0xb9c4d1][life];
@@ -1848,30 +2096,70 @@ function world(canvas,clock) {
     if(d.type==='toy'){ball(q,0,.378,0,.378);shade(q,0,0,1.08,1.1)}
     batch(q);return q
   }
+  // Choose distinct walkable spots even on islands with existing decorations.
+  const rails=[[-6.95,.71,.65,3],[.37,-4.84,-.29,4],[1.5,6.65,.48,3],[-4.15,5.82,-.47,3]];
+  const atFence=(q,r)=>rails.some(([x,z,a,n])=>{
+    const t=clamp((q.x-x)*cos(a)-(q.z-z)*sin(a),0,n);
+    return hypot(q.x-x-t*cos(a),q.z-z+t*sin(a))<r
+  });
+  function den(slot){
+    let best,score=-Infinity;
+    for(let j=0;j<72;j++){
+      const a=(slot+j%24/2.4)*TAU/10,r=[5.16,6.56,4.22][Math.floor(j/24)];
+      const q={x:r*cos(a),z:r*sin(a)};
+      if(blocked(q,.68)||atFence(q,.78))continue;
+      const clearance=min(2.95,dist(q,restSpot),dist(q,walker.position),dist(q,{x:2.96,z:1.58}),...[...people.values()].map(o=>dist(q,o.actor.position)));
+      const weight=clearance-j*.003;
+      if(weight>score){best=[q.x,q.z];score=weight}
+    }
+    return best||[3.4,1.5]
+  }
   let nextMood=0;
   function sync(state,id) {
     selected=id;
-    state.animals.forEach((a,i)=>{
-      let pet=people.get(a.id),signature=[a.species,age(a),a.accessory].join();
-      if(!pet||pet.signature!==signature) {
-        const old=pet?.actor.position,oldYaw=pet?.actor.rotation.y;
-        remove(pet?.actor);
-        pet={...model(a),id:a.id,signature,offset:i*2.161,slot:i};
-        if(old){pet.actor.position.copy(old);pet.actor.rotation.y=oldYaw}
-        else if(pet.cat)pet.actor.position.set(2.96,0,1.58);
-        else pet.actor.position.set(i===0?-.397:i===2?-1.88:1.02,.196,i===0?1.137:-.98);
-        if(pet.cat&&blocked(pet.actor.position,.4)){const spot=nearest(pet.actor.position);if(spot)pet.actor.position.set(spot.x,0,spot.z)}
-        people.set(a.id,pet)
-      }
-      pet.slot=i;pet.farm=state;nextMood=0;
-      pet.tempo=1+(Array.from(a.personality||'').reduce((s,c)=>s+c.charCodeAt(0),0)%5-2)*.079
-    });
     for(let [key,value] of furniture) {
       const d=state.decorations.find(f=>f.id===key);
       if(!d||JSON.stringify(d)!==value.sig){remove(value.object);furniture.delete(key)}
     }
     for(let d of state.decorations)if(!furniture.has(d.id))
       furniture.set(d.id,{object:decorate(d),sig:JSON.stringify(d),data:d});
+    let poolSlot=-1;
+    state.animals.forEach((a,i)=>{
+      if(a.species==='seal')poolSlot++;
+      let pet=people.get(a.id),signature=[a.species,age(a),a.accessory].join();
+      if(!pet||pet.signature!==signature) {
+        const old=pet?.actor.position,oldYaw=pet?.actor.rotation.y;
+        remove(pet?.actor);
+        pet={...model(a),id:a.id,signature,offset:i*2.161,slot:i};
+        if(old){pet.actor.position.copy(old);pet.actor.rotation.y=oldYaw}
+        else if(pet.cat){
+          const j=Object.keys(newcomers).indexOf(a.species),pos=pet.kind?den(j):[2.96,1.58];
+          pet.actor.position.set(pos[0],0,pos[1])
+        }
+        else if(!poolSlot)pet.actor.position.set(-.397,.196,1.137);
+        else {
+          // Existing swimmers can be anywhere on their arcs when a friend arrives.
+          const swimmers=[...people.values()].filter(o=>!o.cat);
+          let best=-1;
+          for(let j=0;j<36;j++){
+            const theta=j*TAU/36;
+            const point=v(center.x+1.54*sin(theta),.196,center.z+1.54*cos(theta));
+            const clearance=min(...swimmers.map(o=>dist(point,o.actor.position)));
+            if(clearance>best){pet.actor.position.copy(point);best=clearance}
+          }
+        }
+        if(pet.cat&&blocked(pet.actor.position,.4)){const spot=nearest(pet.actor.position);if(spot)pet.actor.position.set(spot.x,0,spot.z)}
+        people.set(a.id,pet)
+      }
+      if(pet.cat&&!pet.home)pet.home=pet.actor.position.clone();
+      const sharp=state.animals.length<6||pet.id===id;
+      if(pet.kind&&pet.sharp!==sharp){
+        pet.sharp=sharp;
+        pet.actor.traverse(m=>{if(m.isMesh&&!m.material.transparent&&m.material.isMeshStandardMaterial)m.castShadow=sharp})
+      }
+      pet.poolSlot=poolSlot;pet.slot=i;pet.farm=state;nextMood=0;
+      pet.tempo=1+(Array.from(a.personality||'').reduce((s,c)=>s+c.charCodeAt(0),0)%5-2)*.079
+    });
     // An older island may already have a tree or pool on the original spot.
     // Move only the ball and keep that choice stable for the rest of this visit.
     if(blocked(restSpot,.45)){
@@ -1937,7 +2225,7 @@ function world(canvas,clock) {
         const out=forward(facing+side*Math.PI/2);
         const to=pet.cat?from.clone():v(center.x,0,center.z).addScaledVector(out,3.2-gap);
         const stand=to.clone().addScaledVector(out,gap).addScaledVector(forward(facing),.25);
-        if(blocked(stand)||dist(stand,restSpot)<.71)continue;
+        if(blocked(stand)||atFence(stand,.35)||dist(stand,restSpot)<.71)continue;
         const crowd=[...people.values()].some(o=>o!==pet&&
           (dist(o.actor.position,to)<1.5||dist(o.actor.position,stand)<1.03));
         const through=!pet.cat&&[...people.values()].some(o=>o!==pet&&!o.cat&&
@@ -2154,7 +2442,12 @@ function world(canvas,clock) {
       const top=body.localToWorld(hip.clone());
       const foot=point.clone();
       foot.y+=.115*size+leg.lift+jump;
-      if(pose&&i%2){
+      if(leg.wing){
+        const side=i===1?-1:1,spread=pose?.reach[side<0?0:1]||0;
+        const wingTip=body.localToWorld(v(side*(.34+.37*spread),.86+.08*pet.stage+.28*spread,-.18+.78*spread));
+        foot.copy(wingTip);
+        pad.rotation.x=.18-.69*spread
+      }else if(pose&&i%2){
         const reach=pose.reach[i===1?0:1];
         const target=actor.localToWorld(v((i===1?-1:1)*.68,.65+pet.stage*.07,.72).multiplyScalar(size));
         target.y+=floor+jump;
@@ -2530,10 +2823,10 @@ function world(canvas,clock) {
       if(cat){
         const u=(cycle*.61) % TAU,fast=!sleep&&u<2.43&&(!active||cameraMode==='home')&&!action&&!preview&&!pickup;
         if(fast&&!still) {
-          const xx=2.75+1.12*cos(cycle*.89),zz=2.28+1.04*sin(cycle*.89);
+          const xx=pet.home.x+.93*cos(cycle*.89),zz=pet.home.z+.89*sin(cycle*.89);
           const stride=min(k*.48,1.32*dt/max(.001,hypot(xx-actor.position.x,zz-actor.position.z)));
           const q={x:lerp(actor.position.x,xx,stride),z:lerp(actor.position.z,zz,stride)};
-          if(!blocked(q,.4)){
+          if(!blocked(q,.52)&&!atFence(q,.67)&&![...people.values()].some(o=>o!==pet&&dist(q,o.actor.position)<1.86)&&dist(q,restSpot)>.87){
             angle=Math.atan2(q.x-actor.position.x,q.z-actor.position.z);actor.position.x=q.x;actor.position.z=q.z;moving=true
           }
         }
@@ -2541,12 +2834,13 @@ function world(canvas,clock) {
         tail.rotation.x=.22*cos(cycle*2.3)+(playing?.38:0);
 
       } else {
-        const u=t*(.39-stage*.025)+({0:0,2:4.18,3:2.09}[pet.slot]??pet.offset);
+        const u=t*(.39-stage*.025)+([0,4.18,2.09][pet.poolSlot]??pet.offset);
         const swimming=!sleep&&!action&&!activity?.touch&&!still&&!preview&&!pickup&&(!active||cameraMode==='home')&&time>6;
         if(swimming){
           const r=1.54;
           const xx=center.x+r*sin(u),zz=center.z+r*cos(u);
-          if(![...people.values()].some(other=>other!==pet&&!other.cat&&dist({x:xx,z:zz},other.actor.position)<1.5)){
+          const nextSwim={x:lerp(actor.position.x,xx,k*.164),z:lerp(actor.position.z,zz,k*.164)};
+          if(![...people.values()].some(other=>other!==pet&&!other.cat&&dist(nextSwim,other.actor.position)<min(1.55,dist(actor.position,other.actor.position)))){
             angle=Math.atan2(xx-actor.position.x,zz-actor.position.z);
             actor.position.x=lerp(actor.position.x,xx,k*.164);actor.position.z=lerp(actor.position.z,zz,k*.164);moving=true
           }
@@ -2558,7 +2852,7 @@ function world(canvas,clock) {
         tail.rotation.x=.043+.132*sin(cycle*(3.41-stage*.22))+stage*.067;
         paws.forEach((fin,i)=>{fin.rotation.z=(i?1:-1)*.27*sin(cycle*(moving?5:2));fin.rotation.y=.37*cos(cycle*4)});
       }
-      if(sleep)angle=actor.rotation.y;
+      if(sleep)angle=action==='rest'&&progress<.31?yaw-.31:actor.rotation.y;
       if(plan)angle=plan.facing;
       if(active)current=pet;
       actor.position.y=base;actor.rotation.y=turn(actor.rotation.y,angle,plan?1-(1-k)**2:k*.7);
@@ -2567,8 +2861,8 @@ function world(canvas,clock) {
       body.position.y=(still?0:.014*sin(cycle*2.9))+(sleep?-(cat?.029:.059)*rest:fit);
       body.rotation.x=(sleep?(cat?.057:.13)*rest:0)+(moving&&!cat?.134+stage*.042:0);
       body.rotation.z=wash?sin(phase)*.057*reach:0;
-      const baseHead=(cat?1.04:.795)+stage*.12;
-      head.position.y=baseHead-(baseHead-(cat?.863:.773)/pet.size)*reach
+      const baseHead=pet.headY??((cat?1.04:.795)+stage*.12);
+      head.position.y=baseHead-(baseHead-clamp((cat?.863:.773)/pet.size,.76,baseHead))*reach
         -rest*((cat?.246:.126)+stage*.059-.016*breath);
       head.rotation.z=.081*sin(cycle*1.79)+rest*(cat?.287:.39);
       head.rotation.x=-.166-.048*cos(cycle*2)-.19*(pitch-.562)+rest*(cat?.29:.164);
@@ -2595,6 +2889,18 @@ function world(canvas,clock) {
           tail.rotation.x=lerp(tail.rotation.x,-.88,rest);
           tail.rotation.z=lerp(tail.rotation.z,-.52,rest)
         }else tail.rotation.x*=1-.82*rest
+      }
+      if(pet.kind){
+        const bird=pet.kind==='flamingo',big=pet.kind==='squirrel'||pet.kind==='fox';
+        pet.ears.forEach((ear,j)=>{
+          const side=j?1:-1,bunny=pet.kind==='rabbit',dog=pet.kind==='dog';
+          ear.rotation.z=-side*((bunny?.225:dog?-.17:.34)+.067*sin(cycle*3+j)+rest*(bunny?.68:.021));
+          ear.rotation.x=(bunny?-.16:0)+.16*reach+.13*(moving?sin(cycle*8):cos(cycle*2))-.19*rest
+        });
+        if(bird){head.position.y=max(1.251,head.position.y-.255*rest);pet.neck.scale.y=(head.position.y-pet.neck.position.y)/1.108}
+        if(big)tail.rotation.z=-.19+.25*sin(cycle*2.5);
+        if(pet.kind==='otter'||pet.kind==='beaver'||bird)tail.rotation.x=clamp(tail.rotation.x,-.09,.18);
+        if(pet.kind==='dog')tail.rotation.y=(reach?.8:.46)*sin(cycle*(reach?12:5))
       }
       if(feed)serve(pet.mouth,activity.food||'fish');
       eat(pet,feed?progress:0,still);
@@ -2682,7 +2988,7 @@ const careTitles={feed:'Besle',wash:'Yıka',play:'Top oyna',pet:'Sev',rest:'Dinl
 const needs={hunger:'Tokluk',happiness:'Neşe',cleanliness:'Temizlik',energy:'Enerji'};
 const goods={tree:['Çiçekli ağaç',12],pool:['Süs havuzu',24],toy:['Plaj topu',6],path:['Taş yol',3],bow:['Mercan fiyonk',9],hat:['Denizci şapkası',14],scarf:['Mavi atkı',10]};
 const plans=['tree','pool','toy','path'],wear=['bow','hat','scarf'];
-const species=a=>a.species==='seal'?'fok':'kedi';
+const species=a=>newcomers[a.species]?.[0].toLocaleLowerCase('tr-TR')||(a.species==='seal'?'fok':'kedi');
 const speciesIcon=a=>a.species==='seal'?'seal':'friends';
 const animalIntro=a=>ages[age(a)]+' '+species(a);
 function mission(state) {
@@ -2690,6 +2996,7 @@ function mission(state) {
   const first=[['feed',p.feeds,'Balık ver'],['wash',p.cleans,'Köpüklerle yıka'],['play',p.plays,'Top oyna']];
   const cat=state.animals.some(a=>a.species==='cat'), seals=state.animals.filter(a=>a.species==='seal').length;
   const target=seals*10;
+  if(state.animals.length>=14)return {title:'Ada dostları',steps:[],ready:false};
   if(!cat)return {species:'cat',title:'Minik bir kedi',steps:first,ready:first.every(s=>s[1]>0),hint:first.find(s=>!s[1])?.[0]};
   if(seals<3)return {species:'seal',title:'Kıyıda yeni bir fok',steps:[['pet',p.totalCareActions>=target,'Toplam '+target+' bakım yap ('+min(p.totalCareActions,target)+'/'+target+')']],ready:p.totalCareActions>=target};
   return {title:'Birlikte büyüyoruz',steps:[],ready:false}
@@ -2921,7 +3228,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     const a=active(),quest=mission(state);
     const stats=Object.entries(needs).map(([key,label])=>'<div><span>'+label+' <b>'+Math.round(a.needs[key])+'</b></span><meter min="0" max="100" aria-label="'+label+'" value="'+a.needs[key]+'"></meter></div>').join('');
     get('.bk-balance').innerHTML=icon('coins')+'<strong>'+state.coins+'</strong><small aria-label="Pati Puanı">PP</small>';
-    get('.bk-side').innerHTML=(owner&&quest.species?button('tasks',quest.ready?'Sahiplen':'Görevler','tasks',quest.ready?'ready':''):'')+button('list','Dostlar','friends')+(owner?button('club','Kulüp','home')+button('shop','Kulübe','shop'):'')+(homeCode&&onNavigate?button('gohome','Çiftliğim','home'):'');
+    get('.bk-side').innerHTML=(owner&&quest.species?button('tasks',quest.ready?'Sahiplen':'Görevler','tasks',quest.ready?'ready':''):'')+button('list',owner&&available().length?'Dostlar +':'Dostlar','friends')+(owner?button('club','Kulüp','home')+button('shop','Kulübe','shop'):'')+(homeCode&&onNavigate?button('gohome','Çiftliğim','home'):'');
     get('.bk-tag').textContent=a.name;
     const profile='<button class="bk-profile" data-do="profile" aria-label="Dost kartı">'+icon(speciesIcon(a))+'<span><b>'+escapeText(a.name)+'</b><small>'+animalIntro(a)+' ›</small></span></button>';
     let visitorDock='<div class="bk-visitor">Ziyaretçisin · Adayı canlı gezebilirsin.';
@@ -2980,10 +3287,10 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     showLook()
   }
   function nameForm(type='rename'){
-    const intro=type==='welcome',adding=type==='cat'||type==='seal';
-    const title=intro?'Minik fokun seni bekliyor':adding?(type==='cat'?'Bir pati sesi duydun!':'Kıyıda bir yavru var!'):'Yeni adı ne olsun?';
-    const explanation=intro?'Ona bir isim ver. İlk yemeğini birlikte seçelim.':adding?(type==='cat'?'Sepete saklanan yavru kedi, topunu görünce yanına sokuldu. Ona bir yuva ver.':'Kıyıya gelen minik foku ailene kat.'):'Adını daha sonra da değiştirebilirsin.';
-    const value=adding?(type==='cat'?'Tarçın':state.animals.length===2?'Köpük':'Misket'):active().name;
+    const intro=type==='welcome',fresh=newcomers[type],adding=!!fresh||type==='cat'||type==='seal';
+    const title=fresh?fresh[0]+' ile tanış':intro?'Minik fokun seni bekliyor':adding?(type==='cat'?'Bir pati sesi duydun!':'Kıyıda bir yavru var!'):'Yeni adı ne olsun?';
+    const explanation=fresh?'Yeni dostuna ad ver. Sonra en sevdiği yemeği kalp işaretinden bulabilirsin.':intro?'Ona bir isim ver. İlk yemeğini birlikte seçelim.':adding?(type==='cat'?'Sepete saklanan yavru kedi, topunu görünce yanına sokuldu. Ona bir yuva ver.':'Kıyıya gelen minik foku ailene kat.'):'Adını daha sonra da değiştirebilirsin.';
+    const value=fresh?fresh[1]:adding?(type==='cat'?'Tarçın':state.animals.length===2?'Köpük':'Misket'):active().name;
     panel(title,'<p>'+explanation+'</p><form data-kind="'+type+'"><label for="bk-name">Dostunun adı</label><div class="bk-input"><input id="bk-name" value="'+escapeText(value)+'" maxlength="18" required autocomplete="off" spellcheck="false"><button class="primary">'+(intro?'Tanışalım':adding?'Sahiplen':'Kaydet')+'</button></div></form>',intro?'welcome':'')
   }
   function choose(id) {
@@ -2998,10 +3305,11 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       return button('pick-'+i,a.name+' · '+mood+' · Bağ '+a.trust,speciesIcon(a))
     }).join('');
     panel('Ada kulübü','<p>Çiftlik seviyesi '+Pati.level(state)+' / 15 · '+state.coins+' Pati Puanı</p><div class="bk-stack">'+
-      button('kitchen','İkram hazırla','feed')+button('games','Bir oyun seç','play')+button('album','Anı albümü','camera')+'</div><b>Dostlarım</b><div class="bk-stack">'+next+'</div>'+
+      button('kitchen',newcomers[active().species]?'Yemek seç':'İkram hazırla','feed')+button('games','Bir oyun seç','play')+button('album','Anı albümü','camera')+'</div><b>Dostlarım</b><div class="bk-stack">'+next+'</div>'+
       (badges.length?'<p>'+badges.join(' · ')+'</p>':'')+'<small>Temel bakım her zaman ücretsiz. Aynı bakımı art arda yaparsan sarılmaya ve oynamaya devam edebilirsin. Yeni puan için 10 saniye geçmesi yeterli.</small>')
   }
   function kitchen(){
+    if(newcomers[active().species])return showTable(active());
     const items=state.inventory.items;
     panel('Ada mutfağı','<p>'+escapeText(active().name)+' için bir ikram seç. Balığı besleyerek, yosunu yıkayarak, mama tanesini oyun oynayarak bulabilirsin.</p><div class="bk-stack">'+
       Object.entries(Pati.recipes).map(([key,[title,item]])=>button('stir-'+key,title+' · '+item+' × '+(items[key]||0),'feed','',items[key]?'':'disabled')).join('')+
@@ -3010,6 +3318,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
   let mixing=null;
   function mix(key){
     if(statusOf(active()).sleeping){dismiss();notify('Şimdi uyuyor. Uyandığında ona ikram hazırlayabilirsin.');return}
+    if(newcomers[active().species])return kitchen();
     if(!Object.hasOwn(Pati.recipes,key)||!state.inventory.items[key])return kitchen();
     mixing={key,count:0,id:selected};
     panel(Pati.recipes[key][0],'<p>Kaşığı üç kez çevir. İkram hazır olunca dostuna ver.</p><div class="bk-bowl">'+icon('feed')+'<i></i></div>'+button('mix','Karıştır · 0/3',null,'primary'))
@@ -3121,10 +3430,24 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       list.splice(index,1);localStorage.setItem(albumKey,JSON.stringify(list));album()
     }catch{notify('Fotoğraf silinemedi.')}
   }
+  function available(){
+    if((session&&!session.fauna)||state.animals.length>=14)return [];
+    return Object.keys(newcomers).filter(k=>!state.animals.some(a=>a.species===k))
+  }
+  function nursery(){
+    if(!owner)return list();
+    const choices=available();
+    if(!choices.length)return list();
+    panel('Yeni bir dost seç','<p>Her birine ücretsiz yuva açabilirsin. Kartına dokunup adını seç.</p><div class="islanders">'+choices.map(k=>{
+      const i=Object.keys(newcomers).indexOf(k)+2;
+      return '<button data-do="invitepet-'+k+'"><i aria-hidden="true" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*50+'%"></i>'+newcomers[k][0]+'</button>'
+    }).join('')+'</div>','islandbook')
+  }
+  const invitePets=()=>owner&&available().length?button('nursery','Yeni dostlar · '+available().length,'friends','primary'):'';
   function tasks() {
     const q=mission(state);
     const steps=q.steps.map(([iconKey,done,label])=>button('care-'+iconKey,label,done?'check':iconKey,done?'done':'')).join('');
-    panel(q.title,'<p>'+(q.ready?'Bir dostun daha adaya gelmek istiyor.':q.species==='cat'?'Fokuna bakarken bir yavru kedinin güvenini kazan.':'Dostlarına baktıkça yeni foklara da yuva açabilirsin.')+'</p><div class="bk-stack">'+steps+'</div>'+(q.ready?button('adopt',q.species==='cat'?'Yavru kediyi sahiplen':'Foku sahiplen',q.species==='cat'?'friends':'seal','primary'):''))
+    panel(q.title,invitePets()+'<p>'+(q.ready?'Bir dostun daha adaya gelmek istiyor.':q.species==='cat'?'Fokuna bakarken bir yavru kedinin güvenini kazan.':'Dostlarına baktıkça yeni foklara da yuva açabilirsin.')+'</p><div class="bk-stack">'+steps+'</div>'+(q.ready?button('adopt',q.species==='cat'?'Yavru kediyi sahiplen':'Foku sahiplen',q.species==='cat'?'friends':'seal','primary'):''))
   }
   function profile() {
     const a=active(),stage=age(a);
@@ -3139,7 +3462,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     panel(a.name,'<p>'+(feeling(r)||'Keyfi yerinde')+' · Uyku süresi '+r.minutes+' dk</p><p>'+animalIntro(a)+' · '+escapeText(type)+' · '+(days(a)+1)+'. gün</p><div class="bk-facts"><b>Güven '+a.trust+'/100</b><b>'+a.careXp+' bakım puanı</b></div><p>'+tip+'</p><p>'+progress+'. Her bakım türü günde bir kez deneyim verir.</p><div class="bk-stack">'+button('focus','Yanına git','pet')+(owner?button('rename','Adını değiştir',speciesIcon(a))+button('wear','Aksesuarlar','hat'):'')+'</div>')
   }
   function list(){
-    panel('Ada dostları','<p>Yanına gitmek istediğin dostunu seç.</p><div class="bk-stack">'+state.animals.map((a,i)=>button('pick-'+i,a.name+' · '+(feeling(statusOf(a))||animalIntro(a)),speciesIcon(a),selected===a.id?'done':'')).join('')+'</div>'+(owner&&mission(state).species?button('tasks','Yeni bir dost edin','tasks','primary'):''))
+    panel('Ada dostları',invitePets()+'<p>Yanına gitmek istediğin dostunu seç.</p><div class="bk-stack">'+state.animals.map((a,i)=>button('pick-'+i,a.name+' · '+(feeling(statusOf(a))||animalIntro(a)),speciesIcon(a),selected===a.id?'done':'')).join('')+'</div>'+(owner&&mission(state).species?button('tasks','Yeni bir dost edin','tasks','primary'):''))
   }
   function shop(accessories=false){
     const inventory=state.inventory.accessories;
@@ -3293,13 +3616,13 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     const dishes=Pati.offers(a);
     table={id:a.id,dishes,pick:dishes.find(d=>d.favourite)||dishes[0]};
     const cards=dishes.map(d=>{
-      const pos=(d.slot%4)*100/3+'% '+Math.floor(d.slot/4)*20+'%';
+      const pos=(d.slot%4)*100/3+'% '+Math.floor(d.slot/4)*100/35+'%';
       return '<button class="meal" type="button" data-do="dish-'+d.key+'" aria-label="'+
         escapeText(d.label+(d.favourite?', favori':'')+', yüzde '+d.amount+' tokluk, '+d.joy+' neşe')+'">'+
         '<i aria-hidden="true" style="background-position:'+pos+'"></i><b>'+escapeText(d.label)+'</b><small>+%'+d.amount+'</small>'+
         (d.favourite?'<em aria-hidden="true">♥</em>':'')+'</button>'
     }).join('');
-    panel(a.species==='cat'?'Kedi sofrası':'Fok sofrası',
+    panel((newcomers[a.species]?.[0]||(a.species==='cat'?'Kedi':'Fok'))+' sofrası',
       '<div class="meal-meter"><div><strong>'+escapeText(a.name)+'</strong><b></b></div>'+
       '<div class="total" aria-hidden="true"><i></i><i></i></div></div>'+
       '<div class="meal-tray" role="group" aria-label="Yemek seç">'+cards+'</div>'+
@@ -3348,12 +3671,12 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       view.act(id,type,food);
       const a=state.animals.find(a=>a.id===id);
       const dish=type==='feed'?Pati.offers(a).find(d=>d.key===food):null;
-      const text={feed:dish?.label+' · Tokluk %'+a.needs.hunger,play:a.species==='cat'?'Hadi, patinle yakala!':'Hadi, topu sektir!',pet:'Sana iyice sokuldu.',rest:'Tatlı rüyalar! '+r.minutes+' dakikalık uyku başladı.',wash:'Tertemiz oldu!'}[type];
+      const text={feed:dish?.label+' · Tokluk %'+a.needs.hunger,play:a.species==='flamingo'?'Kanadınla yakala!':a.species!=='seal'?'Hadi, patinle yakala!':'Hadi, topu sektir!',pet:'Sana iyice sokuldu.',rest:'Tatlı rüyalar! '+r.minutes+' dakikalık uyku başladı.',wash:'Tertemiz oldu!'}[type];
       const grew=age(a)>age(before.animals.find(animal=>animal.id===id));
       const gain=request.earned??(state.coins-before.coins),unlocked=owner&&mission(state).ready&&!mission(before).ready;
       if(request.duo){notify((dish?text+' · ':'')+'Birlikte bakım! Çiftliğe +20 PP',4600);return}
       if(session&&!gain)item=null;
-      notify((dish&&unlocked?text+' · ':'')+(unlocked?'Yeni bir dost seni bekliyor! Sahiplen’e dokun.':grew?a.name+' büyüdü! '+animalIntro(a)+' oldu.':text)+(gain>0?'  +'+gain+' PP':'')+(item?' · +1 '+item:''),unlocked?5200:2400)
+      notify((dish&&unlocked?text+' · ':'')+(unlocked?'Yeni bir dost seni bekliyor! Sahiplen’e dokun.':grew?a.name+' büyüdü! '+animalIntro(a)+' oldu.':text)+(gain>0?'  +'+gain+' PP':'')+(item?' · Mutfağa +1 '+item:''),unlocked?5200:2400)
     },request);
     if(type==='play')view.fetchBall(id,apply,()=>notify('Topun yanında biraz yer açıp tekrar dene.'));
     else apply()
@@ -3370,8 +3693,9 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     if(!owner||busy)return;
     const value=get('#bk-name').value.trim();
     if(!value){notify('Önce bir isim yaz.');return}
-    const adding=['cat','seal'].includes(kind);
-    if(adding&&(!mission(state).ready||mission(state).species!==kind))return;
+    const fresh=Object.hasOwn(newcomers,kind),adding=fresh||['cat','seal'].includes(kind);
+    if(fresh&&!available().includes(kind))return list();
+    if(adding&&!fresh&&(!mission(state).ready||mission(state).species!==kind))return;
     commit(copy=>{
       if(adding)return api.adoptAnimal(copy,{name:value,species:kind,cost:0},clock());
       copy.animals.find(a=>a.id===selected).name=value;
@@ -3411,6 +3735,8 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
       case 'gohome':if(homeCode&&onNavigate)onNavigate(homeCode);return;
       case 'close':dismiss();return;
       case 'profile':profile();return;
+      case 'nursery':nursery();return;
+      case 'invitepet':if(owner&&available().includes(arg))nameForm(arg);return;
       case 'list':list();return;
       case 'pick':choose(state.animals[+arg].id);return;
       case 'focus':choose(selected);return;

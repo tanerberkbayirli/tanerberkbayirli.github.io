@@ -311,6 +311,7 @@ class SharedStore {
       receive:apply,
       get revision(){return revision},
       now:()=>db.now(),
+      get fauna(){return farm.fauna===1},
       get timedCare(){return Number.isFinite(db.serverOffset)},
       get team(){return team},
       get generation(){return generation},
