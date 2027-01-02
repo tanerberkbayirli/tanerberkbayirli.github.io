@@ -24,7 +24,7 @@
 
   var SPECIES = Object.freeze(['seal', 'cat']);
   var PERSONALITIES = Object.freeze(['curious', 'playful', 'gentle', 'sleepy', 'cheerful']);
-  var AGE_STAGES = Object.freeze(['baby', 'juvenile', 'adult']);
+  var AGE_STAGES = Object.freeze(['baby', 'child', 'juvenile', 'adult', 'elder']);
   var NEED_KEYS = Object.freeze(['hunger', 'happiness', 'cleanliness', 'energy']);
   var PROGRESS_KEYS = Object.freeze(['totalCareActions', 'feeds', 'plays', 'cleans', 'rests', 'pets', 'adoptions']);
 
@@ -40,12 +40,7 @@
   var TASKS_KEYS = Object.freeze(['completed', 'progress']);
   var INVENTORY_KEYS = Object.freeze(['items', 'accessories', 'decorations']);
 
-  // Growth score = real elapsed days * 15 + careXp (purely additive; no decay/penalties).
-  var GROWTH_CONFIG = Object.freeze({
-    pointsPerDay: 15,
-    juvenileThreshold: 60,
-    adultThreshold: 180
-  });
+  var GROWTH_CONFIG = Object.freeze({ days:Object.freeze([0,1,4,13,40]) });
 
   var ADOPTION_COSTS = Object.freeze({
     seal: 25,
@@ -237,7 +232,7 @@
     var code = normalizeFarmCode(farmCode);
     var nowMs = typeof now === 'number' && Number.isFinite(now) ? now : Date.now();
     var iso = toIso(nowMs);
-    return {
+    const state={
       farmCode: code,
       version: SCHEMA_VERSION,
       createdAt: iso,
@@ -248,48 +243,55 @@
       tasks: createEmptyTasks(),
       inventory: createStarterInventory()
     };
+    seedAge(state,0,nowMs,false);return state;
   }
 
-  /**
-   * Computes one of three visible age stages ('baby' | 'juvenile' | 'adult')
-   * from real elapsed days plus careXp. Never penalizes missed days.
-   */
-  function computeAgeStage(animal, now) {
-    var nowMs = typeof now === 'number' && Number.isFinite(now) ? now : Date.now();
-    var createdMs = animal && typeof animal.createdAt === 'string' ? Date.parse(animal.createdAt) : nowMs;
-    var elapsedDays = Number.isFinite(createdMs) ? Math.max(0, (nowMs - createdMs) / MS_PER_DAY) : 0;
-    var careXp = clampInt(animal && animal.careXp, 0, MAX_XP, 0);
-    var growthPoints = elapsedDays * GROWTH_CONFIG.pointsPerDay + careXp;
-
-    var stageIndex = 0;
-    var nextStage = 'juvenile';
-    var progressToNext = clamp(growthPoints / GROWTH_CONFIG.juvenileThreshold, 0, 1);
-
-    if (growthPoints >= GROWTH_CONFIG.adultThreshold) {
-      stageIndex = 2;
-      nextStage = null;
-      progressToNext = 1;
-    } else if (growthPoints >= GROWTH_CONFIG.juvenileThreshold) {
-      stageIndex = 1;
-      nextStage = 'adult';
-      progressToNext = clamp(
-        (growthPoints - GROWTH_CONFIG.juvenileThreshold) /
-          (GROWTH_CONFIG.adultThreshold - GROWTH_CONFIG.juvenileThreshold),
-        0,
-        1
-      );
+  // v1 stays readable by earlier clients. The three growth marks live beside
+  // the existing per-slot sleep clocks. No timer writes or streak resets.
+  const slots = new WeakMap();
+  const bits = {feed:1, clean:2, play:4, pet:8, rest:16};
+  function linkAge(animal,marks,i){ slots.set(animal,{marks,i}) }
+  function seedAge(state,i,now,legacy){
+    const a=state.animals[i],m=state.tasks.completed;
+    linkAge(a,m,i);
+    if(m['grow_at_'+i]!==undefined)return;
+    const old=legacy?a.careXp+Math.max(0,now-Date.parse(a.createdAt))*15/MS_PER_DAY:0;
+    m['grow_days_'+i]=old>=180?13:old>=60?4+Math.floor((old-60)*9/120):Math.floor(old*4/60);
+    m['grow_at_'+i]=toIso(now);
+    m['grow_mask_'+i]=0
+  }
+  function computeAgeStage(animal, now=Date.now(), marks, slot){
+    const ref=slots.get(animal);
+    const m=marks||ref?.marks||{},i=slot??ref?.i;
+    const elapsedDays=Math.max(0,(now-Date.parse(animal.createdAt))/MS_PER_DAY);
+    const careXp=animal.careXp;
+    const cutoff=Date.parse(m['grow_at_'+i]);
+    const mask=m['grow_mask_'+i]||0;
+    const variety=Object.keys(bits).filter(k=>mask&bits[k]);
+    const intervals=Number.isFinite(cutoff)?Math.max(0,Math.floor((now-cutoff)/MS_PER_DAY)):0;
+    const finished=intervals>0;
+    const points=elapsedDays*15+careXp;
+    const earned=m['grow_days_'+i]??(points>=180?13:points>=60?4:0);
+    const days=Math.min(40,earned+Number(finished&&variety.length>=3));
+    const index=days>=40?4:days>=13?3:days>=4?2:days>=1?1:0;
+    const start=GROWTH_CONFIG.days[index],target=GROWTH_CONFIG.days[index+1]||40;
+    return {stage:AGE_STAGES[index],stageIndex:index,careXp,elapsedDays,growthPoints:days,
+      nextStage:AGE_STAGES[index+1]||null,progressToNext:index===4?1:(days-start)/(target-start),
+      windowEnded:finished,remaining:target-days,mask:finished?0:mask,
+      readyAt:!Number.isFinite(cutoff)?0:cutoff+(intervals+1)*MS_PER_DAY,actions:finished?[]:variety}
+  }
+  function recordDay(s,i,key,now){
+    seedAge(s,i,now,true);
+    const m=s.tasks.completed,stage=computeAgeStage(s.animals[i],now,m,i);
+    if(stage.windowEnded){
+      m['grow_days_'+i]=stage.growthPoints;
+      m['grow_at_'+i]=toIso(stage.readyAt-MS_PER_DAY)
     }
-
-    return {
-      stage: AGE_STAGES[stageIndex],
-      stageIndex: stageIndex,
-      elapsedDays: Math.round(elapsedDays * 100) / 100,
-      careXp: careXp,
-      growthPoints: Math.round(growthPoints * 100) / 100,
-      nextStage: nextStage,
-      progressToNext: Math.round(progressToNext * 1000) / 1000
-    };
+    const reward=!(stage.mask&bits[key]);
+    m['grow_mask_'+i]=stage.mask|bits[key];
+    return reward
   }
+
 
   /* ---------- Strict Schema v1 Validation ---------- */
 
@@ -522,6 +524,16 @@
       }
     }
 
+    for(const key of Object.keys(tasks.completed)){
+      if(!/^(grow|bonus)_/.test(key))continue;
+      const match=/^(grow_at|grow_mask|grow_days|bonus_treat|bonus_fun)_([0-9]|1[01])$/.exec(key);
+      if(!match||Number(match[2])>=animals.length){errors.push('Invalid animal clock.');continue}
+      const [,tag,index]=match,m=tasks.completed,n=m[key];
+      if(['grow_at','grow_days','grow_mask'].some(t=>m[t+'_'+index]===undefined)||
+          (tag==='grow_mask'||tag==='grow_days'?!Number.isInteger(n)||n>(tag==='grow_days'?40:31):typeof n!=='string'))
+        errors.push('Invalid growth marks.');
+    }
+
     // Inventory
     var inventory = { items: {}, accessories: [], decorations: {} };
     if (!isPlainObject(input.inventory)) {
@@ -552,6 +564,7 @@
       return { valid: false, errors: errors, state: null };
     }
 
+    animals.forEach((a,i)=>linkAge(a,tasks.completed,i));
     return {
       valid: true,
       errors: [],
@@ -687,7 +700,14 @@
     }
 
     // No missed-day penalties: elapsed offline days never deduct stats or coins.
-    return parseStoredPayload(code, key, raw);
+    const state=parseStoredPayload(code,key,raw);
+    if(state.animals.some((a,i)=>!state.tasks.completed['grow_at_'+i])){
+      const anchor='bakicilik.growth.v1.'+code;
+      let now=Number(ls.getItem(anchor));
+      if(!Number.isFinite(now)||now<=0){now=Date.now();try{ls.setItem(anchor,String(now))}catch{}}
+      state.animals.forEach((a,i)=>seedAge(state,i,Math.max(now,Date.parse(a.createdAt)),true))
+    }
+    return state;
   }
 
   function save(farmCode, state, now) {
@@ -773,6 +793,7 @@
     var nowMs = typeof now === 'number' && Number.isFinite(now) ? now : Date.now();
     var toPersist = deepClone(inputCheck.state);
     toPersist.updatedAt = toIso(nowMs);
+    toPersist.animals.forEach((a,i)=>linkAge(a,toPersist.tasks.completed,i));
     var serialized = JSON.stringify(toPersist);
 
     try {
@@ -878,7 +899,8 @@
       animal.needs[nk] = clampInt(animal.needs[nk] + spec.needs[nk], 0, 100, animal.needs[nk]);
     }
 
-    animal.careXp = clampInt(animal.careXp + spec.careXp, 0, MAX_XP, animal.careXp);
+    const gained=recordDay(base,i,actionType,Number.isFinite(now)?now:Date.now())?spec.careXp:0;
+    animal.careXp = clampInt(animal.careXp + gained, 0, MAX_XP, animal.careXp);
     animal.trust = clampInt(animal.trust + spec.trust, 0, 100, animal.trust);
     base.coins = clampInt(base.coins + spec.coins, 0, MAX_COINS, base.coins);
     base.tasks.progress.totalCareActions = clampInt(base.tasks.progress.totalCareActions + 1, 0, MAX_XP, 0);
@@ -893,7 +915,7 @@
       animal: animal,
       stage: computeAgeStage(animal, now),
       rewardCoins: spec.coins,
-      xpGained: spec.careXp,
+      xpGained: gained,
       trustGained: spec.trust,
       error: null
     };
@@ -955,6 +977,7 @@
     }
 
     base.animals.push(newAnimal);
+    seedAge(base,base.animals.length-1,nowMs,false);
     base.tasks.progress.adoptions = clampInt(base.tasks.progress.adoptions + 1, 0, MAX_XP, 0);
     base.updatedAt = toIso(nowMs);
 

@@ -3,6 +3,145 @@
 'use strict';
 const api=window.BakicilikState;
 const kind={feed:'hunger',clean:'cleanliness',pet:'happiness',play:'happiness',rest:'energy'};
+// Small in-game rewards only. The numbers are fantasy game stats, not portions.
+const menu={
+  "seal": {
+    "fish": [
+      "Balık",
+      28,
+      6
+    ],
+    "herring": [
+      "Ringa",
+      32,
+      6
+    ],
+    "mackerel": [
+      "Uskumru",
+      36,
+      6
+    ],
+    "squid": [
+      "Kalamar",
+      24,
+      6
+    ],
+    "anchovy": [
+      "Hamsi",
+      15,
+      10
+    ],
+    "sardine": [
+      "Sardalya",
+      22,
+      8
+    ],
+    "salmon": [
+      "Somon",
+      45,
+      5
+    ],
+    "cod": [
+      "Morina",
+      42,
+      6
+    ],
+    "sprat": [
+      "Çaça ikilisi",
+      26,
+      9
+    ],
+    "octopus": [
+      "Ahtapot",
+      30,
+      8
+    ],
+    "flounder": [
+      "Pisi balığı",
+      34,
+      7
+    ],
+    "prawn": [
+      "Karides",
+      18,
+      9
+    ]
+  },
+  "cat": {
+    "fish": [
+      "Balık",
+      28,
+      6
+    ],
+    "chicken": [
+      "Tavuk",
+      34,
+      6
+    ],
+    "kibble": [
+      "Kedi maması",
+      31,
+      6
+    ],
+    "treat": [
+      "Ödül lokması",
+      18,
+      6
+    ],
+    "turkey": [
+      "Hindi dilimi",
+      36,
+      7
+    ],
+    "fillet": [
+      "Somon fileto",
+      40,
+      6
+    ],
+    "beef": [
+      "Dana küpleri",
+      42,
+      5
+    ],
+    "mousse": [
+      "Ton püresi",
+      25,
+      9
+    ],
+    "wet": [
+      "Yaş mama",
+      45,
+      5
+    ],
+    "duck": [
+      "Ördek eti",
+      32,
+      8
+    ],
+    "crunch": [
+      "Pati bisküvisi",
+      15,
+      10
+    ],
+    "tuna": [
+      "Ton dilimi",
+      29,
+      8
+    ]
+  }
+};
+function offers(a){
+  const list=Object.entries(menu[a.species]);
+  const favourite=Array.from(a.id).reduce((n,k)=>n+k.codePointAt(0),0)%4;
+  return list.map(([key,[label,amount,joy]],i)=>({key,label,amount,slot:(a.species==="seal"?0:12)+i,joy:i===favourite?12:joy,favourite:i===favourite}))
+}
+function extraXp(s,slot,tag,value,now){
+  const m=s.tasks.completed,k='bonus_'+tag+'_'+slot;
+  if(now-Date.parse(m[k])<86400000)return 0;
+  m[k]=new Date(now).toISOString();
+  return value
+}
+
 const rewards={feed:12,clean:15,pet:8,play:10,rest:10};
 const recipes={
   fish:['Balık lokması','Balık',40,6,0],
@@ -47,11 +186,13 @@ function rhythm(state,i,now=Date.now()){
   if(play>.1)wishes.push('play');
   if(needs.energy<50)wishes.push('rest');
   return {needs,sleeping,end,start,wishes,hunger,dirt,love,play,
-    minutes:10*(api.computeAgeStage(a,now).stageIndex+1)}
+    minutes:[10,10,20,30,30][api.computeAgeStage(a,now,m,i).stageIndex]}
 }
-function care(old,id,action,now=Date.now(),wake=null){
+function care(old,id,action,now=Date.now(),wake=null,food='fish'){
   const slot=old.animals.findIndex(a=>a.id===id);
   if(slot<0)return {ok:false};
+  const dish=action==='feed'?offers(old.animals[slot]).find(d=>d.key===food):null;
+  if(action==='feed'&&!dish)return {ok:false};
   const r=rhythm(old,slot,now);
   if((action==='rest'&&now<r.end)||(r.sleeping&&wake!==r.end))return {ok:false};
   if(r.sleeping){
@@ -62,13 +203,18 @@ function care(old,id,action,now=Date.now(),wake=null){
   const result=api.applyCareAction(old,id,action,now);
   if(!result.ok)return result;
   const i=old.animals.findIndex(a=>a.id===id);
+  if(dish){
+    const n=result.state.animals[i].needs;
+    n.hunger=plus(r.needs.hunger,dish.amount);
+    n.happiness=plus(old.animals[i].needs.happiness,dish.joy)
+  }
   if(action==='rest'){
     const marks=result.state.tasks.completed;
     marks['nap_'+i]=new Date(now+r.minutes*minute).toISOString();
     marks['bed_'+i]=r.needs.energy;
     result.state.animals[i].needs.energy=plus(r.needs.energy,35)
   }
-  const full=(action==='rest'?r.needs:old.animals[i].needs)[kind[action]]>=100;
+  const full=(action==='rest'||dish?r.needs:old.animals[i].needs)[kind[action]]>=100;
   const reward=full?Math.ceil(rewards[action]/2):rewards[action];
   const amount=earn(old,result.state,action+'_'+i,reward,now);
   if(action==='rest')result.state.tasks.completed['pp_rest_'+i]=new Date(now).toISOString();
@@ -88,7 +234,7 @@ function treat(s,id,item,now=Date.now()){
   const [,,food,xp,energy]=recipes[item];
   items[item]--;pet.needs.hunger=plus(pet.needs.hunger,food);
   pet.needs.happiness=plus(pet.needs.happiness,8);pet.needs.energy=plus(pet.needs.energy,energy);
-  pet.careXp=plus(pet.careXp,xp,1000000);pet.trust=plus(pet.trust,3)
+  pet.careXp=plus(pet.careXp,extraXp(s,slot,"treat",xp,now),1000000);pet.trust=plus(pet.trust,3)
 }
 function game(s,id,key,score,now=Date.now()){
   const pet=s.animals.find(a=>a.id===id);
@@ -98,7 +244,7 @@ function game(s,id,key,score,now=Date.now()){
   marks['fun_'+slot]=new Date(now).toISOString();
   marks['best_'+key]=Math.max(marks['best_'+key]||0,score);
   if(earn(s,s,key,12+Math.min(6,score)*3,now)){
-    pet.careXp=plus(pet.careXp,key==='light'?12:8,1000000);
+    pet.careXp=plus(pet.careXp,extraXp(s,slot,'fun',key==='light'?12:8,now),1000000);
     pet.needs.happiness=plus(pet.needs.happiness,15)
   }
 }
@@ -121,5 +267,5 @@ function checkpoint(code,s){
   if(s.farmCode!==code||!api.validate(s).valid)return;
   localStorage.setItem(key,JSON.stringify({...record,seq:record.seq+1,latest:raw}))
 }
-window.Pati=Object.freeze({rhythm,care,treat,game,recipes,level,checkpoint})
+window.Pati=Object.freeze({offers,rhythm,care,treat,game,recipes,level,checkpoint})
 })();

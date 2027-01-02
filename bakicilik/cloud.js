@@ -269,7 +269,7 @@ class SharedStore {
       }
       try{
         const saved=await db.call('care',code,token,{revision:row.revision,request,
-          state:{animal,action,player,generation:row.generation,at,delayed,wake:row.wake||null}});
+          state:{animal,action,player,generation:row.generation,at,delayed,wake:row.wake||null,food:row.food||null}});
         if(saved.revision<revision)throw Error('Eski yanıt.');
         const next=apply(saved);localStorage.removeItem(out+request);
         rt?.broadcast('farm_updated',{revision:saved.revision,lastCare:saved.lastCare||null,actor:selfActor});
@@ -375,13 +375,13 @@ class SharedStore {
       async replay(){return locked(async()=>{
         const row=queue()[0];return row?finish(row,true):null;
       })},
-      async care(animal,action,wake=null){
+      async care(animal,action,wake=null,food=null){
         if(!(token||(team&&approved)))throw Object.assign(Error('Bakım için sahip onayı veya ayrı bakım daveti gerekiyor.'),{kind:'denied'});
         return locked(async()=>{
           const prior=queue();
           if(prior.length>=48)throw Object.assign(Error('Kuyruk dolu.'),{kind:'queue'});
           const order=Math.max(Date.now(),serial+1,(prior.at(-1)?.order||0)+1);serial=order;
-          const row={request:crypto.randomUUID(),code,animal,action,player,order,
+          const row={request:crypto.randomUUID(),code,animal,action,player,order,food,
             owner:!!token,generation,revision,wake,at:new Date(db.now()).toISOString()};
           try{write(out+row.request,row)}catch{throw Object.assign(Error('Cihazda yer kalmadı.'),{kind:'queue'})}
           if(prior.length||!navigator.onLine)return {queued:true};
