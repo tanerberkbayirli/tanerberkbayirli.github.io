@@ -9,7 +9,7 @@ const turn = (a,b,k)=>a+Math.atan2(sin(b-a),cos(b-a))*k;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const colors = {cream:0xfff3d7, brown:0x925339, dark:0x3b2632, gold:0xffae29, coral:0xff574c, aqua:0x079b9d, mint:0x70d9ae,leaf:0x4eb449};
 const {cream,brown,dark,gold,coral,aqua,mint,leaf}=colors;
-const newcomers={"panda": ["Panda", "Bambu"], "flamingo": ["Flamingo", "Mercan"], "otter": ["Su samuru", "Çakıl"], "dog": ["Köpek", "Karamel"], "fox": ["Tilki", "Kıvılcım"], "hamster": ["Hamster", "Fındık"], "hedgehog": ["Kirpi", "Kestane"], "rabbit": ["Tavşan", "Ponpon"], "squirrel": ["Sincap", "Palamut"], "beaver": ["Kunduz", "Kütük"]};
+const newcomers={"panda": ["Panda", "Bambu"], "flamingo": ["Flamingo", "Mercan"], "otter": ["Su samuru", "Çakıl"], "dog": ["Köpek", "Karamel"], "fox": ["Tilki", "Kıvılcım"], "hamster": ["Hamster", "Fındık"], "hedgehog": ["Kirpi", "Kestane"], "rabbit": ["Tavşan", "Ponpon"], "squirrel": ["Sincap", "Palamut"], "beaver": ["Kunduz", "Kütük"], "raccoon": ["Rakun", "Çakılcık"]};
 const ages=['Bebek','Çocuk','Genç','Yetişkin','Yaşlı'];
 let growthClock=()=>Date.now();
 const days=a=>Math.floor(growth(a).elapsedDays);
@@ -535,7 +535,7 @@ function world(canvas,clock) {
     }else return false;
     return true
   }
-  const pantry={"panda0": ["shoot", 0], "panda1": ["cane", 1], "panda2": ["leaf", 2], "panda3": ["cane", 3], "panda4": ["mix", 4], "panda5": ["shoot", 5], "panda6": ["bundle", 6], "panda7": ["apple", 7], "panda8": ["carrot", 8], "panda9": ["pear", 9], "panda10": ["bundle", 10], "panda11": ["cube", 11], "flamingo0": ["mix", 1], "flamingo1": ["prawn", 2], "flamingo2": ["leaf", 3], "flamingo3": ["shrimp", 4], "flamingo4": ["shrimp", 5], "flamingo5": ["roe", 6], "flamingo6": ["bundle", 7], "flamingo7": ["roe", 8], "flamingo8": ["grain", 9], "flamingo9": ["leaf", 10], "flamingo10": ["shell", 11], "flamingo11": ["grain", 12], "otter0": ["salmon", 2], "otter1": ["fish", 3], "otter2": ["shell", 4], "otter3": ["prawn", 5], "otter4": ["crab", 6], "otter5": ["shrimp", 7], "otter6": ["shell", 8], "otter7": ["cod", 9], "otter8": ["flounder", 10], "otter9": ["snail", 11], "otter10": ["herring", 12], "otter11": ["fillet", 13], "dog0": ["kibble", 3], "dog1": ["turkey", 4], "dog2": ["chicken", 5], "dog3": ["mix", 6], "dog4": ["beef", 7], "dog5": ["fillet", 8], "dog6": ["cube", 9], "dog7": ["carrot", 10], "dog8": ["crunch", 11], "dog9": ["cane", 12], "dog10": ["bowl", 13], "dog11": ["wet", 14], "fox0": ["berry", 4], "fox1": ["chicken", 5], "fox2": ["blue", 6], "fox3": ["egg", 7], "fox4": ["turkey", 8], "fox5": ["apple", 9], "fox6": ["insect", 10], "fox7": ["beef", 11], "fox8": ["red", 12], "fox9": ["worm", 13], "fox10": ["fish", 14], "fox11": ["duck", 15], "hamster0": ["bundle", 5], "hamster1": ["grain", 6], "hamster2": ["seed", 7], "hamster3": ["tree", 8], "hamster4": ["grain", 9], "hamster5": ["round", 10], "hamster6": ["round", 11], "hamster7": ["seed", 12], "hamster8": ["egg", 13], "hamster9": ["carrot", 14], "hamster10": ["bundle", 15], "hamster11": ["pea", 16], "hedgehog0": ["kibble", 6], "hedgehog1": ["worm", 7], "hedgehog2": ["insect", 8], "hedgehog3": ["egg", 9], "hedgehog4": ["chicken", 10], "hedgehog5": ["worm", 11], "hedgehog6": ["insect", 12], "hedgehog7": ["turkey", 13], "hedgehog8": ["bowl", 14], "hedgehog9": ["beef", 15], "hedgehog10": ["worm", 16], "hedgehog11": ["insect", 17], "rabbit0": ["bundle", 7], "rabbit1": ["bundle", 8], "rabbit2": ["leaf", 9], "rabbit3": ["bloom", 10], "rabbit4": ["sprig", 11], "rabbit5": ["grain", 12], "rabbit6": ["sprig", 13], "rabbit7": ["leaf", 14], "rabbit8": ["sprig", 15], "rabbit9": ["carrot", 16], "rabbit10": ["round", 17], "rabbit11": ["bundle", 18], "squirrel0": ["nut", 8], "squirrel1": ["walnut", 9], "squirrel2": ["acorn", 10], "squirrel3": ["seed", 11], "squirrel4": ["seed", 12], "squirrel5": ["apple", 13], "squirrel6": ["berry", 14], "squirrel7": ["shoot", 15], "squirrel8": ["blue", 16], "squirrel9": ["nut", 17], "squirrel10": ["pear", 18], "squirrel11": ["bloom", 19], "beaver0": ["stick", 9], "beaver1": ["bark", 10], "beaver2": ["carrot", 11], "beaver3": ["stick", 12], "beaver4": ["sprig", 13], "beaver5": ["bundle", 14], "beaver6": ["stick", 15], "beaver7": ["leaf", 16], "beaver8": ["apple", 17], "beaver9": ["leaf", 18], "beaver10": ["bark", 19], "beaver11": ["shoot", 20]};
+  const pantry={"panda0": ["shoot", 0], "panda1": ["cane", 1], "panda2": ["leaf", 2], "panda3": ["cane", 3], "panda4": ["mix", 4], "panda5": ["shoot", 5], "panda6": ["bundle", 6], "panda7": ["apple", 7], "panda8": ["carrot", 8], "panda9": ["pear", 9], "panda10": ["bundle", 10], "panda11": ["cube", 11], "flamingo0": ["mix", 1], "flamingo1": ["prawn", 2], "flamingo2": ["leaf", 3], "flamingo3": ["shrimp", 4], "flamingo4": ["shrimp", 5], "flamingo5": ["roe", 6], "flamingo6": ["bundle", 7], "flamingo7": ["roe", 8], "flamingo8": ["grain", 9], "flamingo9": ["leaf", 10], "flamingo10": ["shell", 11], "flamingo11": ["grain", 12], "otter0": ["salmon", 2], "otter1": ["fish", 3], "otter2": ["shell", 4], "otter3": ["prawn", 5], "otter4": ["crab", 6], "otter5": ["shrimp", 7], "otter6": ["shell", 8], "otter7": ["cod", 9], "otter8": ["flounder", 10], "otter9": ["snail", 11], "otter10": ["herring", 12], "otter11": ["fillet", 13], "dog0": ["kibble", 3], "dog1": ["turkey", 4], "dog2": ["chicken", 5], "dog3": ["mix", 6], "dog4": ["beef", 7], "dog5": ["fillet", 8], "dog6": ["cube", 9], "dog7": ["carrot", 10], "dog8": ["crunch", 11], "dog9": ["cane", 12], "dog10": ["bowl", 13], "dog11": ["wet", 14], "fox0": ["berry", 4], "fox1": ["chicken", 5], "fox2": ["blue", 6], "fox3": ["egg", 7], "fox4": ["turkey", 8], "fox5": ["apple", 9], "fox6": ["insect", 10], "fox7": ["beef", 11], "fox8": ["red", 12], "fox9": ["worm", 13], "fox10": ["fish", 14], "fox11": ["duck", 15], "hamster0": ["bundle", 5], "hamster1": ["grain", 6], "hamster2": ["seed", 7], "hamster3": ["tree", 8], "hamster4": ["grain", 9], "hamster5": ["round", 10], "hamster6": ["round", 11], "hamster7": ["seed", 12], "hamster8": ["egg", 13], "hamster9": ["carrot", 14], "hamster10": ["bundle", 15], "hamster11": ["pea", 16], "hedgehog0": ["kibble", 6], "hedgehog1": ["worm", 7], "hedgehog2": ["insect", 8], "hedgehog3": ["egg", 9], "hedgehog4": ["chicken", 10], "hedgehog5": ["worm", 11], "hedgehog6": ["insect", 12], "hedgehog7": ["turkey", 13], "hedgehog8": ["bowl", 14], "hedgehog9": ["beef", 15], "hedgehog10": ["worm", 16], "hedgehog11": ["insect", 17], "rabbit0": ["bundle", 7], "rabbit1": ["bundle", 8], "rabbit2": ["leaf", 9], "rabbit3": ["bloom", 10], "rabbit4": ["sprig", 11], "rabbit5": ["grain", 12], "rabbit6": ["sprig", 13], "rabbit7": ["leaf", 14], "rabbit8": ["sprig", 15], "rabbit9": ["carrot", 16], "rabbit10": ["round", 17], "rabbit11": ["bundle", 18], "squirrel0": ["nut", 8], "squirrel1": ["walnut", 9], "squirrel2": ["acorn", 10], "squirrel3": ["seed", 11], "squirrel4": ["seed", 12], "squirrel5": ["apple", 13], "squirrel6": ["berry", 14], "squirrel7": ["shoot", 15], "squirrel8": ["blue", 16], "squirrel9": ["nut", 17], "squirrel10": ["pear", 18], "squirrel11": ["bloom", 19], "beaver0": ["stick", 9], "beaver1": ["bark", 10], "beaver2": ["carrot", 11], "beaver3": ["stick", 12], "beaver4": ["sprig", 13], "beaver5": ["bundle", 14], "beaver6": ["stick", 15], "beaver7": ["leaf", 16], "beaver8": ["apple", 17], "beaver9": ["leaf", 18], "beaver10": ["bark", 19], "beaver11": ["shoot", 20], "raccoon0": ["blue", 10],"raccoon1": ["apple", 11],"raccoon2": ["walnut", 12],"raccoon3": ["egg", 13],"raccoon4": ["grain", 14],"raccoon5": ["fish", 15],"raccoon6": ["berry", 16],"raccoon7": ["crab", 17],"raccoon8": ["pea", 18],"raccoon9": ["nut", 19],"raccoon10": ["chicken", 20],"raccoon11": ["mix", 21]};
   function harvest(p,k){
     const [shape,j]=pantry[k],green=[0x459851,0x79b94a,0x2e9c63,0xb3cd4a][j%4];
     const seed=0xf3c66e,peach=0xf99161, cocoa=0x8c4937;
@@ -763,9 +763,10 @@ function world(canvas,clock) {
       hedgehog:[0xffdaaf,0x744032,.77,.53,.635,.88],
       rabbit:[0xe3e5f5,0x9c8fac,.84,.47,.6,1],
       squirrel:[0xcd6d34,0x873c29,.78,.39,.57,1.05],
-      beaver:[0xae6940,0x633632,.94,.51,.68,1]
+      beaver:[0xae6940,0x633632,.94,.51,.68,1],
+      raccoon:[0x939ba4,0x2b303b,.92,.49,.72,1.04]
     }[kind];
-    const bird=kind==='flamingo',bear=kind==='panda',bunny=kind==='rabbit',fox=kind==='fox',dog=kind==='dog',hog=kind==='hedgehog',chip=kind==='squirrel',otter=kind==='otter',ham=kind==='hamster',dam=kind==='beaver';
+    const bird=kind==='flamingo',bear=kind==='panda',bunny=kind==='rabbit',fox=kind==='fox',dog=kind==='dog',hog=kind==='hedgehog',chip=kind==='squirrel',otter=kind==='otter',ham=kind==='hamster',dam=kind==='beaver',raccoon=kind==='raccoon';
     const ink=0x242337,milk=0xfff5df,blush=0xff9a93;
     const fur=life===4?new T.Color(baseColor).lerp(new T.Color(0xd6d1ce),.26):baseColor;
     const size=scale*[1,1.067,1.13,1.24,1.24][life],headY=height+stage*.12;
@@ -808,6 +809,12 @@ function world(canvas,clock) {
         egg(plume,0xf89a46,.154,1.287,-.235,.39,.339,.34);
         egg(plume,cream,.197,1.206,-.006,.29,.246,.201)
       }else egg(plume,milk,.084,.93,-.641,.25,.398,.241).rotation.x=-.6
+    }else if(raccoon){
+      const rings=[.246,.257,.251,.238,.22,.193,.15,.092];
+      for(let j=0;j<rings.length;j++){
+        const rad=rings[j],t=j/(rings.length-1);
+        egg(tail,j%2?accent:fur,0,.065+.18*sin(t*2.2),-.115-j*.132,rad,rad,.139,20);
+      }
     }else if(dam){
       egg(tail,accent,.082,-.12,-.417,.33,.099,.614).rotation.x=-.18;
       for(let j=-2;j<=2;j++){
@@ -840,19 +847,24 @@ function world(canvas,clock) {
         egg(ear,0x9e5636,s*.15,-.451,.071,.204,.213,.185)
       }else if(!bird){
         const r=bear?.239:hog||otter?.123:.177;
-        egg(ear,bear||dam||otter?accent:fur,0,0,0,r,r,.124);
+        egg(ear,bear||dam||otter||raccoon?accent:fur,0,0,0,r,r,.124);
         if(!bear)egg(ear,pink,0,0,.054,r*.68,r*.67,.079)
+      }
+      if(raccoon){
+        const cheek=egg(mask,milk,s*.34,.058,.49,.331,.25,.124);cheek.rotation.y=s*.38;
+        const band=egg(mask,accent,s*.32,.034,.561,.287,.158,.095);band.rotation.y=s*.29;band.rotation.z=-s*.21;
+        egg(mask,milk,s*.278,.235,.528,.18,.058,.068).rotation.z=-s*.18;
       }
       if(bear||dog&&s<0){
         const patch=egg(mask,accent,.339*s,.03,.528,.226,.265,.086);
         patch.rotation.order='YXZ';patch.rotation.y=s*.439;patch.rotation.z=s*.49
       }
-      if(ham||chip||fox||otter||dam){
+      if(ham||chip||fox||otter||dam||raccoon){
         const puff=egg(mask,milk,s*.365,-.219,.435,ham?.34:.314,ham?.259:.182,.142);
         puff.rotation.y=s*.52;puff.rotation.z=s*.21
       }
       if(fox)for(let j=0;j<2;j++)egg(mask,milk,s*(.534-j*.04),-.164-j*.086,.342,.226,.085,.148).rotation.z=s*.31;
-      const eye=group(face,s*.306,.035,(bear||dog&&s<0)?.617:.59);
+      const eye=group(face,s*.306,.035,raccoon?.657:(bear||dog&&s<0)?.617:.59);
       egg(eye,ink,0,0,0,.098,.122,.061);
       if(bear)egg(eye,0x61444a,0,-.038,.024,.078,.071,.047);
       egg(eye,paint(0xffffff,true),-.024,.043,.053,.034);
@@ -874,9 +886,9 @@ function world(canvas,clock) {
       for(const j of [-1,1]){
         const wing=bird&&j===1;
         const hip=v(s*(wing?.345:bird?.146:width*.52),wing?y+.057:bird?y:.421+stage*.067,wing?-.196:bird?-.119:j*(length*.46+stage*.096)-.136);
-        const legs=fox||bear||dam?accent:bird?0xf7736a:fur;
+        const legs=fox||bear||dam||raccoon?accent:bird?0xf7736a:fur;
         const shin=egg(actor,wing?fur:legs,0,0,0,(wing?.145:bird?.042:.148)*size,.222*size,(wing?.19:bird?.042:.145)*size,12);
-        const pad=egg(actor,wing?accent:bird?0xff9175:bear||dam?accent:milk,0,0,0,(wing?.15:.151)*size,(wing?.208:.115)*size,(wing?.318:bunny?.226:.18)*size,12);
+        const pad=egg(actor,wing?accent:bird?0xff9175:bear||dam||raccoon?accent:milk,0,0,0,(wing?.15:.151)*size,(wing?.208:.115)*size,(wing?.318:bunny?.226:.18)*size,12);
         paws.push({hip,shin,pad,wing})
       }
     }
@@ -2900,6 +2912,7 @@ function world(canvas,clock) {
         if(bird){head.position.y=max(1.251,head.position.y-.255*rest);pet.neck.scale.y=(head.position.y-pet.neck.position.y)/1.108}
         if(big)tail.rotation.z=-.19+.25*sin(cycle*2.5);
         if(pet.kind==='otter'||pet.kind==='beaver'||bird)tail.rotation.x=clamp(tail.rotation.x,-.09,.18);
+        if(pet.kind==='raccoon'){tail.rotation.x=clamp(tail.rotation.x,-.16,.30);tail.rotation.y=.20*sin(cycle*2.6)}
         if(pet.kind==='dog')tail.rotation.y=(reach?.8:.46)*sin(cycle*(reach?12:5))
       }
       if(feed)serve(pet.mouth,activity.food||'fish');
@@ -2996,7 +3009,7 @@ function mission(state) {
   const first=[['feed',p.feeds,'Balık ver'],['wash',p.cleans,'Köpüklerle yıka'],['play',p.plays,'Top oyna']];
   const cat=state.animals.some(a=>a.species==='cat'), seals=state.animals.filter(a=>a.species==='seal').length;
   const target=seals*10;
-  if(state.animals.length>=14)return {title:'Ada dostları',steps:[],ready:false};
+  if(state.animals.length>=15)return {title:'Ada dostları',steps:[],ready:false};
   if(!cat)return {species:'cat',title:'Minik bir kedi',steps:first,ready:first.every(s=>s[1]>0),hint:first.find(s=>!s[1])?.[0]};
   if(seals<3)return {species:'seal',title:'Kıyıda yeni bir fok',steps:[['pet',p.totalCareActions>=target,'Toplam '+target+' bakım yap ('+min(p.totalCareActions,target)+'/'+target+')']],ready:p.totalCareActions>=target};
   return {title:'Birlikte büyüyoruz',steps:[],ready:false}
@@ -3431,8 +3444,8 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     }catch{notify('Fotoğraf silinemedi.')}
   }
   function available(){
-    if((session&&!session.fauna)||state.animals.length>=14)return [];
-    return Object.keys(newcomers).filter(k=>!state.animals.some(a=>a.species===k))
+    if((session&&!session.fauna)||state.animals.length>=(session&&!session.raccoon?14:15))return [];
+    return Object.keys(newcomers).filter(k=>(k!=='raccoon'||!session||session.raccoon)&&!state.animals.some(a=>a.species===k))
   }
   function nursery(){
     if(!owner)return list();
@@ -3440,6 +3453,7 @@ function mount(holder,{code,name,owner=false,cloud=false,session=null,snapshot=n
     if(!choices.length)return list();
     panel('Yeni bir dost seç','<p>Her birine ücretsiz yuva açabilirsin. Kartına dokunup adını seç.</p><div class="islanders">'+choices.map(k=>{
       const i=Object.keys(newcomers).indexOf(k)+2;
+      if(k==='raccoon')return '<button data-do="invitepet-raccoon"><i class="raccoon-card" aria-hidden="true"></i>Rakun</button>';
       return '<button data-do="invitepet-'+k+'"><i aria-hidden="true" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*50+'%"></i>'+newcomers[k][0]+'</button>'
     }).join('')+'</div>','islandbook')
   }

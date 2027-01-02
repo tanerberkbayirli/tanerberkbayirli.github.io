@@ -312,6 +312,7 @@ class SharedStore {
       get revision(){return revision},
       now:()=>db.now(),
       get fauna(){return farm.fauna===1},
+      get raccoon(){return farm.raccoon===1},
       get timedCare(){return Number.isFinite(db.serverOffset)},
       get team(){return team},
       get generation(){return generation},
@@ -738,7 +739,7 @@ function checkedState(value){
   const result=BakicilikState.validate(value);
   if(!result.valid||!validCode(result.state.farmCode)||
     result.state.decorations.some(d=>!['tree','pool','toy','path'].includes(d.type))||
-    result.state.animals.some(a=>!['cat','seal'].includes(a.species)))throw Error('Bu yedek okunamadı. Mevcut kayıtlara dokunulmadı.');
+    result.state.animals.some(a=>!BakicilikState.SPECIES.includes(a.species)))throw Error('Bu yedek okunamadı. Mevcut kayıtlara dokunulmadı.');
   return result.state;
 }
 async function recoverCopy(name,source,id){

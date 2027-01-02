@@ -15,14 +15,14 @@
   var STARTING_COINS = 30;
   var MAX_COINS = 999999;
   var MAX_XP = 1000000;
-  var MAX_ANIMALS = 14;
+  var MAX_ANIMALS = 15;
   var MAX_DECORATIONS = 100;
   var MS_PER_DAY = 86400000;
 
   var FARM_CODE_RE = /^[A-Za-z0-9_-]{1,48}$/;
   var FORBIDDEN_KEY_RE = /(password|passwd|secret|authToken|accessToken|refreshToken|session|cookie|apiKey|credential|ownerPin|^auth$|^token$|^pin$)/i;
 
-  var SPECIES = Object.freeze(['seal', 'cat', 'panda', 'flamingo', 'otter', 'dog', 'fox', 'hamster', 'hedgehog', 'rabbit', 'squirrel', 'beaver']);
+  var SPECIES = Object.freeze(['seal', 'cat', 'panda', 'flamingo', 'otter', 'dog', 'fox', 'hamster', 'hedgehog', 'rabbit', 'squirrel', 'beaver', 'raccoon']);
   var PERSONALITIES = Object.freeze(['curious', 'playful', 'gentle', 'sleepy', 'cheerful']);
   var AGE_STAGES = Object.freeze(['baby', 'child', 'juvenile', 'adult', 'elder']);
   var NEED_KEYS = Object.freeze(['hunger', 'happiness', 'cleanliness', 'energy']);
@@ -45,7 +45,7 @@
   var ADOPTION_COSTS = Object.freeze({
     seal: 25,
     cat: 20,
-    panda: 0, flamingo: 0, otter: 0, dog: 0, fox: 0, hamster: 0, hedgehog: 0, rabbit: 0, squirrel: 0, beaver: 0
+    panda: 0, flamingo: 0, otter: 0, dog: 0, fox: 0, hamster: 0, hedgehog: 0, rabbit: 0, squirrel: 0, beaver: 0, raccoon: 0
   });
 
   var CARE_ACTIONS = Object.freeze({
@@ -527,7 +527,7 @@
 
     for(const key of Object.keys(tasks.completed)){
       if(!/^(grow|bonus)_/.test(key))continue;
-      const match=/^(grow_at|grow_mask|grow_days|bonus_treat|bonus_fun)_([0-9]|1[0-3])$/.exec(key);
+      const match=/^(grow_at|grow_mask|grow_days|bonus_treat|bonus_fun)_([0-9]|1[0-4])$/.exec(key);
       if(!match||Number(match[2])>=animals.length){errors.push('Invalid animal clock.');continue}
       const [,tag,index]=match,m=tasks.completed,n=m[key];
       if(['grow_at','grow_days','grow_mask'].some(t=>m[t+'_'+index]===undefined)||

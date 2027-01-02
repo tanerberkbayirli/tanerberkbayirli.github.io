@@ -748,12 +748,75 @@ const menu={
    45,
    5
   ]
- }
+ },
+ "raccoon": {
+  "raccoon0": [
+    "Yaban mersini",
+    19,
+    9
+  ],
+  "raccoon1": [
+    "Elma dilimi",
+    24,
+    8
+  ],
+  "raccoon2": [
+    "Ceviz",
+    29,
+    7
+  ],
+  "raccoon3": [
+    "Yumurta",
+    38,
+    6
+  ],
+  "raccoon4": [
+    "Tatlı mısır",
+    34,
+    7
+  ],
+  "raccoon5": [
+    "Balık",
+    44,
+    5
+  ],
+  "raccoon6": [
+    "Böğürtlen",
+    21,
+    8
+  ],
+  "raccoon7": [
+    "Yengeç",
+    36,
+    6
+  ],
+  "raccoon8": [
+    "Bezelye",
+    18,
+    9
+  ],
+  "raccoon9": [
+    "Fındık",
+    30,
+    7
+  ],
+  "raccoon10": [
+    "Haşlanmış tavuk",
+    42,
+    6
+  ],
+  "raccoon11": [
+    "Karışık orman tabağı",
+    45,
+    5
+  ]
+}
 };
+ const raccoonFoodCards=[74, 77, 121, 75, 44, 49, 72, 52, 95, 120, 62, 63];
 function offers(a){
   const list=Object.entries(menu[a.species]);
   const favourite=Array.from(a.id).reduce((n,k)=>n+k.codePointAt(0),0)%4;
-  return list.map(([key,[label,amount,joy]],i)=>({key,label,amount,slot:Object.keys(menu).indexOf(a.species)*12+i,joy:i===favourite?12:joy,favourite:i===favourite}))
+  return list.map(([key,[label,amount,joy]],i)=>({key,label,amount,slot:a.species==="raccoon"?raccoonFoodCards[i]:Object.keys(menu).indexOf(a.species)*12+i,joy:i===favourite?12:joy,favourite:i===favourite}))
 }
 function extraXp(s,slot,tag,value,now){
   const m=s.tasks.completed,k='bonus_'+tag+'_'+slot;
