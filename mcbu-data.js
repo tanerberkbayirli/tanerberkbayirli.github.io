@@ -1,11 +1,11 @@
 window.MCBU_DATA = {
-  "updatedAt": "2 Ocak 2027 · 19:26",
+  "updatedAt": "2 Ocak 2027 · 21:46",
   "stats": {
     "total": 197,
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 53
+    "events": 54
   },
   "events": [
     {
@@ -751,6 +751,19 @@ window.MCBU_DATA = {
       "details": "Kolay–orta zorlukta doğa yürüyüşü. Kontenjan sınırlı; yürüyüşe uygun kıyafet ve ayakkabı öneriliyor. Ücret, bitiş ve kayıt ayrıntıları açıklanmamış.",
       "postUrl": "https://www.instagram.com/gordes.belediyesi/p/DhhcwujIOUz/",
       "scope": "manisa"
+    },
+    {
+      "id": "gencyyd-pizza-workshop-20270104",
+      "title": "Pizza Yapımı Workshopu",
+      "club": "@manisagencyyd",
+      "kind": "timed",
+      "badge": "Atölye",
+      "dateText": "4 Ocak 2027, Pazartesi · 17:00",
+      "startIso": "2027-01-04T17:00:00+03:00",
+      "endIso": null,
+      "location": "Dekanlık Yemekhanesi",
+      "details": "Katılımcılar birlikte kendi pizzalarını hazırlayacak. Ücret, kontenjan, başvuru koşulları ve bitiş saati duyuruda belirtilmemiş.",
+      "postUrl": "https://www.instagram.com/manisagencyyd/p/DhsdY8DylT3/"
     }
   ],
   "accounts": [
