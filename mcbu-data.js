@@ -5,7 +5,7 @@ window.MCBU_DATA = {
     "active": 120,
     "passive": 74,
     "private": 3,
-    "events": 52
+    "events": 53
   },
   "events": [
     {
@@ -737,6 +737,20 @@ window.MCBU_DATA = {
       "location": "Amfi Binası, zemin kat Müzik Odası",
       "details": "Celal Bayar Tıp Öğrencileri Birliği gönüllülerine duyurulan etkinlik: sıcak çikolata eşliğinde Home Alone filmi, ardından bingo ve gelecekteki kendine mektup yazma. Katılım formu zorunlu; doğrudan form bağlantısı duyuruda belirtilmemiş. Katılım ayrıntıları için organizatörün paylaşımını kontrol edin.",
       "postUrl": "https://www.instagram.com/celalbayar.tob/p/DhqaAtMI4-r/"
+    },
+    {
+      "id": "manisa-gordes-inderesi-2027-01-03",
+      "title": "İnderesi Doğa Yürüyüşü",
+      "club": "Gördes Belediyesi",
+      "kind": "timed",
+      "badge": "Doğa Yürüyüşü",
+      "dateText": "3 Ocak 2027, Pazar · 10:30",
+      "startIso": "2027-01-03T10:30:00+03:00",
+      "endIso": null,
+      "location": "Gördes Belediyesi önü (hareket) · İnderesi",
+      "details": "Kolay–orta zorlukta doğa yürüyüşü. Kontenjan sınırlı; yürüyüşe uygun kıyafet ve ayakkabı öneriliyor. Ücret, bitiş ve kayıt ayrıntıları açıklanmamış.",
+      "postUrl": "https://www.instagram.com/gordes.belediyesi/p/DhhcwujIOUz/",
+      "scope": "manisa"
     }
   ],
   "accounts": [
